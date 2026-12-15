@@ -81,7 +81,7 @@ button{font-family:inherit;color:inherit}
 .trs{color:var(--muted);font-size:14px;font-weight:700;margin-top:2px}
 .bubble{border:2px solid var(--line);border-radius:16px;padding:14px 18px;font-size:19px;font-weight:800;position:relative;line-height:1.4}
 .spk{border:0;background:var(--blue);color:#fff;width:46px;height:46px;border-radius:14px;font-size:20px;cursor:pointer;box-shadow:0 4px 0 var(--blued);flex:none}
-.spk:active{transform:translateY(4px);box-shadow:none}
+.spk:active,.bigspk:active{transform:translateY(4px);box-shadow:none}
 .bigspk{display:block;margin:6px auto 26px;width:110px;height:100px;font-size:44px;border:0;border-radius:24px;background:var(--blue);color:#fff;box-shadow:0 6px 0 var(--blued);cursor:pointer}
 .opts{display:grid;gap:10px}
 .opt{border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:13px 14px;cursor:pointer;background:var(--bg);display:flex;align-items:center;gap:12px;text-align:left;font-size:17px;font-weight:800;width:100%}
@@ -830,36 +830,97 @@ function beep(f,d,ty){if(!S.set.snd)return;try{AC=AC||new (window.AudioContext||
 function sOk(){beep(660,.15);setTimeout(function(){beep(880,.22)},110)}
 function sBad(){beep(170,.3,'sawtooth')}
 
-var voice=null,nativeTTS=null,nativeHasFa=false,warned=false;
-function hasAudio(){return nativeHasFa||!!voice}
-function initNativeTTS(){
+/* ================= BUNDLED OFFLINE AUDIO PACK + FALLBACK ================= */
+var packMap=null,memAudio={},curAudio=null,warned=false,audioDB=null;
+fetch('audio/manifest.json').then(function(r){return r.ok?r.json():null}).then(function(m){if(m)packMap=m}).catch(function(){});
+(function openAudioDB(){
   try{
-    var p=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.NativeTTS;
-    if(!p)return;
-    nativeTTS=p;
-    function poll(n){
-      p.isReady().then(function(r){
-        if(r&&r.ready){nativeHasFa=!!r.hasPersian}
-        else if(n>0)setTimeout(function(){poll(n-1)},500);
-      }).catch(function(){});
-    }
-    poll(6);
+    var req=indexedDB.open('farsiflow_audio_v1',1);
+    req.onupgradeneeded=function(e){e.target.result.createObjectStore('clips')};
+    req.onsuccess=function(e){audioDB=e.target.result};
   }catch(e){}
+})();
+function dbGet(k){
+  return new Promise(function(res){
+    if(!audioDB)return res(null);
+    try{var r=audioDB.transaction('clips','readonly').objectStore('clips').get(k);r.onsuccess=function(){res(r.result||null)};r.onerror=function(){res(null)}}catch(e){res(null)}
+  });
 }
-initNativeTTS();
-function pickVoice(){try{var v=speechSynthesis.getVoices();voice=v.filter(function(x){return /^fa/i.test(x.lang)})[0]||null}catch(e){}}
-if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function dbPut(k,blob){
+  try{if(audioDB)audioDB.transaction('clips','readwrite').objectStore('clips').put(blob,k)}catch(e){}
+}
+function uuid32(){
+  var a=new Uint8Array(16);crypto.getRandomValues(a);
+  return Array.from(a,function(b){return b.toString(16).padStart(2,'0')}).join('');
+}
+function fetchEdgeTTS(text){
+  return new Promise(function(resolve,reject){
+    var clean=text.replace(/\//g,' ، ');
+    var reqId=uuid32();
+    var wsUrl='wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=6A5AA1D4EAFF4E9FB37E23D68491D6F4&ConnectionId='+reqId;
+    var ws;
+    try{ws=new WebSocket(wsUrl)}catch(e){return reject(e)}
+    ws.binaryType='arraybuffer';
+    var chunks=[],done=false;
+    var timer=setTimeout(function(){if(!done){done=true;try{ws.close()}catch(e){}reject(new Error('timeout'))}},8000);
+    ws.onopen=function(){
+      var ts=new Date().toString();
+      ws.send('X-Timestamp:'+ts+'\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}');
+      var ssml="<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='fa-IR'><voice name='fa-IR-DilaraNeural'><prosody rate='-10%'>"+esc(clean)+"</prosody></voice></speak>";
+      ws.send('X-RequestId:'+reqId+'\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:'+ts+'Z\r\nPath:ssml\r\n\r\n'+ssml);
+    };
+    ws.onmessage=function(ev){
+      if(typeof ev.data==='string'){
+        if(ev.data.indexOf('Path:turn.end')>=0&&!done){
+          done=true;clearTimeout(timer);try{ws.close()}catch(e){}
+          if(!chunks.length)return reject(new Error('empty'));
+          resolve(new Blob(chunks,{type:'audio/mpeg'}));
+        }
+      }else if(ev.data instanceof ArrayBuffer){
+        var view=new DataView(ev.data);
+        if(ev.data.byteLength>2){
+          var hLen=view.getUint16(0);
+          if(ev.data.byteLength>2+hLen)chunks.push(ev.data.slice(2+hLen));
+        }
+      }
+    };
+    ws.onerror=function(){if(!done){done=true;clearTimeout(timer);reject(new Error('ws_err'))}};
+    ws.onclose=function(){if(!done){done=true;clearTimeout(timer);reject(new Error('ws_close'))}};
+  });
+}
+function playUrl(url){
+  speechSynthesisCancel();
+  var a=new Audio(url);
+  curAudio=a;
+  a.onended=a.onerror=function(){if(curAudio===a)curAudio=null};
+  return a.play();
+}
+function playBlob(blob){
+  speechSynthesisCancel();
+  var url=URL.createObjectURL(blob);
+  var a=new Audio(url);
+  curAudio=a;
+  a.onended=a.onerror=function(){URL.revokeObjectURL(url);if(curAudio===a)curAudio=null};
+  return a.play();
+}
 function say(t){
-  if(nativeTTS){
-    nativeTTS.speak({text:t}).catch(function(){
-      if(!warned){warned=true;toast('Install Persian voice in Android Settings → Text-to-speech')}
+  if(!t)return;
+  if(packMap&&packMap[t]){playUrl('audio/'+packMap[t]).catch(function(){});return}
+  if(memAudio[t]){playBlob(memAudio[t]).catch(function(){});return}
+  dbGet(t).then(function(cached){
+    if(cached){memAudio[t]=cached;return playBlob(cached)}
+    return fetchEdgeTTS(t).then(function(blob){
+      memAudio[t]=blob;dbPut(t,blob);
+      return playBlob(blob);
     });
-    if(!nativeHasFa&&!warned){warned=true;toast('No Persian voice installed – enable Persian in Android TTS settings')}
-    return;
-  }
-  if(!('speechSynthesis' in window)){toast('Audio is not supported on this device');return}
-  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='fa-IR';if(voice)u.voice=voice;u.rate=.85;speechSynthesis.speak(u);
-  if(!voice&&!warned){warned=true;toast('No Persian voice found on this device – rely on the transliteration.')}}catch(e){}}
+  }).catch(function(){
+    if(!warned){warned=true;toast('No offline audio for this item')}
+  });
+}
+function speechSynthesisCancel(){
+  try{if(curAudio){curAudio.pause();curAudio=null}}catch(e){}
+  try{speechSynthesis.cancel()}catch(e){}
+}
 function confetti(){var e=['🎉','⭐','✨','🌹','💎'];for(var i=0;i<36;i++){var s=document.createElement('span');s.className='conf';s.textContent=e[i%5];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(s);(function(x){setTimeout(function(){x.remove()},3200)})(s)}}
 
 /* ================= EXERCISES ================= */
@@ -883,24 +944,20 @@ function exMatch(items){var L=items.slice(0,4);return {t:'match',items:L,left:sh
 function canType(x){return !x.s&&!x.lt&&x.tr.length>2&&!/[?!]/.test(x.fa)&&!/\s/.test(x.tr)}
 function gen(it,k){if(k==='toEn'||k==='toFa')return exOrder(it,k);if(k==='type')return {t:'type',it:it};return exMC(it,k)}
 function mk(it,pref){
-  var k, canListen = hasAudio();
-  if(pref==='listen'&&!it.lt) k = canListen ? 'listen' : 'fa2en';
-  else {
-    var c = it.s ? ['toEn','toFa','fa2en'] : it.lt ? ['fa2en','en2fa'] : ['fa2en','en2fa'].concat(canType(it) ? ['type'] : []);
-    if(canListen) c.push('listen');
-    k = c[Math.random()*c.length|0];
-  }
+  var k;
+  if(pref==='listen'&&!it.lt)k='listen';
+  else{var c=it.s?['toEn','toFa','listen','fa2en']:it.lt?['fa2en','en2fa']:['fa2en','en2fa','listen'].concat(canType(it)?['type']:[]);k=c[Math.random()*c.length|0]}
   return gen(it,k);
 }
 function buildLesson(L){
-  var it=L.items,ex=[],canListen=hasAudio();
+  var it=L.items,ex=[];
   if(L.type==='mix'){
     shuffle(it).slice(0,14).forEach(function(x){ex.push(mk(x))});
     var m=shuffle(it.filter(function(x){return !x.s})).slice(0,4);if(m.length>=3)ex.splice(3,0,exMatch(m));
   }else if(L.type==='s'){
-    it.forEach(function(x,i){ex.push(exOrder(x,'toEn'));ex.push(exOrder(x,'toFa'));if(i%2===0)ex.push(exMC(x,canListen?'listen':'fa2en'))});ex=shuffle(ex);
+    it.forEach(function(x,i){ex.push(exOrder(x,'toEn'));ex.push(exOrder(x,'toFa'));if(i%2===0)ex.push(exMC(x,'listen'))});ex=shuffle(ex);
   }else{
-    it.forEach(function(x,i){ex.push(exMC(x,'fa2en'));ex.push(x.lt?exMC(x,'en2fa'):exMC(x,(i%2&&canListen)?'listen':'en2fa'))});
+    it.forEach(function(x,i){ex.push(exMC(x,'fa2en'));ex.push(x.lt?exMC(x,'en2fa'):exMC(x,i%2?'listen':'en2fa'))});
     shuffle(it.filter(canType)).slice(0,2).forEach(function(x){ex.push({t:'type',it:x})});
     for(var i=0;i<it.length;i+=4){var g=it.slice(i,i+4);if(g.length>=3)ex.push(exMatch(g))}
     ex=shuffle(ex);
@@ -953,7 +1010,7 @@ function renderEx(){
       h+='<h2 class="q">Tap what you hear</h2>'
        +'<button class="bigspk" data-act="say" data-id="'+it.id+'" aria-label="Play audio">🔊</button>'
        +'<div style="text-align:center;margin-bottom:20px">'
-       +'<button class="jump" onclick="this.innerText=\''+esc(it.fa)+' ('+esc(it.tr)+')\';this.style.color=\'var(--text)\';this.style.fontSize=\'18px\';this.style.fontWeight=\'900\'">🔇 No sound? Tap to reveal</button>'
+       +'<button class="jump" onclick="this.innerText=\''+esc(it.fa)+' ('+esc(it.tr)+')\';this.style.color=\'var(--text)\';this.style.fontSize=\'18px\';this.style.fontWeight=\'900\'">🔇 Can’t listen right now? Tap to reveal</button>'
        +'</div>';
       if(S.set.snd)setTimeout(function(){if(LS&&LS.cur===ex)say(it.fa)},250);
     }
@@ -1055,10 +1112,6 @@ function finish(){
   sOk();confetti();
 }
 function closeLesson(){LS=null;speechSynthesisCancel();$('#lesson').classList.add('hidden');closeSheet();paintTop();render()}
-function speechSynthesisCancel(){
-  try{if(nativeTTS)nativeTTS.stop()}catch(e){}
-  try{speechSynthesis.cancel()}catch(e){}
-}
 
 /* ================= SHEET ================= */
 function sheet(html){closeSheet();var d=document.createElement('div');d.className='sheetbg';d.id='sheetbg';d.innerHTML='<div class="sheet" role="dialog">'+html+'</div>';d.addEventListener('click',function(e){if(e.target===d&&!LS)closeSheet()});$('#sheetroot').appendChild(d)}
@@ -1128,7 +1181,7 @@ function viewMe(){
    +'<div class="sw"><span>Theme</span><button class="btn sm ghost" data-act="theme">'+({auto:'Auto',light:'Light',dark:'Dark'})[S.set.theme]+'</button></div></div>'
    +'<div class="box"><h4>Progress backup</h4><p>Export your learning progress to a file, or restore a backup on this device.</p><button class="btn blue" data-act="export">Export progress</button><button class="btn ghost" style="margin-top:12px" data-act="import">Import backup</button><input id="backupfile" type="file" accept="application/json,.json" hidden></div>'
    +'<div class="box"><h4>Reset</h4><p>Erase all progress on this device.</p><button class="btn red sm" data-act="reset">Reset progress</button></div>'
-   +'<p class="trs">Audio uses your device’s text-to-speech. If it has no Persian voice, use the transliteration (aa = long a, u = long oo, kh = Scottish “loch”, gh = a gargled g).</p>';
+   +'<p class="trs">Bundled offline Persian voice pack included.</p>';
 }
 
 /* ================= PROGRESS BACKUP ================= */
