@@ -1,8 +1,10 @@
 import fs from 'fs';
 import path from 'path';
 import crypto from 'crypto';
-import WebSocket from 'ws';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
 
+const execFileAsync = promisify(execFile);
 const html = fs.readFileSync('www/index.html', 'utf8');
 const outDir = 'www/audio';
 fs.mkdirSync(outDir, { recursive: true });
@@ -17,7 +19,6 @@ const LETTER_NAMES = {
   'ه': 'هِ', 'ی': 'یِ', 'آ': 'آ'
 };
 
-// Extract all Persian items (letters, words, and sentences) from U(...) blocks
 const texts = new Set();
 const uBlocks = html.matchAll(/U\([^)]*?`([\s\S]*?)`\s*,\s*(?:`([\s\S]*?)`|'')\)/g);
 for (const m of uBlocks) {
@@ -33,115 +34,82 @@ for (const m of uBlocks) {
 const items = [...texts];
 console.log(`Found ${items.length} Persian items to synthesize...`);
 
-const TRUSTED_TOKEN = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
-const CHROMIUM_VERSION = '130.0.2849.68';
+let googleBlocked = false;
 
-function generateSecMsGec() {
-  const winEpoch = 11644473600n;
-  const nowSec = BigInt(Math.floor(Date.now() / 1000));
-  let ticks = nowSec + winEpoch;
-  ticks = ticks - (ticks % 300n);
-  ticks = ticks * 10000000n;
-  return crypto.createHash('sha256').update(`${ticks}${TRUSTED_TOKEN}`).digest('hex').toUpperCase();
-}
-
-function synthEdge(text) {
-  return new Promise((resolve, reject) => {
-    const spoken = LETTER_NAMES[text] || text.replace(/\//g, ' ، ');
-    const reqId = crypto.randomBytes(16).toString('hex');
-    const secMsGec = generateSecMsGec();
-    const wsUrl = `wss://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=${TRUSTED_TOKEN}&Sec-MS-GEC=${secMsGec}&Sec-MS-GEC-Version=1-${CHROMIUM_VERSION}&ConnectionId=${reqId}`;
-
-    const ws = new WebSocket(wsUrl, {
-      headers: {
-        'Pragma': 'no-cache',
-        'Cache-Control': 'no-cache',
-        'Origin': 'chrome-extension://jdiccldimpdaibmpdkjnbmckianbfold',
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0'
-      }
+async function synthGoogle(spoken) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=fa&q=${encodeURIComponent(spoken)}`;
+    const res = await fetch(url, {
+      signal: controller.signal,
+      headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
     });
-
-    const chunks = [];
-    let settled = false;
-    const finish = (err, buf) => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      try { ws.close(); } catch {}
-      err ? reject(err) : resolve(buf);
-    };
-
-    const timer = setTimeout(() => finish(new Error('timeout')), 12000);
-
-    ws.on('open', () => {
-      const ts = new Date().toString();
-      ws.send(`X-Timestamp:${ts}\r\nContent-Type:application/json; charset=utf-8\r\nPath:speech.config\r\n\r\n{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"false","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}`);
-      const esc = spoken.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-      const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='fa-IR'><voice name='fa-IR-DilaraNeural'><prosody rate='-10%'>${esc}</prosody></voice></speak>`;
-      ws.send(`X-RequestId:${reqId}\r\nContent-Type:application/ssml+xml\r\nX-Timestamp:${ts}Z\r\nPath:ssml\r\n\r\n${ssml}`);
-    });
-
-    ws.on('message', (data, isBinary) => {
-      if (!isBinary) {
-        if (data.toString().includes('Path:turn.end')) {
-          chunks.length ? finish(null, Buffer.concat(chunks)) : finish(new Error('empty audio'));
-        }
-      } else if (data.length > 2) {
-        const hLen = data.readUInt16BE(0);
-        if (data.length > 2 + hLen) chunks.push(data.subarray(2 + hLen));
-      }
-    });
-
-    ws.on('unexpected-response', (_, res) => finish(new Error(`HTTP ${res.statusCode}`)));
-    ws.on('error', (err) => finish(err));
-    ws.on('close', () => finish(new Error('closed early')));
-  });
-}
-
-async function synthGoogle(text) {
-  const spoken = LETTER_NAMES[text] || text.replace(/\//g, ' ، ');
-  const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=fa&q=${encodeURIComponent(spoken)}`;
-  const res = await fetch(url, {
-    headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' }
-  });
-  if (!res.ok) throw new Error(`Google HTTP ${res.status}`);
-  const arr = await res.arrayBuffer();
-  if (arr.byteLength < 200) throw new Error('empty fallback mp3');
-  return Buffer.from(arr);
-}
-
-async function synthReliable(text) {
-  for (let attempt = 1; attempt <= 2; attempt++) {
-    try { return await synthEdge(text); }
-    catch { await new Promise(r => setTimeout(r, 400 * attempt)); }
+    if (res.status === 429 || res.status === 403) {
+      googleBlocked = true;
+      throw new Error(`HTTP ${res.status}`);
+    }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const arr = await res.arrayBuffer();
+    if (arr.byteLength < 200) throw new Error('empty');
+    return Buffer.from(arr);
+  } finally {
+    clearTimeout(timer);
   }
-  for (let attempt = 1; attempt <= 2; attempt++) {
-    try { return await synthGoogle(text); }
-    catch (e) { if (attempt === 2) throw e; await new Promise(r => setTimeout(r, 500 * attempt)); }
+}
+
+async function synthEspeak(spoken, mp3Path) {
+  const wavPath = `${mp3Path}.wav`;
+  try {
+    await execFileAsync('espeak-ng', ['-v', 'fa', '-s', '140', '-w', wavPath, spoken]);
+    await execFileAsync('ffmpeg', [
+      '-y', '-loglevel', 'error', '-i', wavPath,
+      '-ar', '22050', '-ac', '1', '-b:a', '32k', mp3Path
+    ]);
+  } finally {
+    try { fs.unlinkSync(wavPath); } catch {}
   }
 }
 
 const manifest = {};
 let done = 0;
-const CONCURRENCY = 5;
+let cloudCount = 0;
+let localCount = 0;
+const CONCURRENCY = 6;
 
 async function worker(queue) {
   while (queue.length) {
     const text = queue.shift();
+    const spoken = LETTER_NAMES[text] || text.replace(/\//g, ' ، ');
     const hash = crypto.createHash('sha1').update(text).digest('hex').slice(0, 12);
     const file = `${hash}.mp3`;
     const filePath = path.join(outDir, file);
+
     try {
       if (!fs.existsSync(filePath)) {
-        const buf = await synthReliable(text);
-        fs.writeFileSync(filePath, buf);
+        let saved = false;
+        if (!googleBlocked) {
+          try {
+            const buf = await synthGoogle(spoken);
+            fs.writeFileSync(filePath, buf);
+            saved = true;
+            cloudCount++;
+          } catch {}
+        }
+        if (!saved) {
+          await synthEspeak(spoken, filePath);
+          localCount++;
+        }
       }
-      manifest[text] = file;
+      if (fs.existsSync(filePath) && fs.statSync(filePath).size > 100) {
+        manifest[text] = file;
+      }
     } catch (e) {
-      console.warn(`Skipped: ${text} (${e.message})`);
+      console.warn(`Failed: ${text} (${e.message})`);
     }
+
     done++;
-    if (done % 50 === 0 || done === items.length) {
+    if (done % 100 === 0 || done === items.length) {
       console.log(`Progress: ${done}/${items.length}`);
     }
   }
@@ -152,8 +120,8 @@ await Promise.all(Array.from({ length: CONCURRENCY }, () => worker(queue)));
 
 const count = Object.keys(manifest).length;
 fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest));
-console.log(`Bundled ${count}/${items.length} offline audio files!`);
+console.log(`Bundled ${count}/${items.length} offline audio files (${cloudCount} neural/web, ${localCount} local Persian TTS)!`);
 
-if (count < Math.floor(items.length * 0.8)) {
-  throw new Error(`Audio pack incomplete: only ${count}/${items.length} files synthesized.`);
+if (count < items.length) {
+  throw new Error(`Audio pack incomplete: ${count}/${items.length}`);
 }
