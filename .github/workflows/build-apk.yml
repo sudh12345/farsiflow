@@ -23,28 +23,22 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install Capacitor
+      - name: Install dependencies
         run: npm install
+
+      - name: Generate offline Persian audio pack
+        run: node scripts/build-audio.mjs
+
+      - name: Generate icon & splash artwork
+        run: node scripts/build-assets.mjs
 
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Add native Persian TTS bridge
-        run: |
-          cp android-src/MainActivity.java android/app/src/main/java/com/farsiflow/app/MainActivity.java
-          cp android-src/NativeTTSPlugin.java android/app/src/main/java/com/farsiflow/app/NativeTTSPlugin.java
-          node -e "
-            const fs = require('fs');
-            const p = 'android/app/src/main/AndroidManifest.xml';
-            let xml = fs.readFileSync(p, 'utf8');
-            const q = '    <queries>\n        <intent>\n            <action android:name=\"android.intent.action.TTS_SERVICE\" />\n        </intent>\n    </queries>\n</manifest>';
-            if (!xml.includes('TTS_SERVICE')) {
-              xml = xml.replace('</manifest>', q);
-              fs.writeFileSync(p, xml);
-            }
-          "
+      - name: Generate Android app icon & splash screen
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#58cc02' --splashBackgroundColor '#58cc02' --splashBackgroundColorDark '#131f24'
 
-      - name: Sync web files to Android
+      - name: Sync web files & offline audio to Android
         run: npx cap sync android
 
       - name: Build Debug APK
