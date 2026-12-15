@@ -26,6 +26,9 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Install Persian speech synthesizer
+        run: sudo apt-get update && sudo apt-get install -y espeak-ng ffmpeg
+
       - name: Generate offline Persian audio pack
         run: node scripts/build-audio.mjs
 
