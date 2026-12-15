@@ -3,7 +3,21 @@ import sharp from 'sharp';
 
 fs.mkdirSync('assets', { recursive: true });
 
-// 1. App Icon (1024x1024) - FarsiFlow green gradient + golden crescent & Farsi "ف" motif
+const bgSvg = `
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#68e008"/>
+      <stop offset="100%" stop-color="#4bb300"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="translate(512,512)" opacity="0.14" fill="#ffffff">
+    <rect x="-250" y="-250" width="500" height="500" rx="48"/>
+    <rect x="-250" y="-250" width="500" height="500" rx="48" transform="rotate(45)"/>
+  </g>
+</svg>`;
+
 const iconSvg = `
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -17,21 +31,17 @@ const iconSvg = `
     </linearGradient>
   </defs>
   <rect width="1024" height="1024" fill="url(#bg)"/>
-  <!-- Subtle Persian 8-point geometric star watermark -->
   <g transform="translate(512,512)" opacity="0.14" fill="#ffffff">
     <rect x="-250" y="-250" width="500" height="500" rx="48"/>
     <rect x="-250" y="-250" width="500" height="500" rx="48" transform="rotate(45)"/>
   </g>
-  <!-- Center speech/book badge -->
   <circle cx="512" cy="495" r="245" fill="#ffffff"/>
   <path d="M430 705 L512 775 L594 705 Z" fill="#ffffff"/>
-  <!-- Stylized Persian Fe / wave emblem -->
   <circle cx="512" cy="395" r="34" fill="url(#gold)"/>
   <path d="M385 520 C385 455, 635 455, 635 520 C635 585, 395 585, 375 535" fill="none" stroke="#58a700" stroke-width="46" stroke-linecap="round"/>
   <path d="M365 605 Q512 655 659 605" fill="none" stroke="url(#gold)" stroke-width="26" stroke-linecap="round"/>
 </svg>`;
 
-// 2. Adaptive Icon Foreground (transparent background, centered safe zone)
 const fgSvg = `
 <svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
   <defs>
@@ -47,7 +57,6 @@ const fgSvg = `
   <path d="M380 595 Q512 640 644 595" fill="none" stroke="url(#gold)" stroke-width="24" stroke-linecap="round"/>
 </svg>`;
 
-// 3. Splash Screen Generator (2732x2732)
 function makeSplashSvg(bgColor, titleColor) {
   return `
 <svg width="2732" height="2732" viewBox="0 0 2732 2732" xmlns="http://www.w3.org/2000/svg">
@@ -66,6 +75,7 @@ function makeSplashSvg(bgColor, titleColor) {
 
 await sharp(Buffer.from(iconSvg)).png().toFile('assets/icon.png');
 await sharp(Buffer.from(fgSvg)).png().toFile('assets/icon-foreground.png');
+await sharp(Buffer.from(bgSvg)).png().toFile('assets/icon-background.png');
 await sharp(Buffer.from(makeSplashSvg('#58cc02', '#ffffff'))).png().toFile('assets/splash.png');
 await sharp(Buffer.from(makeSplashSvg('#131f24', '#e6eef2'))).png().toFile('assets/splash-dark.png');
 
