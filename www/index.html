@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FarsiFlow – Learn Persian from A1 to C2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--bg2:#f7f7f7;--text:#3c3c3c;--muted:#8a8a8a;--line:#e5e5e5;--green:#58cc02;--greend:#58a700;--blue:#1cb0f6;--blued:#1899d6;--red:#ff4b4b;--redd:#ea2b2b;--gold:#ffc800;--goldd:#e5a900;--okbg:#d7ffb8;--oktx:#58a700;--badbg:#ffdfe0;--badtx:#ea2b2b;--selbg:#ddf4ff;--selbd:#84d8ff;--locked:#e5e5e5;--lockedd:#cfcfcf;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131f24;--bg2:#1b2a31;--text:#e6eef2;--muted:#7f93a0;--line:#2f414b;--okbg:#1f3b14;--oktx:#8bdc3a;--badbg:#3d1d22;--badtx:#ff7b7b;--selbg:#12394a;--selbd:#1cb0f6;--locked:#2a3b44;--lockedd:#1f2d34}}
+:root[data-theme="dark"]{--bg:#131f24;--bg2:#1b2a31;--text:#e6eef2;--muted:#7f93a0;--line:#2f414b;--okbg:#1f3b14;--oktx:#8bdc3a;--badbg:#3d1d22;--badtx:#ff7b7b;--selbg:#12394a;--selbd:#1cb0f6;--locked:#2a3b44;--lockedd:#1f2d34}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font-family:Nunito,'Segoe UI',system-ui,-apple-system,sans-serif;font-weight:700;font-size:16px}
+button{font-family:inherit;color:inherit}
+.fa{font-family:Vazirmatn,Tahoma,'Noto Naskh Arabic','Segoe UI',serif;font-weight:600;direction:rtl;unicode-bidi:isolate}
+#app{display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto;position:relative}
+#top{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:2px solid var(--line);font-weight:900;gap:8px}
+#top .brand{font-size:18px;color:var(--green)}
+.stat{display:flex;gap:12px;font-size:15px}
+.stat span{display:flex;align-items:center;gap:4px}
+#main{flex:1;overflow-y:auto;padding:12px 16px 24px}
+#nav{display:flex;border-top:2px solid var(--line);background:var(--bg)}
+#nav button{flex:1;border:0;background:none;padding:8px 0 10px;font-size:11px;font-weight:800;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+#nav button b{font-size:22px;line-height:1.1}
+#nav button.on{color:var(--blue)}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:14px 16px;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:.8px;cursor:pointer;color:#fff;background:var(--green);box-shadow:0 4px 0 var(--greend);text-align:center}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn:focus-visible,.opt:focus-visible,.tile:focus-visible,.node:focus-visible,.chip:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn[disabled]{background:var(--locked);color:var(--muted);box-shadow:0 4px 0 var(--lockedd);cursor:default;transform:none}
+.btn.blue{background:var(--blue);box-shadow:0 4px 0 var(--blued)}
+.btn.red{background:var(--red);box-shadow:0 4px 0 var(--redd)}
+.btn.ghost{background:var(--bg);color:var(--blue);border:2px solid var(--line);box-shadow:0 4px 0 var(--line)}
+.btn.sm{display:inline-block;width:auto;padding:10px 14px;font-size:13px}
+.goal{background:var(--bg2);border:2px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.goal .row{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.bar{height:14px;background:var(--line);border-radius:9px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold);border-radius:9px;transition:width .4s}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px}
+.chip{border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--bg);padding:8px 14px;font-weight:900;cursor:pointer;color:var(--c)}
+.lvhead,.ubanner{display:flex;justify-content:space-between;align-items:center;color:#fff;border-radius:16px;padding:14px 16px;margin:18px 0 10px}
+.lvk{font-size:18px;font-weight:900}.lvt{font-size:13px;opacity:.92;font-weight:700}
+.lvp{font-weight:900;background:rgba(255,255,255,.22);border-radius:12px;padding:4px 10px}
+.ubanner small{display:block;opacity:.85;font-size:12px;font-weight:800}.ubanner b{font-size:17px;font-weight:900}
+.uic{font-size:30px}.uic.fa{font-size:34px}
+.jump{font-size:13px;color:var(--blue);background:none;border:0;font-weight:900;cursor:pointer;padding:4px 0}
+.path{display:flex;flex-direction:column;align-items:center;gap:10px;padding:8px 0 4px}
+.nodew{position:relative;display:flex;flex-direction:column;align-items:center}
+.node{width:70px;height:64px;border-radius:50%;border:0;font-size:26px;cursor:pointer;color:#fff;background:var(--c);box-shadow:0 6px 0 var(--d);display:flex;align-items:center;justify-content:center;font-family:Vazirmatn,Nunito,sans-serif}
+.node:active{transform:translateY(6px);box-shadow:none}
+.node.done{background:var(--gold);box-shadow:0 6px 0 var(--goldd)}
+.node.lock{background:var(--locked);box-shadow:0 6px 0 var(--lockedd);color:var(--muted);font-size:22px}
+.nlab{font-size:12px;color:var(--muted);margin-top:8px;font-weight:800}
+.startb{position:absolute;top:-30px;background:var(--bg);color:var(--green);border:2px solid var(--line);border-radius:12px;padding:3px 10px;font-weight:900;font-size:13px;animation:bob 1.2s ease-in-out infinite}
+.startb:after{content:"";position:absolute;left:50%;bottom:-8px;width:10px;height:10px;background:var(--bg);border-right:2px solid var(--line);border-bottom:2px solid var(--line);transform:translateX(-50%) rotate(45deg)}
+@keyframes bob{50%{transform:translateY(-5px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.overlay{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;max-width:640px;margin:0 auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.hidden{display:none!important}
+.ltop{display:flex;align-items:center;gap:14px;padding:14px 16px}
+.x{border:0;background:none;font-size:26px;color:var(--muted);cursor:pointer;font-weight:900}
+.pbar{flex:1;height:16px;background:var(--line);border-radius:9px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:var(--green);border-radius:9px;transition:width .35s}
+.hrt{color:var(--red);font-weight:900;display:flex;gap:4px;align-items:center}
+.lbody{flex:1;overflow-y:auto;padding:8px 20px 20px}
+.lfoot{padding:14px 16px 18px;border-top:2px solid var(--line)}
+.lfoot.ok{background:var(--okbg);border-color:transparent}.lfoot.bad{background:var(--badbg);border-color:transparent}
+.fbh{font-size:20px;font-weight:900;margin-bottom:4px}.ok .fbh{color:var(--oktx)}.bad .fbh{color:var(--badtx)}
+.fbs{font-size:14px;margin-bottom:12px;line-height:1.5}.ok .fbs{color:var(--oktx)}.bad .fbs{color:var(--badtx)}
+.q{font-size:22px;font-weight:900;margin:8px 0 18px}
+.prompt{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.pbox{border:2px solid var(--line);border-radius:16px;padding:12px 18px;min-width:90px}
+.big{font-size:40px;line-height:1.5;display:block;text-align:center}
+.pbox .big{text-align:right}
+.mid{font-size:24px;line-height:1.6}
+.sent{font-size:26px;line-height:1.8}
+.trs{color:var(--muted);font-size:14px;font-weight:700;margin-top:2px}
+.bubble{border:2px solid var(--line);border-radius:16px;padding:14px 18px;font-size:19px;font-weight:800;position:relative;line-height:1.4}
+.spk{border:0;background:var(--blue);color:#fff;width:46px;height:46px;border-radius:14px;font-size:20px;cursor:pointer;box-shadow:0 4px 0 var(--blued);flex:none}
+.spk:active{transform:translateY(4px);box-shadow:none}
+.bigspk{display:block;margin:6px auto 26px;width:110px;height:100px;font-size:44px;border:0;border-radius:24px;background:var(--blue);color:#fff;box-shadow:0 6px 0 var(--blued);cursor:pointer}
+.opts{display:grid;gap:10px}
+.opt{border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;padding:13px 14px;cursor:pointer;background:var(--bg);display:flex;align-items:center;gap:12px;text-align:left;font-size:17px;font-weight:800;width:100%}
+.opt .k{border:2px solid var(--line);border-radius:8px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);flex:none}
+.opt .fa{font-size:22px}.opt .fa+.trs{margin:0 0 0 auto}
+.opt.sel{background:var(--selbg);border-color:var(--selbd);color:var(--blue)}
+.opt.good{background:var(--okbg);border-color:var(--green);color:var(--oktx)}
+.opt.bad{background:var(--badbg);border-color:var(--red);color:var(--badtx)}
+.ans{min-height:70px;border-top:2px solid var(--line);border-bottom:2px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;margin-bottom:22px;background:repeating-linear-gradient(transparent 0 55px,var(--line) 55px 57px);background-size:100% 57px;background-position:0 8px}
+.ans.rtl,.bank.rtl{direction:rtl}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;background:var(--bg);padding:10px 14px;font-size:18px;font-weight:800;cursor:pointer;color:var(--text)}
+.tile.fa{font-size:22px}
+.tile.used{visibility:hidden}
+.mcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcols .opt{justify-content:center;text-align:center;min-height:56px;flex-direction:column;gap:2px}
+.mcols .opt.gone{visibility:hidden}
+.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+input.typein{width:100%;border:2px solid var(--line);border-radius:14px;padding:14px;font:800 18px Nunito,sans-serif;background:var(--bg2);color:var(--text)}
+.hint{color:var(--muted);font-size:13px;margin-top:8px}
+.teach{display:grid;gap:10px}
+.trow{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:16px;padding:10px 12px}
+.trow .spk{width:40px;height:40px;font-size:17px;border-radius:12px}
+.tmid{flex:1;text-align:right}.ten{flex:1;font-weight:800;line-height:1.3}
+.done-wrap{text-align:center;padding-top:30px}
+.done-wrap .em{font-size:80px}
+.done-wrap h2{font-size:28px;margin:8px 0 4px;color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0}
+.sc{border:2px solid;border-radius:16px;overflow:hidden}
+.sc div:first-child{color:#fff;font-size:11px;padding:4px;font-weight:900;letter-spacing:.6px}
+.sc div:last-child{padding:14px 4px;font-size:20px;font-weight:900;background:var(--bg)}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center;padding-bottom:env(safe-area-inset-bottom,0px)}
+.sheet{background:var(--bg);width:100%;max-width:640px;border-radius:24px 24px 0 0;padding:22px 20px 24px}
+.sheet h3{margin:0 0 4px;font-size:20px}.sheet p{margin:0 0 16px;color:var(--muted)}
+.sheet .btn+.btn{margin-top:12px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:60;font-size:14px;max-width:88%;text-align:center}
+.h1{font-size:24px;font-weight:900;margin:6px 0 12px}
+.box{border:2px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.box h4{margin:0 0 4px;font-size:17px}.box p{margin:0 0 12px;color:var(--muted);font-size:14px;line-height:1.4}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.big-n{font-size:24px;font-weight:900}.big-l{font-size:12px;color:var(--muted)}
+.srch{width:100%;border:2px solid var(--line);border-radius:14px;padding:12px 14px;font:800 16px Nunito,sans-serif;background:var(--bg2);color:var(--text);margin-bottom:10px}
+.drow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:2px solid var(--line)}
+.drow .spk{width:36px;height:36px;font-size:15px;border-radius:10px}
+.drow .fa{font-size:22px;min-width:84px;text-align:right}
+.dm{flex:1;line-height:1.3}.dm span{display:block;color:var(--muted);font-size:14px}
+.drow small{color:var(--muted);font-weight:900}
+.sw{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:2px solid var(--line)}
+.tg{border:0;width:52px;height:30px;border-radius:16px;background:var(--locked);position:relative;cursor:pointer}
+.tg:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.tg.on{background:var(--green)}.tg.on:after{left:25px}
+.conf{position:fixed;top:-20px;font-size:22px;z-index:70;animation:fall 2.2s linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="top"></div>
+  <div id="main"></div>
+  <nav id="nav" aria-label="Main">
+    <button data-act="tab" data-t="learn"><b>🏠</b>Learn</button>
+    <button data-act="tab" data-t="practice"><b>🎯</b>Practice</button>
+    <button data-act="tab" data-t="dict"><b>📖</b>Words</button>
+    <button data-act="tab" data-t="me"><b>👤</b>Profile</button>
+  </nav>
+</div>
+<div id="lesson" class="overlay hidden">
+  <div class="ltop"><button class="x" data-act="quit" aria-label="Quit lesson">✕</button><div class="pbar"><i id="pfill"></i></div><div class="hrt">❤️ <span id="lh">5</span></div></div>
+  <div class="lbody" id="lbody"></div>
+  <div class="lfoot" id="lfoot"></div>
+</div>
+<div id="sheetroot"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= CONTENT ================= */
+var LV=[
+ {k:'A1',n:'Breakthrough',tag:'The Survivor',c:'#58cc02',d:'#58a700',desc:'Script, greetings, first sentences'},
+ {k:'A2',n:'Waystage',tag:'The Street Walker',c:'#1cb0f6',d:'#1899d6',desc:'Daily life, past & future, spoken Persian'},
+ {k:'B1',n:'Threshold',tag:'The Social Butterfly',c:'#ce82ff',d:'#a568cc',desc:'Subjunctive, ta\u02bfarof, travel, opinions'},
+ {k:'B2',n:'Vantage',tag:'The Storyteller',c:'#ff9600',d:'#e58700',desc:'Conditionals, media, written vs spoken'},
+ {k:'C1',n:'Advanced',tag:'The Poet',c:'#ff4b4b',d:'#ea2b2b',desc:'Classical words, proverbs, idioms'},
+ {k:'C2',n:'Mastery',tag:'The Nightingale',c:'#2b70c9',d:'#1f55a0',desc:'Poetry, street slang, rhetoric'}
+];
+var UNITS=[];
+function parse(x,s){return (x||'').trim().split('\n').filter(Boolean).map(function(r){var p=r.split('|').map(function(z){return z.trim()});return {fa:p[0],tr:p[1],en:p[2],note:p[3]||'',s:s}})}
+function U(l,t,i,k,w,s){UNITS.push({l:l,t:t,i:i,k:k,w:parse(w,false),s:parse(s,true)})}
+
+/* ---------- A1 ---------- */
+U(0,'Letters I','ا','letters',`
+ا|alef|Alef (aa / a)
+ب|be|Be (b)
+پ|pe|Pe (p)
+ت|te|Te (t)
+ث|se|Se (s)
+ج|jim|Jim (j)
+چ|che|Che (ch)
+ح|he|Hotti He (h)
+خ|khe|Khe (kh)
+د|daal|Daal (d)
+ذ|zaal|Zaal (z)`,'');
+U(0,'Letters II','ر','letters',`
+ر|re|Re (r)
+ز|ze|Ze (z)
+ژ|zhe|Zhe (zh)
+س|sin|Sin (s)
+ش|shin|Shin (sh)
+ص|saad|Saad (s)
+ض|zaad|Zaad (z)
+ط|taa|Taa (t)
+ظ|zaa|Zaa (z)
+ع|eyn|Eyn (glottal stop)
+غ|gheyn|Gheyn (gh)`,'');
+U(0,'Letters III','ک','letters',`
+ف|fe|Fe (f)
+ق|ghaaf|Ghaaf (gh)
+ک|kaaf|Kaaf (k)
+گ|gaaf|Gaaf (g)
+ل|laam|Laam (l)
+م|mim|Mim (m)
+ن|nun|Nun (n)
+و|vaav|Vaav (v / oo)
+ه|he|Havvaz He (h)
+ی|ye|Ye (y / ee)
+آ|aa|Aa with madd (long aa)`,'');
+U(0,'Greetings','👋','',`
+سلام|salaam|hello
+خداحافظ|khodaafez|goodbye
+صبح بخیر|sobh bekheyr|good morning
+شب بخیر|shab bekheyr|good night
+ممنون|mamnun|thank you
+لطفاً|lotfan|please
+ببخشید|bebakhshid|excuse me / sorry
+بله|bale|yes
+خیر|kheyr|no (formal)
+خوش آمدید|khosh aamadid|welcome
+خوبم|khubam|I'm fine
+چطوری|chetori|how are you? (informal)
+خیلی|kheyli|very`,`
+سلام، حال شما چطور است؟|salaam, haal-e shomaa chetor ast?|Hello, how are you?
+من خوبم، ممنون.|man khubam, mamnun.|I am fine, thank you.
+صبح بخیر، دوست من!|sobh bekheyr, dust-e man!|Good morning, my friend!
+خیلی ممنون، خداحافظ.|kheyli mamnun, khodaafez.|Thank you very much, goodbye.`);
+U(0,'Introductions','🤝','',`
+من|man|I
+تو|to|you (informal)
+شما|shomaa|you (formal / plural)
+او|u|he / she
+ما|maa|we
+اسم|esm|name
+دانشجو|daaneshju|student
+معلم|mo'allem|teacher
+ایرانی|iraani|Iranian
+ایران|iraan|Iran
+کجا|kojaa|where
+اهل|ahl|from (native of)
+خوشبختم|khoshbakhtam|nice to meet you`,`
+اسم من علی است.|esm-e man Ali ast.|My name is Ali.
+من دانشجو هستم.|man daaneshju hastam.|I am a student.
+شما اهل کجا هستید؟|shomaa ahl-e kojaa hastid?|Where are you from?
+من اهل ایران هستم.|man ahl-e iraan hastam.|I am from Iran.
+او معلم است.|u mo'allem ast.|He is a teacher.
+خوشبختم!|khoshbakhtam!|Nice to meet you!`);
+U(0,'To be & to have','⚖️','',`
+هستم|hastam|I am
+هستی|hasti|you are (informal)
+است|ast|is
+هستیم|hastim|we are
+هستند|hastand|they are
+دارم|daaram|I have
+داری|daari|you have (informal)
+دارد|daarad|he / she has
+نیست|nist|is not
+کتاب|ketaab|book
+خانه|khaane|house
+ماشین|maashin|car
+در|dar|in / at
+این|in|this
+آن|aan|that`,`
+من یک کتاب دارم.|man yek ketaab daaram.|I have a book.
+تو یک ماشین داری.|to yek maashin daari.|You have a car.
+او در خانه است.|u dar khaane ast.|He is at home.
+ما دانشجو هستیم.|maa daaneshju hastim.|We are students.
+این کتاب نیست.|in ketaab nist.|This is not a book.`);
+U(0,'Numbers 0–10','🔢','',`
+صفر|sefr|zero
+یک|yek|one
+دو|do|two
+سه|se|three
+چهار|chahaar|four
+پنج|panj|five
+شش|shesh|six
+هفت|haft|seven
+هشت|hasht|eight
+نه|noh|nine
+ده|dah|ten`,`
+من دو کتاب دارم.|man do ketaab daaram.|I have two books.
+من ده کتاب دارم.|man dah ketaab daaram.|I have ten books.
+ما شش دانشجو هستیم.|maa shesh daaneshju hastim.|We are six students.
+او هفت ماشین دارد.|u haft maashin daarad.|He has seven cars.
+یک، دو، سه!|yek, do, se!|One, two, three!`);
+U(0,'Food & drink','🍵','',`
+چای|chaay|tea
+قهوه|ghahve|coffee
+آب|aab|water
+نان|naan|bread
+برنج|berenj|rice
+کباب|kabaab|kebab
+میوه|mive|fruit
+سیب|sib|apple
+شیر|shir|milk
+غذا|ghazaa|food
+گرسنه|gorosne|hungry
+تشنه|teshne|thirsty
+می‌خواهم|mikhaaham|I want
+و|va|and`,`
+یک چای، لطفاً.|yek chaay, lotfan.|One tea, please.
+من آب می‌خواهم.|man aab mikhaaham.|I want water.
+من گرسنه هستم.|man gorosne hastam.|I am hungry.
+من نان و کباب می‌خواهم.|man naan va kabaab mikhaaham.|I want bread and kebab.
+شما تشنه هستید؟|shomaa teshne hastid?|Are you thirsty?`);
+U(0,'Colors & adjectives','🎨','',`
+قرمز|ghermez|red
+آبی|aabi|blue
+سبز|sabz|green
+زرد|zard|yellow
+سیاه|siyaah|black
+سفید|sefid|white
+بزرگ|bozorg|big
+کوچک|kuchak|small
+خوب|khub|good
+بد|bad|bad
+زیبا|zibaa|beautiful
+داغ|daagh|hot (to the touch)`,`
+سیب قرمز است.|sib ghermez ast.|The apple is red.
+ماشین من سفید است.|maashin-e man sefid ast.|My car is white.
+این خانه بزرگ و زیباست.|in khaane bozorg va zibaast.|This house is big and beautiful.
+چای داغ است.|chaay daagh ast.|The tea is hot.`);
+U(0,'Family','👨‍👩‍👧','',`
+مادر|maadar|mother
+پدر|pedar|father
+برادر|baraadar|brother
+خواهر|khaahar|sister
+پسر|pesar|boy / son
+دختر|dokhtar|girl / daughter
+خانواده|khaanevaade|family
+دوست|dust|friend
+بچه|bache|child
+مرد|mard|man
+زن|zan|woman
+همسر|hamsar|spouse`,`
+این مادر من است.|in maadar-e man ast.|This is my mother.
+پدر من معلم است.|pedar-e man mo'allem ast.|My father is a teacher.
+من یک خواهر و دو برادر دارم.|man yek khaahar va do baraadar daaram.|I have one sister and two brothers.
+خانواده من بزرگ است.|khaanevaade-ye man bozorg ast.|My family is big.`);
+
+/* ---------- A2 ---------- */
+U(1,'Days & time','📅','',`
+شنبه|shanbe|Saturday
+یکشنبه|yekshanbe|Sunday
+دوشنبه|doshanbe|Monday
+سه‌شنبه|seshanbe|Tuesday
+چهارشنبه|chahaarshanbe|Wednesday
+پنجشنبه|panjshanbe|Thursday
+جمعه|jom'e|Friday
+امروز|emruz|today
+فردا|fardaa|tomorrow
+دیروز|diruz|yesterday
+ساعت|saa'at|hour / clock
+صبح|sobh|morning
+ظهر|zohr|noon
+شب|shab|night
+هفته|hafte|week
+ماه|maah|month / moon
+سال|saal|year
+روز|ruz|day
+چند|chand|how many / how much
+بود|bud|was`,`
+امروز جمعه است.|emruz jom'e ast.|Today is Friday.
+فردا شنبه است.|fardaa shanbe ast.|Tomorrow is Saturday.
+دیروز پنجشنبه بود.|diruz panjshanbe bud.|Yesterday was Thursday.
+یک هفته هفت روز دارد.|yek hafte haft ruz daarad.|A week has seven days.
+ساعت چند است؟|saa'at chand ast?|What time is it?`);
+U(1,'Daily routine','☀️','',`
+خوردن|khordan|to eat / drink
+رفتن|raftan|to go
+آمدن|aamadan|to come
+خوابیدن|khaabidan|to sleep
+خواندن|khaandan|to read
+نوشتن|neveshtan|to write
+دیدن|didan|to see
+گفتن|goftan|to say
+خریدن|kharidan|to buy
+کار کردن|kaar kardan|to work
+بیدار شدن|bidaar shodan|to wake up
+درس خواندن|dars khaandan|to study
+هر|har|every
+به|be|to`,`
+من هر روز صبح چای می‌خورم.|man har ruz sobh chaay mikhoram.|I drink tea every morning.
+او هر روز به خانه می‌آید.|u har ruz be khaane miyaayad.|He comes home every day.
+من شب کتاب می‌خوانم.|man shab ketaab mikhaanam.|I read a book at night.
+ما ساعت هفت بیدار می‌شویم.|maa saa'at-e haft bidaar mishavim.|We wake up at seven o'clock.
+من دارم کتاب می‌خونم.|man daaram ketaab mikhunam.|I am reading a book. (spoken)`);
+U(1,'At the bazaar','🛍️','',`
+بازار|baazaar|bazaar / market
+قیمت|gheymat|price
+گران|geraan|expensive
+ارزان|arzaan|cheap
+پول|pul|money
+تومان|tumaan|toman (currency)
+فروشنده|forushande|seller
+لباس|lebaas|clothes
+تخفیف|takhfif|discount
+سبد|sabad|basket
+کیف|kif|bag
+کفش|kafsh|shoes
+بیشتر|bishtar|more
+را|raa|(object marker)`,`
+این چند است؟|in chand ast?|How much is this?
+این چنده؟|in chande?|How much is this? (spoken)
+خیلی گران است!|kheyli geraan ast!|It is very expensive!
+تخفیف دارید؟|takhfif daarid?|Do you have a discount?
+من این کفش را می‌خواهم.|man in kafsh raa mikhaaham.|I want these shoes.
+قیمت میوه ارزان است.|gheymat-e mive arzaan ast.|The price of fruit is cheap.`);
+U(1,'City & directions','🚇','',`
+خیابان|khiyaabaan|street
+مترو|metro|metro / subway
+اتوبوس|otobus|bus
+تاکسی|taaksi|taxi
+راست|raast|right
+چپ|chap|left
+مستقیم|mostaghim|straight
+نزدیک|nazdik|near
+دور|dur|far
+ایستگاه|istgaah|station
+فرودگاه|forudgaah|airport
+هتل|hotel|hotel
+بیمارستان|bimaarestaan|hospital
+میدان|meydaan|square
+بعد|ba'd|then / after
+یا|yaa|or`,`
+ایستگاه مترو کجاست؟|istgaah-e metro kojaast?|Where is the metro station?
+مستقیم بروید، بعد به راست.|mostaghim beravid, ba'd be raast.|Go straight, then turn right.
+هتل نزدیک است یا دور؟|hotel nazdik ast yaa dur?|Is the hotel near or far?
+من یک تاکسی می‌خواهم.|man yek taaksi mikhaaham.|I want a taxi.`);
+U(1,'Numbers & weather','⛅','',`
+یازده|yaazdah|eleven
+دوازده|davaazdah|twelve
+بیست|bist|twenty
+سی|si|thirty
+چهل|chehel|forty
+پنجاه|panjaah|fifty
+صد|sad|one hundred
+هزار|hezaar|one thousand
+هوا|havaa|weather / air
+گرم|garm|warm
+سرد|sard|cold
+باران|baaraan|rain
+برف|barf|snow
+آفتاب|aaftaab|sunshine`,`
+هوا امروز سرد است.|havaa emruz sard ast.|The weather is cold today.
+فردا باران می‌آید.|fardaa baaraan miyaayad.|It is going to rain tomorrow.
+من بیست سال دارم.|man bist saal daaram.|I am twenty years old.
+این کتاب پنجاه هزار تومان است.|in ketaab panjaah hezaar tumaan ast.|This book is fifty thousand tomans.`);
+U(1,'Past, future & compound verbs','🕰️','',`
+صحبت کردن|sohbat kardan|to talk
+کمک کردن|komak kardan|to help
+شروع کردن|shoru' kardan|to start
+تمام شدن|tamaam shodan|to finish
+دوست داشتن|dust daashtan|to like
+استفاده کردن|estefaade kardan|to use
+فکر کردن|fekr kardan|to think
+سفر کردن|safar kardan|to travel
+پیدا کردن|peydaa kardan|to find
+خوشحال شدن|khoshhaal shodan|to become happy
+با|baa|with
+تهران|tehraan|Tehran
+آیا|aayaa|(yes/no question marker)`,`
+دیروز به بازار رفتم.|diruz be baazaar raftam.|I went to the market yesterday.
+من با دوستم صحبت کردم.|man baa dustam sohbat kardam.|I talked with my friend.
+او کتاب را خرید.|u ketaab raa kharid.|He bought the book.
+فردا به تهران خواهم رفت.|fardaa be tehraan khaaham raft.|I will go to Tehran tomorrow.
+آیا به من کمک می‌کنید؟|aayaa be man komak mikonid?|Will you help me?`);
+
+/* ---------- B1 ---------- */
+U(2,'Wishes & obligations','🙏','',`
+خواستن|khaastan|to want
+باید|baayad|must / should
+توانستن|tavaanestan|to be able to
+شاید|shaayad|maybe
+لازم|laazem|necessary
+ممکن|momken|possible
+مجبور|majbur|obliged
+قصد|ghasd|intention
+امیدوار|omidvaar|hopeful
+ترجیح دادن|tarjih daadan|to prefer
+که|ke|that / who / which
+حتماً|hatman|definitely`,`
+می‌خواهم بروم.|mikhaaham beravam.|I want to go.
+باید درس بخوانم.|baayad dars bekhaanam.|I must study.
+شاید فردا بیایم.|shaayad fardaa biyaayam.|Maybe I will come tomorrow.
+می‌خواهم که تو بیایی.|mikhaaham ke to biyaayi.|I want you to come.
+ممکن است فردا نیایم.|momken ast fardaa nayaayam.|I might not come tomorrow.
+می‌توانم کمک کنم؟|mitavaanam komak konam?|Can I help?`);
+U(2,'Ta\u02bfarof & politeness','🎁','',`
+قربانت|ghorbaanat|at your service (lit. 'I'd be your sacrifice')
+خواهش می‌کنم|khaahesh mikonam|you're welcome / please
+بفرمایید|befarmaayid|please, go ahead / here you are
+تعارف نکنید|ta'aarof nakonid|don't stand on ceremony
+دستتان درد نکند|dastetaan dard nakonad|thank you for your effort
+قابلی ندارد|ghaabeli nadaarad|it's nothing (lit. 'not worthy')
+نوش جان|nush-e jaan|bon appétit
+چشم|chashm|certainly (lit. 'on my eye')
+شرمنده|sharmande|I'm embarrassed / sorry
+تشریف بیاورید|tashrif biyaavarid|please come in (honorific)
+مزاحم نمی‌شوم|mozaahem nemishavam|I won't trouble you
+مهمان|mehmaan|guest
+داخل|daakhel|inside
+اول|avval|first
+عالی|aali|excellent`,`
+بفرمایید داخل.|befarmaayid daakhel.|Please come in.
+قابلی ندارد، خواهش می‌کنم.|ghaabeli nadaarad, khaahesh mikonam.|It's nothing, you're welcome.
+شما اول بفرمایید.|shomaa avval befarmaayid.|After you. (lit. 'You first, please.')
+خیر، شما مهمان من هستید.|kheyr, shomaa mehmaan-e man hastid.|No, you are my guest.
+دستتان درد نکند، غذا عالی بود.|dastetaan dard nakonad, ghazaa aali bud.|Thank you, the food was excellent.`);
+U(2,'Travel','✈️','',`
+مسافر|mosaafer|traveler
+بلیط|bilet|ticket
+گذرنامه|gozarnaame|passport
+چمدان|chamedaan|suitcase
+رزرو|rezerv|reservation
+اتاق|otaagh|room
+سفر|safar|trip
+نقشه|naghshe|map
+دیر|dir|late
+زود|zud|early
+پرواز|parvaaz|flight
+مقصد|maghsad|destination
+کرایه|keraaye|fare / rent
+چقدر|cheghadr|how much`,`
+من یک اتاق رزرو کرده‌ام.|man yek otaagh rezerv karde'am.|I have booked a room.
+گذرنامه شما کجاست؟|gozarnaame-ye shomaa kojaast?|Where is your passport?
+پرواز ما دیر شد.|parvaaz-e maa dir shod.|Our flight was delayed.
+کرایه تاکسی چقدر است؟|keraaye-ye taaksi cheghadr ast?|How much is the taxi fare?
+من بلیط ندارم.|man bilet nadaaram.|I don't have a ticket.`);
+U(2,'Opinions & feelings','💭','',`
+فکر می‌کنم|fekr mikonam|I think
+به نظر من|be nazar-e man|in my opinion
+موافق|movaafegh|agree
+مخالف|mokhaalef|disagree
+خوشحال|khoshhaal|happy
+ناراحت|naaraahat|upset
+عصبانی|asabaani|angry
+خسته|khaste|tired
+نگران|negaraan|worried
+علاقه|alaaghe|interest
+دوست دارم|dust daaram|I like / I love
+متأسفم|mote'assefam|I'm sorry (regret)
+فارسی|faarsi|Persian
+یاد گرفتن|yaad gereftan|to learn`,`
+به نظر من این کتاب عالی است.|be nazar-e man in ketaab aali ast.|In my opinion this book is excellent.
+من با شما موافق نیستم.|man baa shomaa movaafegh nistam.|I don't agree with you.
+من امروز خیلی خسته‌ام.|man emruz kheyli khaste'am.|I am very tired today.
+فکر می‌کنم او خوشحال است.|fekr mikonam u khoshhaal ast.|I think he is happy.
+دوست دارم فارسی یاد بگیرم.|dust daaram faarsi yaad begiram.|I would like to learn Persian.`);
+U(2,'Health & body','🩺','',`
+سر|sar|head
+دست|dast|hand / arm
+پا|paa|foot / leg
+چشم|cheshm|eye
+دل|del|heart
+دکتر|doktor|doctor
+دارو|daaru|medicine
+درد|dard|pain
+مریض|mariz|sick
+تب|tab|fever
+سرماخوردگی|sarmaakhordegi|a cold
+داروخانه|daarukhaane|pharmacy
+سلامتی|salaamati|health`,`
+سرم درد می‌کند.|saram dard mikonad.|I have a headache.
+باید به دکتر بروم.|baayad be doktor beravam.|I must go to the doctor.
+داروخانه کجاست؟|daarukhaane kojaast?|Where is the pharmacy?
+او تب دارد.|u tab daarad.|He has a fever.
+امیدوارم زود خوب شوید.|omidvaaram zud khub shavid.|I hope you get well soon.`);
+U(2,'Work & study','💼','',`
+کار|kaar|work / job
+شغل|shoghl|occupation
+شرکت|sherkat|company
+مدرسه|madrese|school
+دانشگاه|daaneshgaah|university
+درس|dars|lesson / class
+امتحان|emtehaan|exam
+کتابخانه|ketaabkhaane|library
+رئیس|ra'is|boss / president
+حقوق|hoghuk|salary
+جلسه|jalase|meeting
+مهندس|mohandes|engineer
+پزشک|pezeshk|physician`,`
+شغل شما چیست؟|shoghl-e shomaa chist?|What is your occupation?
+من مهندس هستم و در یک شرکت کار می‌کنم.|man mohandes hastam va dar yek sherkat kaar mikonam.|I am an engineer and I work at a company.
+فردا امتحان دارم.|fardaa emtehaan daaram.|I have an exam tomorrow.
+دانشجویان در کتابخانه درس می‌خوانند.|daaneshjuyaan dar ketaabkhaane dars mikhaanand.|The students study in the library.
+رئیس ما امروز جلسه دارد.|ra'is-e maa emruz jalase daarad.|Our boss has a meeting today.`);
+
+/* ---------- B2 ---------- */
+U(3,'Conditionals & connectors','🔀','',`
+اگر|agar|if
+ولی|vali|but
+چون|chon|because
+بنابراین|banaabarin|therefore
+با اینکه|baa inke|although
+تا|taa|until / so that
+وقتی|vaghti|when
+هرچند|harchand|although (written)
+کاش|kaash|if only
+مگر|magar|unless / except
+اما|ammaa|but (formal)
+هنگامی که|hengaami ke|at the time when`,`
+اگر پول داشتم، سفر می‌کردم.|agar pul daashtam, safar mikardam.|If I had money, I would travel.
+اگر بیایی، خوشحال می‌شوم.|agar biyaayi, khoshhaal mishavam.|If you come, I will be happy.
+کاش می‌دانستم.|kaash midaanestam.|If only I knew.
+وقتی رسیدم، او رفته بود.|vaghti residam, u rafte bud.|When I arrived, he had already left.
+با اینکه خسته بودم، کار کردم.|baa inke khaste budam, kaar kardam.|Although I was tired, I worked.
+چون باران می‌آمد، در خانه ماندیم.|chon baaraan miyaamad, dar khaane maandim.|Because it was raining, we stayed at home.`);
+U(3,'Media & news','📺','',`
+خبر|khabar|news
+روزنامه|ruznaame|newspaper
+فیلم|film|film
+سریال|seriyaal|TV series
+بازیگر|baazigar|actor
+کارگردان|kaargardaan|director
+شبکه|shabake|channel / network
+گزارش|gozaaresh|report
+مصاحبه|mosaahebe|interview
+برنامه|barnaame|program / plan
+تماشا کردن|tamaashaa kardan|to watch
+رسانه|resaane|media
+اینترنت|internet|internet
+دیشب|dishab|last night
+جالب|jaaleb|interesting`,`
+دیشب یک فیلم ایرانی تماشا کردم.|dishab yek film-e iraani tamaashaa kardam.|Last night I watched an Iranian film.
+خبرها را در روزنامه خواندم.|khabarhaa raa dar ruznaame khaandam.|I read the news in the newspaper.
+این سریال بازیگران خوبی دارد.|in seriyaal baazigaraan-e khubi daarad.|This series has good actors.
+مصاحبه با کارگردان جالب بود.|mosaahebe baa kaargardaan jaaleb bud.|The interview with the director was interesting.`);
+U(3,'Written vs spoken','🗣️','',`
+می‌دانم|midaanam|I know (written)
+می‌دونم|midunam|I know (spoken)
+دوستان|dustaan|friends (written)
+دوستا|dustaa|friends (spoken)
+آنها|aanhaa|they (written)
+اونا|unaa|they (spoken)
+آنجا|aanjaa|there (written)
+اونجا|unjaa|there (spoken)
+چه می‌کنی؟|che mikoni?|what are you doing? (written)
+چیکار می‌کنی؟|chikaar mikoni?|what are you doing? (spoken)
+مرا|maraa|me, object (written)
+منو|mano|me, object (spoken)
+بسیار|besyaar|very (written)`,`
+من نمی‌دانم که او کجا رفته است.|man nemidaanam ke u kojaa rafte ast.|I do not know where he has gone. (written)
+نمی‌دونم کجا رفته.|nemidunam kojaa rafte.|I don't know where he went. (spoken)
+شما کجا می‌روید؟|shomaa kojaa miravid?|Where are you going? (written)
+کجا می‌ری؟|kojaa miri?|Where are you going? (spoken)
+می‌خواهم به خانه بروم.|mikhaaham be khaane beravam.|I want to go home. (written)
+می‌خوام برم خونه.|mikhaam beram khune.|I want to go home. (spoken)`);
+U(3,'Society & ideas','🏛️','',`
+آزادی|aazaadi|freedom
+عدالت|edaalat|justice
+فرهنگ|farhang|culture
+تاریخ|taarikh|history
+جامعه|jaame'e|society
+اقتصاد|eghtesaad|economy
+سیاست|siyaasat|politics
+دولت|dowlat|government
+مردم|mardom|people
+قانون|ghaanun|law
+حق|hagh|right
+مسئولیت|mas'uliyat|responsibility
+تفاوت|tafaavot|difference
+موضوع|mowzu'|topic / subject`,`
+فرهنگ و تاریخ ایران بسیار غنی است.|farhang va taarikh-e iraan besyaar ghani ast.|Iran's culture and history are very rich.
+همه مردم حق آزادی دارند.|hame-ye mardom hagh-e aazaadi daarand.|All people have the right to freedom.
+عدالت پایه جامعه است.|edaalat paaye-ye jaame'e ast.|Justice is the foundation of society.
+من درباره این موضوع نظر دیگری دارم.|man darbaare-ye in mowzu' nazar-e digari daaram.|I have a different opinion about this topic.
+تفاوت میان این دو فرهنگ زیاد است.|tafaavot-e miyaan-e in do farhang ziyaad ast.|The difference between these two cultures is great.`);
+U(3,'Stories & literature','📚','',`
+داستان|daastaan|story
+رمان|romaan|novel
+نویسنده|nevisande|writer
+شاعر|shaa'er|poet
+شعر|she'r|poem / poetry
+قهرمان|ghahremaan|hero
+پایان|paayaan|end
+آغاز|aaghaaz|beginning
+ماجرا|maajeraa|event / adventure
+قصه|ghesse|tale
+افسانه|afsaane|legend`,`
+این رمان داستان زیبایی دارد.|in romaan daastaan-e zibaayi daarad.|This novel has a beautiful story.
+نویسنده پایان داستان را عوض کرد.|nevisande paayaan-e daastaan raa avaz kard.|The writer changed the end of the story.
+حافظ شاعر بزرگ ایران است.|haafez shaa'er-e bozorg-e iraan ast.|Hafez is a great poet of Iran.
+قهرمان قصه در پایان پیروز شد.|ghahremaan-e ghesse dar paayaan piruz shod.|The hero of the tale won in the end.`);
+
+/* ---------- C1 ---------- */
+U(4,'Classical vocabulary','🌹','',`
+عشق|eshgh|love
+جان|jaan|soul / life
+یار|yaar|beloved / companion
+می|mey|wine
+ساقی|saaghi|cup-bearer
+بلبل|bolbol|nightingale
+گل|gol|flower / rose
+باغ|baagh|garden
+سخن|sokhan|speech / word
+فراق|feraagh|separation
+وصال|vesaal|union (with the beloved)
+خرد|kherad|wisdom
+جهان|jahaan|world
+نغمه|naghme|melody
+آرزو|aarezu|wish / longing`,`
+بلبل بر شاخ گل نغمه می‌خواند.|bolbol bar shaakh-e gol naghme mikhaanad.|The nightingale sings a melody on the rose's branch.
+فراق یار از مرگ سخت‌تر است.|feraagh-e yaar az marg sakhttar ast.|Separation from the beloved is harder than death.
+خرد چراغ راه انسان است.|kherad charaagh-e raah-e ensaan ast.|Wisdom is the lamp on a person's path.
+در آرزوی وصال می‌سوزم.|dar aarezu-ye vesaal misuzam.|I burn in longing for union.`);
+U(4,'Proverbs','💬','','',`
+عجله کار شیطان است.|'ajale kaar-e sheytaan ast.|Haste is the devil's work.
+قطره قطره جمع گردد، وانگهی دریا شود.|ghatre ghatre jam' gardad, vaangahi daryaa shavad.|Drop by drop gathers and becomes a sea.
+با یک گل بهار نمی‌شود.|baa yek gol bahaar nemishavad.|One flower does not make a spring.
+کوه به کوه نمی‌رسد، آدم به آدم می‌رسد.|kuh be kuh nemiresad, aadam be aadam miresad.|Mountains never meet, but people do.
+دیوار موش دارد، موش هم گوش دارد.|divaar mush daarad, mush ham gush daarad.|Walls have mice, and mice have ears.
+هر که بامش بیش، برفش بیشتر.|har ke baamash bish, barfash bishtar.|The bigger the roof, the more the snow.
+درخت هرچه پربارتر، افتاده‌تر.|derakht harche porbaartar, oftaade-tar.|The more fruitful the tree, the lower it bows.
+آب که از سر گذشت، چه یک وجب چه صد وجب.|aab ke az sar gozasht, che yek vajab che sad vajab.|Once water is over your head, a handspan or a hundred makes no difference.`);
+U(4,'Idioms','🎭','',`
+دل به دریا زدن|del be daryaa zadan|to take the plunge (lit. 'throw heart to the sea')
+سر به سر گذاشتن|sar be sar gozaashtan|to tease
+از کوره در رفتن|az kure dar raftan|to lose one's temper
+سر کسی کلاه گذاشتن|sar-e kasi kolaah gozaashtan|to cheat someone (lit. 'put a hat on')
+پشت گوش انداختن|posht-e gush andaakhtan|to put off / ignore
+دل کسی را شکستن|del-e kasi raa shekastan|to break someone's heart
+دست به سر کردن|dast be sar kardan|to brush someone off
+گوش به زنگ بودن|gush be zang budan|to be alert (lit. 'ear on the bell')
+آب از آب تکان نخوردن|aab az aab tekaan nakhordan|for nothing to happen
+بر سر زبان‌ها افتادن|bar sar-e zabaanhaa oftaadan|to become the talk of the town`,`
+او دل به دریا زد و شغلش را عوض کرد.|u del be daryaa zad va shoghlash raa avaz kard.|He took the plunge and changed jobs.
+از دست او از کوره در رفتم.|az dast-e u az kure dar raftam.|I lost my temper because of him.
+این کار را پشت گوش نینداز!|in kaar raa posht-e gush naindaaz!|Don't put this task off!`);
+U(4,'Nature & metaphor','🌙','',`
+خورشید|khorshid|sun
+ستاره|setaare|star
+دریا|daryaa|sea
+کوه|kuh|mountain
+باد|baad|wind
+آتش|aatash|fire
+خاک|khaak|earth / soil
+سرو|sarv|cypress
+شمع|sham'|candle
+پروانه|parvaane|butterfly / moth
+سایه|saaye|shadow
+طلوع|tolu'|sunrise
+غروب|ghorub|sunset`,`
+خورشید پشت کوه غروب کرد.|khorshid posht-e kuh ghorub kard.|The sun set behind the mountain.
+پروانه عاشق شمع است.|parvaane aashegh-e sham' ast.|The moth is in love with the candle.
+سایه سرو بر باغ افتاد.|saaye-ye sarv bar baagh oftaad.|The cypress's shadow fell over the garden.
+باد آتش را تیزتر کرد.|baad aatash raa tizar kard.|The wind made the fire fiercer.`);
+
+/* ---------- C2 ---------- */
+U(5,'Classical poetry','📜','','',`
+توانا بود هر که دانا بود / ز دانش دل پیر برنا بود|tavaanaa bovad har ke daanaa bovad / ze daanesh del-e pir bornaa bovad|Whoever is wise is mighty; through knowledge an old heart turns young.|Ferdowsi, Shahnameh
+بنی‌آدم اعضای یک پیکرند / که در آفرینش ز یک گوهرند|bani-aadam a'zaa-ye yek peykarand / ke dar aafarinesh ze yek gowharand|Human beings are limbs of one body, made from one essence in creation.|Saadi, Golestan
+چو عضوی به درد آورد روزگار / دگر عضوها را نماند قرار|cho ozvi be dard aavarad ruzgaar / degar ozvhaa raa namaanad gharaar|When fate brings one limb to pain, the other limbs cannot rest.|Saadi, Golestan
+بشنو از نی چون حکایت می‌کند / از جدایی‌ها شکایت می‌کند|beshnow az ney chon hekaayat mikonad / az jodaayihaa shekaayat mikonad|Listen to the reed, how it tells a tale, complaining of separations.|Rumi, Masnavi
+یوسف گمگشته بازآید به کنعان غم مخور / کلبهٔ احزان شود روزی گلستان غم مخور|yusof-e gomgashte baazaayad be kan'aan gham makhor / kolbe-ye ahzaan shavad ruzi golestaan gham makhor|The lost Joseph will return to Canaan, do not grieve; the hut of sorrows will one day be a rose garden.|Hafez
+دل می‌رود ز دستم صاحبدلان خدا را / دردا که راز پنهان خواهد شد آشکارا|del miravad ze dastam saaheb-delaan khodaa raa / dardaa ke raaz-e penhaan khaahad shod aashekaaraa|My heart slips from my hands, O people of heart, for God's sake; alas, the hidden secret will be revealed.|Hafez`);
+U(5,'Street slang & register','🏙️','',`
+چطوری داداش؟|chetori daadaash?|how's it going, bro?
+خیلی حال داد!|kheyli haal daad!|that was really fun!
+بیخیال!|bikhiyaal!|forget it! / never mind!
+قشنگه|ghashange|it's nice / pretty
+دمت گرم|damet garm|well done / thanks (lit. 'may your breath be warm')
+نوکرتم|nokaretam|I'm at your service (friendly ta'arof)
+چاکریم|chaakarim|at your service (lit. 'we are your servants')
+قربونت|ghorbunet|bless you / thanks, dear
+مخلصیم|mokhlesim|your devoted friend
+اوکی|oki|OK
+بریم|berim|let's go`,`
+کار دارم، بعداً زنگ می‌زنم.|kaar daaram, ba'dan zang mizanam.|I'm busy, I'll call later.
+ببخشید، یه لحظه صبر کن.|bebakhshid, ye lahze sabr kon.|Sorry, wait a moment.
+بیا بریم یه چایی بخوریم.|biyaa berim ye chaayi bokhorim.|Come on, let's go have some tea.
+این فیلم رو دیدی؟ خیلی قشنگه!|in film ro didi? kheyli ghashange!|Have you seen this film? It's really great!`);
+U(5,'Rhetoric & literary terms','🪶','',`
+ظرافت|zaraafat|subtlety
+کنایه|kenaaye|allusion / irony
+استعاره|este'aare|metaphor
+تشبیه|tashbih|simile
+ایهام|iihaam|ambiguity / double meaning
+مبالغه|mobaaleghe|exaggeration
+ضرب‌المثل|zarbolmasal|proverb
+تلمیح|talmih|literary allusion
+بلاغت|balaaghat|eloquence
+ایجاز|iijaaz|brevity
+سبک|sabk|style
+نثر|nasr|prose
+نظم|nazm|verse
+غزل|ghazal|ghazal (lyric poem)
+رباعی|robaa'i|quatrain
+مثنوی|masnavi|masnavi (rhyming couplets)`,`
+حافظ در غزل‌هایش از ایهام بسیار استفاده می‌کند.|haafez dar ghazalhaayash az iihaam besyaar estefaade mikonad.|Hafez makes great use of ambiguity in his ghazals.
+خیام در رباعی‌هایش درباره زندگی می‌اندیشد.|kheyyaam dar robaa'ihaayash darbaare-ye zendegi mi'andishad.|Khayyam reflects on life in his quatrains.
+مولوی مثنوی معنوی را سرود.|mowlavi masnavi-ye ma'navi raa sorud.|Rumi composed the Masnavi-ye Ma'navi.
+فردوسی در شاهنامه تاریخ ایران را به نظم کشید.|ferdowsi dar shaahnaame taarikh-e iraan raa be nazm keshid.|Ferdowsi put the history of Iran into verse in the Shahnameh.`);
+
+/* ---------- index ---------- */
+var ALL=[],MAP={},FL=[];
+UNITS.forEach(function(u,ui){
+  u.w.concat(u.s).forEach(function(it,j){it.u=ui;it.l=u.l;it.lt=(u.k==='letters');it.id='u'+ui+(it.s?'s':'w')+j;ALL.push(it);MAP[it.id]=it});
+  var W=u.w,S=u.s,L=[],half=Math.ceil(W.length/2),lt=u.k==='letters';
+  if(W.length){L.push({t:lt?'Letters 1':'Words 1',items:W.slice(0,half),type:'w'});if(W.length>half)L.push({t:lt?'Letters 2':'Words 2',items:W.slice(half),type:'w'})}
+  if(S.length){if(!W.length&&S.length>4){var h=Math.ceil(S.length/2);L.push({t:'Sentences 1',items:S.slice(0,h),type:'s'});L.push({t:'Sentences 2',items:S.slice(h),type:'s'})}else L.push({t:'Sentences',items:S,type:'s'})}
+  L.push({t:'Checkpoint',items:W.concat(S),type:'mix'});
+  L.forEach(function(l,j){l.ui=ui;l.l=u.l;l.id='u'+ui+'l'+j;l.i=FL.length;FL.push(l)});
+});
+
+/* ================= STATE ================= */
+var KEY='farsiflow_v1';
+function def(){return {xp:0,streak:0,last:'',gems:20,hearts:5,heartTs:0,done:{},learned:{},weak:{},daily:{d:'',xp:0},skipTo:0,set:{tr:true,snd:true,theme:'auto'}}}
+var S=load();
+function load(){try{var r=localStorage.getItem(KEY);if(r){var o=JSON.parse(r),d=def();for(var k in d)if(!(k in o))o[k]=d[k];o.set=Object.assign(d.set,o.set);return o}}catch(e){}return def()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function curStreak(){var t=dayKey(),y=dayKey(new Date(Date.now()-864e5));return (S.last===t||S.last===y)?S.streak:0}
+function todayXP(){return S.daily.d===dayKey()?S.daily.xp:0}
+var HMS=20*60*1000;
+function tickHearts(){if(S.hearts>=5){S.hearts=5;S.heartTs=0;return}var n=Date.now();if(!S.heartTs)S.heartTs=n;while(n-S.heartTs>=HMS&&S.hearts<5){S.hearts++;S.heartTs+=HMS}if(S.hearts>=5)S.heartTs=0}
+function applyTheme(){document.documentElement.removeAttribute('data-theme');if(S.set.theme!=='auto')document.documentElement.setAttribute('data-theme',S.set.theme)}
+
+/* ================= HELPERS ================= */
+var $=function(s){return document.querySelector(s)};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0;var t=a[i];a[i]=a[j];a[j]=t}return a}
+function faS(t,c){return '<span class="fa '+(c||'')+'" dir="rtl" lang="fa">'+esc(t)+'</span>'}
+function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+var AC;
+function beep(f,d,ty){if(!S.set.snd)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=ty||'sine';o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);o.stop(AC.currentTime+d)}catch(e){}}
+function sOk(){beep(660,.15);setTimeout(function(){beep(880,.22)},110)}
+function sBad(){beep(170,.3,'sawtooth')}
+
+var voice=null,nativeTTS=null,nativeHasFa=false,warned=false;
+function hasAudio(){return nativeHasFa||!!voice}
+function initNativeTTS(){
+  try{
+    var p=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.NativeTTS;
+    if(!p)return;
+    nativeTTS=p;
+    function poll(n){
+      p.isReady().then(function(r){
+        if(r&&r.ready){nativeHasFa=!!r.hasPersian}
+        else if(n>0)setTimeout(function(){poll(n-1)},500);
+      }).catch(function(){});
+    }
+    poll(6);
+  }catch(e){}
+}
+initNativeTTS();
+function pickVoice(){try{var v=speechSynthesis.getVoices();voice=v.filter(function(x){return /^fa/i.test(x.lang)})[0]||null}catch(e){}}
+if('speechSynthesis' in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function say(t){
+  if(nativeTTS){
+    nativeTTS.speak({text:t}).catch(function(){
+      if(!warned){warned=true;toast('Install Persian voice in Android Settings → Text-to-speech')}
+    });
+    if(!nativeHasFa&&!warned){warned=true;toast('No Persian voice installed – enable Persian in Android TTS settings')}
+    return;
+  }
+  if(!('speechSynthesis' in window)){toast('Audio is not supported on this device');return}
+  try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang='fa-IR';if(voice)u.voice=voice;u.rate=.85;speechSynthesis.speak(u);
+  if(!voice&&!warned){warned=true;toast('No Persian voice found on this device – rely on the transliteration.')}}catch(e){}}
+function confetti(){var e=['🎉','⭐','✨','🌹','💎'];for(var i=0;i<36;i++){var s=document.createElement('span');s.className='conf';s.textContent=e[i%5];s.style.left=Math.random()*100+'vw';s.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(s);(function(x){setTimeout(function(){x.remove()},3200)})(s)}}
+
+/* ================= EXERCISES ================= */
+function distract(it,key,n){
+  var seen={};seen[it[key]]=1;var out=[];
+  var tiers=[UNITS[it.u].w.concat(UNITS[it.u].s),ALL.filter(function(x){return x.l===it.l}),ALL];
+  for(var t=0;t<tiers.length&&out.length<n;t++){
+    var c=shuffle(tiers[t].filter(function(x){return x.s===it.s&&x.lt===it.lt}));
+    for(var i=0;i<c.length&&out.length<n;i++){var x=c[i];if(x.fa===it.fa||seen[x[key]])continue;seen[x[key]]=1;out.push(x)}
+  }
+  return out;
+}
+function exMC(it,dir){return {t:'mc',dir:dir,it:it,opts:shuffle([it].concat(distract(it,dir==='fa2en'?'en':'fa',3)))}}
+function exOrder(it,dir){
+  var ans=(dir==='toFa'?it.fa:it.en).split(' '),extra=[],pool=shuffle(ALL.filter(function(x){return x.s&&x.id!==it.id}));
+  var want=ans.length>9?2:3;
+  for(var i=0;i<pool.length&&extra.length<want;i++){var toks=(dir==='toFa'?pool[i].fa:pool[i].en).split(' ');for(var j=0;j<toks.length&&extra.length<want;j++){var w=toks[j];if(ans.indexOf(w)<0&&extra.indexOf(w)<0&&w!=='/')extra.push(w)}}
+  return {t:'order',dir:dir,it:it,ans:ans,bank:shuffle(ans.concat(extra)),sel:[]};
+}
+function exMatch(items){var L=items.slice(0,4);return {t:'match',items:L,left:shuffle(L.map(function(x,i){return i})),right:shuffle(L.map(function(x,i){return i})),done:{},pick:null,miss:0}}
+function canType(x){return !x.s&&!x.lt&&x.tr.length>2&&!/[?!]/.test(x.fa)&&!/\s/.test(x.tr)}
+function gen(it,k){if(k==='toEn'||k==='toFa')return exOrder(it,k);if(k==='type')return {t:'type',it:it};return exMC(it,k)}
+function mk(it,pref){
+  var k, canListen = hasAudio();
+  if(pref==='listen'&&!it.lt) k = canListen ? 'listen' : 'fa2en';
+  else {
+    var c = it.s ? ['toEn','toFa','fa2en'] : it.lt ? ['fa2en','en2fa'] : ['fa2en','en2fa'].concat(canType(it) ? ['type'] : []);
+    if(canListen) c.push('listen');
+    k = c[Math.random()*c.length|0];
+  }
+  return gen(it,k);
+}
+function buildLesson(L){
+  var it=L.items,ex=[],canListen=hasAudio();
+  if(L.type==='mix'){
+    shuffle(it).slice(0,14).forEach(function(x){ex.push(mk(x))});
+    var m=shuffle(it.filter(function(x){return !x.s})).slice(0,4);if(m.length>=3)ex.splice(3,0,exMatch(m));
+  }else if(L.type==='s'){
+    it.forEach(function(x,i){ex.push(exOrder(x,'toEn'));ex.push(exOrder(x,'toFa'));if(i%2===0)ex.push(exMC(x,canListen?'listen':'fa2en'))});ex=shuffle(ex);
+  }else{
+    it.forEach(function(x,i){ex.push(exMC(x,'fa2en'));ex.push(x.lt?exMC(x,'en2fa'):exMC(x,(i%2&&canListen)?'listen':'en2fa'))});
+    shuffle(it.filter(canType)).slice(0,2).forEach(function(x){ex.push({t:'type',it:x})});
+    for(var i=0;i<it.length;i+=4){var g=it.slice(i,i+4);if(g.length>=3)ex.push(exMatch(g))}
+    ex=shuffle(ex);
+  }
+  return ex.slice(0,20);
+}
+function cloneEx(ex){if(ex.t==='match')return null;if(ex.t==='type')return {t:'type',it:ex.it,retry:true};var e=ex.t==='order'?exOrder(ex.it,ex.dir):exMC(ex.it,ex.dir);e.retry=true;return e}
+var NORM=function(s){return s.toLowerCase().replace(/[^a-z]/g,'').replace(/aa/g,'a').replace(/oo|uu/g,'u').replace(/ee|ii/g,'i').replace(/(.)\1/g,'$1')};
+function lev(a,b){var m=[],i,j;for(i=0;i<=a.length;i++)m[i]=[i];for(j=1;j<=b.length;j++)m[0][j]=j;for(i=1;i<=a.length;i++)for(j=1;j<=b.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return m[a.length][b.length]}
+function typeOK(inp,tr){var a=NORM(inp),b=NORM(tr);if(!a)return false;if(a===b)return true;return b.length>=6&&lev(a,b)<=1}
+
+/* ================= LESSON FLOW ================= */
+var LS=null,SEL=null;
+function startLesson(L,opts){
+  opts=opts||{};tickHearts();
+  if(!opts.practice&&S.hearts<=0){outOfHearts();return}
+  LS={L:L,practice:!!opts.practice,queue:opts.ex||buildLesson(L),done:0,wrong:0,t0:Date.now(),cur:null,over:false};
+  LS.total=LS.queue.length;
+  $('#lesson').classList.remove('hidden');
+  paintLH();setProg();
+  if(!LS.practice&&L.type!=='mix')showTeach();else nextEx();
+}
+function paintLH(){$('#lh').textContent=LS&&LS.practice?'∞':S.hearts}
+function setProg(){$('#pfill').style.width=(LS?Math.round(100*LS.done/LS.total):0)+'%'}
+function showTeach(){
+  var L=LS.L,lt=L.items[0].lt;
+  $('#lbody').innerHTML='<h2 class="q">'+(lt?'Meet the letters':L.type==='s'?'New sentences':'New words')+'</h2><div class="teach">'+L.items.map(function(it){
+    return '<div class="trow"><button class="spk" data-act="say" data-id="'+it.id+'" aria-label="Listen">🔊</button><div class="tmid">'+faS(it.fa,L.type==='s'?'':'mid')+'<div class="trs">'+esc(it.tr)+'</div></div><div class="ten">'+esc(it.en)+'</div></div>'}).join('')+'</div>';
+  foot('<button class="btn blue" data-act="begin">Start lesson</button>','');
+}
+function foot(html,cls){var f=$('#lfoot');f.className='lfoot '+(cls||'');f.innerHTML=html}
+function setCheck(on){var b=$('#chk');if(b)b.disabled=!on}
+function nextEx(){
+  if(!LS.queue.length){finish();return}
+  LS.cur=LS.queue.shift();SEL=null;LS.answered=false;
+  renderEx();
+}
+function spkBtn(it){return '<button class="spk" data-act="say" data-id="'+it.id+'" aria-label="Listen">🔊</button>'}
+function renderEx(){
+  var ex=LS.cur,b=$('#lbody'),it=ex.it,h='';
+  foot('<button class="btn" id="chk" data-act="check" disabled>Check</button>','');
+  if(ex.t==='mc'){
+    var key=ex.dir==='fa2en'?'en':'fa';
+    if(ex.dir==='fa2en'){
+      h+='<h2 class="q">'+(it.lt?'Which letter is this?':it.s?'What does this sentence mean?':'What does this mean?')+'</h2><div class="prompt">'+spkBtn(it)+'<div class="pbox">'+faS(it.fa,it.s?'sent':'big')+(S.set.tr&&!it.lt?'<div class="trs">'+esc(it.tr)+'</div>':'')+'</div></div>';
+      if(!it.lt&&S.set.snd)setTimeout(function(){if(LS&&LS.cur===ex)say(it.fa)},250);
+    }else if(ex.dir==='en2fa'){
+      h+='<h2 class="q">'+(it.lt?'Pick the matching letter':'Pick the Persian')+'</h2><div class="prompt"><div class="bubble">'+esc(it.en)+'</div></div>';
+    }else{
+      h+='<h2 class="q">Tap what you hear</h2>'
+       +'<button class="bigspk" data-act="say" data-id="'+it.id+'" aria-label="Play audio">🔊</button>'
+       +'<div style="text-align:center;margin-bottom:20px">'
+       +'<button class="jump" onclick="this.innerText=\''+esc(it.fa)+' ('+esc(it.tr)+')\';this.style.color=\'var(--text)\';this.style.fontSize=\'18px\';this.style.fontWeight=\'900\'">🔇 No sound? Tap to reveal</button>'
+       +'</div>';
+      if(S.set.snd)setTimeout(function(){if(LS&&LS.cur===ex)say(it.fa)},250);
+    }
+    h+='<div class="opts">'+ex.opts.map(function(o,i){
+      var c=key==='en'?esc(o.en):faS(o.fa,o.s?'':'')+(S.set.tr&&ex.dir==='en2fa'&&!o.s&&!o.lt?'<span class="trs">'+esc(o.tr)+'</span>':'');
+      return '<button class="opt" data-act="opt" data-i="'+i+'"><span class="k">'+(i+1)+'</span>'+c+'</button>'}).join('')+'</div>';
+  }else if(ex.t==='order'){
+    var toFa=ex.dir==='toFa';
+    h+='<h2 class="q">'+(toFa?'Write this in Persian':'Translate this sentence')+'</h2><div class="prompt">'+(toFa?'':spkBtn(it))+'<div class="pbox" style="flex:1">'+(toFa?'<div style="font-size:19px;line-height:1.4">'+esc(it.en)+'</div>':faS(it.fa,'sent')+(S.set.tr?'<div class="trs">'+esc(it.tr)+'</div>':''))+'</div></div>'
+      +'<div class="ans '+(toFa?'rtl':'')+'" id="ans"></div><div class="bank '+(toFa?'rtl':'')+'" id="bank"></div>';
+  }else if(ex.t==='match'){
+    h+='<h2 class="q">Tap the matching pairs</h2><div class="mcols"><div class="opts" id="ml"></div><div class="opts" id="mr"></div></div>';
+  }else if(ex.t==='type'){
+    h+='<h2 class="q">Write this in Latin letters</h2><div class="prompt">'+spkBtn(it)+'<div class="pbox">'+faS(it.fa,'big')+'</div></div><input class="typein" id="tin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the sound, e.g. salaam"><div class="hint">Best-guess spelling is fine – small slips are accepted.</div><button class="jump" data-act="skiptype">I can’t type right now</button>';
+    if(S.set.snd)setTimeout(function(){if(LS&&LS.cur===ex)say(it.fa)},250);
+  }
+  b.innerHTML=h;b.scrollTop=0;
+  if(ex.t==='order')paintOrder();
+  if(ex.t==='match')paintMatch();
+  if(ex.t==='type'){var inp=$('#tin');inp.addEventListener('input',function(){setCheck(inp.value.trim().length>0)});setTimeout(function(){inp.focus()},50)}
+}
+function paintOrder(){
+  var ex=LS.cur,fa=ex.dir==='toFa',cls='tile'+(fa?' fa':'');
+  $('#ans').innerHTML=ex.sel.map(function(bi){return '<button class="'+cls+'" data-act="untile" data-i="'+bi+'">'+esc(ex.bank[bi])+'</button>'}).join('');
+  $('#bank').innerHTML=ex.bank.map(function(w,i){return '<button class="'+cls+(ex.sel.indexOf(i)>=0?' used':'')+'" data-act="tile" data-i="'+i+'">'+esc(w)+'</button>'}).join('');
+  setCheck(ex.sel.length>0);
+}
+function paintMatch(){
+  var ex=LS.cur;
+  $('#ml').innerHTML=ex.left.map(function(i){var x=ex.items[i];return '<button class="opt'+(ex.done[i]?' good gone':'')+(ex.pick&&ex.pick.side==='l'&&ex.pick.i===i?' sel':'')+'" data-act="mL" data-i="'+i+'">'+faS(x.fa)+(S.set.tr&&!x.lt?'<span class="trs">'+esc(x.tr)+'</span>':'')+'</button>'}).join('');
+  $('#mr').innerHTML=ex.right.map(function(i){var x=ex.items[i];return '<button class="opt'+(ex.done[i]?' good gone':'')+(ex.pick&&ex.pick.side==='r'&&ex.pick.i===i?' sel':'')+'" data-act="mR" data-i="'+i+'">'+esc(x.en)+'</button>'}).join('');
+}
+function matchTap(side,i){
+  var ex=LS.cur;if(LS.answered||ex.done[i])return;
+  if(!ex.pick||ex.pick.side===side){ex.pick={side:side,i:i};paintMatch();return}
+  var a=ex.pick.i,b=i;ex.pick=null;
+  if(a===b){ex.done[a]=1;sOk();paintMatch();if(Object.keys(ex.done).length===ex.items.length){LS.answered=true;grade(true,'')}}
+  else{ex.miss++;sBad();paintMatch();var cols=document.querySelectorAll('.mcols .opt');for(var k=0;k<cols.length;k++){cols[k].classList.add('shake')}setTimeout(function(){var c2=document.querySelectorAll('.mcols .opt.shake');for(var k=0;k<c2.length;k++)c2[k].classList.remove('shake')},400)}
+}
+var PRAISE=['Nicely done!','Excellent!','Correct!','Great job!','Perfect!','Khaili khub!'];
+function ansText(ex){var it=ex.it;return (it.lt?'':'')+it.fa+'  ·  '+it.tr+'  ·  '+it.en}
+function check(){
+  if(LS.answered||!LS.cur)return;var ex=LS.cur,ok=false,detail='';
+  if(ex.t==='mc'){
+    if(SEL===null)return;var o=ex.opts[SEL];ok=(o===ex.it);
+    var els=document.querySelectorAll('.opt');for(var i=0;i<els.length;i++){els[i].disabled=true;if(ex.opts[i]===ex.it)els[i].classList.add('good');else if(i===SEL)els[i].classList.add('bad');els[i].classList.remove('sel')}
+    detail=ansText(ex);
+  }else if(ex.t==='order'){
+    ok=ex.sel.map(function(i){return ex.bank[i]}).join(' ')===ex.ans.join(' ');
+    detail=ansText(ex);
+  }else if(ex.t==='type'){
+    var v=$('#tin').value;ok=typeOK(v,ex.it.tr);detail='Sounds like: '+ex.it.tr+'  ·  '+ex.it.en;$('#tin').disabled=true;
+  }
+  LS.answered=true;grade(ok,detail);
+}
+function grade(ok,detail){
+  var ex=LS.cur,it=ex.it;
+  if(ok){sOk();LS.done++;
+    var note=(it&&it.note)?'<br>'+esc(it.note):'';
+    var extra=ex.t==='match'?'':'<div class="fbs">'+esc(it.s||ex.t==='type'?detail.replace(/ {2}· {2}/g,' · '):it.tr+' · '+it.en)+note+'</div>';
+    foot('<div class="fbh">✔ '+PRAISE[Math.random()*PRAISE.length|0]+'</div>'+extra+'<button class="btn" data-act="cont">Continue</button>','ok');
+  }else{
+    sBad();LS.wrong++;S.weak[it.id]=(S.weak[it.id]||0)+1;
+    if(!LS.practice){tickHearts();if(S.hearts===5)S.heartTs=Date.now();S.hearts=Math.max(0,S.hearts-1);}
+    save();paintLH();paintTop();
+    var cl=cloneEx(ex);if(cl)LS.queue.push(cl);
+    if(cl)LS.total++;
+    if(ex.t==='order'){var a=$('#ans');a.classList.add('shake')}
+    foot('<div class="fbh">✖ Correct answer</div><div class="fbs">'+esc(detail)+(it.note?'<br>'+esc(it.note):'')+'</div><button class="btn red" data-act="cont">Continue</button>','bad');
+  }
+  setProg();
+}
+function cont(){
+  if(!LS.practice&&S.hearts<=0&&LS.cur&&!LS.over){LS.over=true;outOfHearts(true);return}
+  nextEx();
+}
+function outOfHearts(inLesson){
+  var can=S.gems>=50;
+  sheet('<h3>You’re out of hearts 💔</h3><p>Hearts refill by one every 20 minutes. You can also practice with no heart limit from the Practice tab'+(can?', or refill now.':'.')+'</p>'
+    +(can?'<button class="btn blue" data-act="refill">Refill for 50 💎</button>':'')+'<button class="btn" data-act="exitlesson">Back to lessons</button>');
+}
+function finish(){
+  var L=LS.L,prac=LS.practice,acc=Math.max(0,Math.round(100*(LS.total-LS.wrong)/Math.max(1,LS.total))),gain;
+  var secs=Math.round((Date.now()-LS.t0)/1000);
+  if(prac)gain=5+(LS.wrong===0?3:0);else gain=10+(LS.wrong===0?5:0);
+  S.xp+=gain;S.gems+=prac?2:5;
+  var t=dayKey();if(S.daily.d!==t){S.daily={d:t,xp:0}}S.daily.xp+=gain;
+  if(S.last!==t){S.streak=(S.last===dayKey(new Date(Date.now()-864e5)))?S.streak+1:1;S.last=t}
+  var msg='';
+  if(!prac){S.done[L.id]=(S.done[L.id]||0)+1;L.items.forEach(function(x){S.learned[x.id]=1});
+    var unitDone=FL.filter(function(f){return f.ui===L.ui}).every(function(f){return S.done[f.id]});
+    var lvDone=FL.filter(function(f){return f.l===L.l}).every(function(f){return S.done[f.id]});
+    if(lvDone)msg='🏆 Level '+LV[L.l].k+' complete – '+LV[L.l].n+'!';else if(unitDone)msg='🎊 Unit complete: '+UNITS[L.ui].t}
+  save();paintTop();setProg();
+  $('#pfill').style.width='100%';
+  $('#lbody').innerHTML='<div class="done-wrap"><div class="em">'+(acc>=80?'🎉':'💪')+'</div><h2>'+(prac?'Practice complete!':'Lesson complete!')+'</h2>'+(msg?'<div style="font-weight:900;margin-top:6px">'+esc(msg)+'</div>':'')
+   +'<div class="cards"><div class="sc" style="border-color:var(--gold)"><div style="background:var(--gold)">TOTAL XP</div><div>⚡ '+gain+'</div></div><div class="sc" style="border-color:var(--green)"><div style="background:var(--green)">ACCURACY</div><div>🎯 '+acc+'%</div></div><div class="sc" style="border-color:var(--blue)"><div style="background:var(--blue)">TIME</div><div>⏱ '+(secs>=60?Math.floor(secs/60)+'m '+secs%60+'s':secs+'s')+'</div></div></div></div>';
+  foot('<button class="btn" data-act="exitlesson">Continue</button>','');
+  sOk();confetti();
+}
+function closeLesson(){LS=null;speechSynthesisCancel();$('#lesson').classList.add('hidden');closeSheet();paintTop();render()}
+function speechSynthesisCancel(){
+  try{if(nativeTTS)nativeTTS.stop()}catch(e){}
+  try{speechSynthesis.cancel()}catch(e){}
+}
+
+/* ================= SHEET ================= */
+function sheet(html){closeSheet();var d=document.createElement('div');d.className='sheetbg';d.id='sheetbg';d.innerHTML='<div class="sheet" role="dialog">'+html+'</div>';d.addEventListener('click',function(e){if(e.target===d&&!LS)closeSheet()});$('#sheetroot').appendChild(d)}
+function closeSheet(){$('#sheetroot').innerHTML=''}
+
+/* ================= VIEWS ================= */
+var TAB='learn',DQ='',DL=-1;
+function unlocked(i){return i===0||i<=S.skipTo||!!S.done[FL[i-1].id]}
+function curIdx(){for(var i=0;i<FL.length;i++)if(unlocked(i)&&!S.done[FL[i].id])return i;return -1}
+function lvStat(li){var ls=FL.filter(function(x){return x.l===li});return {d:ls.filter(function(x){return S.done[x.id]}).length,n:ls.length}}
+function paintTop(){tickHearts();$('#top').innerHTML='<span class="brand fa" style="direction:ltr;font-family:Nunito,sans-serif">فارسی <small style="font-weight:900">FarsiFlow</small></span><div class="stat"><span title="Day streak">🔥 '+curStreak()+'</span><span title="Gems">💎 '+S.gems+'</span><span title="Hearts" style="color:var(--red)">❤️ '+S.hearts+'</span></div>';
+  var bs=document.querySelectorAll('#nav button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute('data-t')===TAB)}
+function render(){paintTop();var m=$('#main');
+  if(TAB==='learn')m.innerHTML=viewLearn();else if(TAB==='practice')m.innerHTML=viewPractice();else if(TAB==='dict'){m.innerHTML=viewDict();drawDict()}else m.innerHTML=viewMe();
+}
+function viewLearn(){
+  var cur=curIdx(),k=0,xp=todayXP(),g=30;
+  var h='<div class="goal"><div class="row"><span>Daily goal</span><span>'+Math.min(xp,g)+' / '+g+' XP</span></div><div class="bar"><i style="width:'+Math.min(100,xp/g*100)+'%"></i></div></div>';
+  h+='<div class="chips">'+LV.map(function(l,i){return '<button class="chip" data-act="chip" data-i="'+i+'" style="--c:'+l.c+'">'+l.k+'</button>'}).join('')+'</div>';
+  LV.forEach(function(lv,li){
+    var st=lvStat(li),first=FL.filter(function(x){return x.l===li})[0];
+    h+='<section id="lv'+li+'"><div class="lvhead" style="background:'+lv.c+';box-shadow:0 4px 0 '+lv.d+'"><div><div class="lvk">'+lv.k+' · '+lv.n+'</div><div class="lvt">'+lv.tag+' – '+lv.desc+'</div></div><div class="lvp">'+st.d+'/'+st.n+'</div></div>';
+    if(!unlocked(first.i))h+='<button class="jump" data-act="jump" data-i="'+li+'">Already know this? Jump to '+lv.k+'</button>';
+    UNITS.forEach(function(u,ui){if(u.l!==li)return;
+      h+='<div class="ubanner" style="background:'+lv.c+';box-shadow:0 4px 0 '+lv.d+'"><div><small>UNIT '+(ui+1)+'</small><b>'+esc(u.t)+'</b></div><span class="uic '+(u.k==='letters'?'fa':'')+'">'+u.i+'</span></div><div class="path">';
+      FL.filter(function(f){return f.ui===ui}).forEach(function(f){
+        var off=[0,38,56,38,0,-38,-56,-38][k%8];k++;
+        var done=S.done[f.id],un=unlocked(f.i),isCur=f.i===cur,cls=done?'done':un?'open':'lock';
+        var ic=done?'★':un?(f.type==='mix'?'🏆':u.i):'🔒';
+        h+='<div class="nodew" style="transform:translateX('+off+'px)">'+(isCur?'<div class="startb">START</div>':'')+'<button class="node '+cls+'" data-act="node" data-i="'+f.i+'" style="--c:'+lv.c+';--d:'+lv.d+'" aria-label="'+esc(u.t+' – '+f.t)+'">'+ic+'</button><div class="nlab">'+esc(f.t)+'</div></div>';
+      });
+      h+='</div>';
+    });
+    h+='</section>';
+  });
+  var tw=ALL.filter(function(x){return !x.s&&!x.lt}).length,ts=ALL.filter(function(x){return x.s}).length;
+  h+='<p class="trs" style="text-align:center;margin-top:24px">'+UNITS.length+' units · '+FL.length+' lessons · '+tw+' words &amp; phrases · '+ts+' sentences</p>';
+  return h;
+}
+function viewPractice(){
+  var n=Object.keys(S.learned).length,wk=Object.keys(S.weak).filter(function(id){return S.weak[id]>0&&MAP[id]}).length;
+  return '<div class="h1">Practice</div><p class="trs" style="font-size:15px;margin:0 0 14px">You have learned '+n+' items. Practice never costs hearts and gives 5 XP.</p>'
+   +'<div class="box"><h4>🔀 Mixed review</h4><p>12 questions from everything you have learned.</p><button class="btn" data-act="prac" data-m="mix">Start</button></div>'
+   +'<div class="box"><h4>🎧 Listening drill</h4><p>Hear it, then pick the right Persian.</p><button class="btn blue" data-act="prac" data-m="listen">Start</button></div>'
+   +'<div class="box"><h4>💪 Weak words'+(wk?' ('+wk+')':'')+'</h4><p>Items you got wrong most often.</p><button class="btn red" data-act="prac" data-m="weak">Start</button></div>';
+}
+function viewDict(){
+  return '<div class="h1">All words &amp; sentences</div><input class="srch" id="dq" type="search" placeholder="Search Persian, sound, or English" value="'+esc(DQ)+'" autocomplete="off"><div class="chips">'
+   +'<button class="chip" data-act="dl" data-i="-1" style="--c:#4b4b4b">All</button>'+LV.map(function(l,i){return '<button class="chip" data-act="dl" data-i="'+i+'" style="--c:'+l.c+'">'+l.k+'</button>'}).join('')+'</div><div id="dlist"></div>';
+}
+function drawDict(){
+  var q=DQ.trim().toLowerCase(),rows=ALL.filter(function(x){return (DL<0||x.l===DL)&&(!q||x.fa.indexOf(q)>=0||x.tr.toLowerCase().indexOf(q)>=0||x.en.toLowerCase().indexOf(q)>=0)});
+  var el=$('#dlist');if(!el)return;
+  el.innerHTML='<div class="trs" style="margin-bottom:6px">'+rows.length+' results</div>'+rows.map(function(x){
+    return '<div class="drow"><button class="spk" data-act="say" data-id="'+x.id+'" aria-label="Listen">🔊</button>'+faS(x.fa)+'<div class="dm"><b>'+esc(x.tr)+'</b><span>'+esc(x.en)+'</span></div><small>'+LV[x.l].k+'</small></div>'}).join('');
+}
+function viewMe(){
+  var lessons=Object.keys(S.done).length,learned=Object.keys(S.learned).length;
+  function sw(k,l){return '<div class="sw"><span>'+l+'</span><button class="tg '+(S.set[k]?'on':'')+'" data-act="set" data-k="'+k+'" role="switch" aria-checked="'+!!S.set[k]+'" aria-label="'+l+'"></button></div>'}
+  return '<div class="h1">Profile</div><div class="grid2">'
+   +'<div class="box"><div class="big-n">⚡ '+S.xp+'</div><div class="big-l">Total XP</div></div>'
+   +'<div class="box"><div class="big-n">🔥 '+curStreak()+'</div><div class="big-l">Day streak</div></div>'
+   +'<div class="box"><div class="big-n">📘 '+lessons+'/'+FL.length+'</div><div class="big-l">Lessons done</div></div>'
+   +'<div class="box"><div class="big-n">🧠 '+learned+'</div><div class="big-l">Items learned</div></div></div>'
+   +'<div class="box"><h4>Level progress</h4><p>Each level mirrors the CEFR scale.</p>'+LV.map(function(l,i){var s=lvStat(i);return '<div style="margin-bottom:10px"><div class="row" style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:4px"><span>'+l.k+' · '+l.n+'</span><span>'+s.d+'/'+s.n+'</span></div><div class="bar"><i style="width:'+(s.d/s.n*100)+'%;background:'+l.c+'"></i></div></div>'}).join('')+'</div>'
+   +'<div class="box"><h4>Settings</h4>'+sw('tr','Show transliteration')+sw('snd','Sounds &amp; auto-play audio')
+   +'<div class="sw"><span>Theme</span><button class="btn sm ghost" data-act="theme">'+({auto:'Auto',light:'Light',dark:'Dark'})[S.set.theme]+'</button></div></div>'
+   +'<div class="box"><h4>Progress backup</h4><p>Export your learning progress to a file, or restore a backup on this device.</p><button class="btn blue" data-act="export">Export progress</button><button class="btn ghost" style="margin-top:12px" data-act="import">Import backup</button><input id="backupfile" type="file" accept="application/json,.json" hidden></div>'
+   +'<div class="box"><h4>Reset</h4><p>Erase all progress on this device.</p><button class="btn red sm" data-act="reset">Reset progress</button></div>'
+   +'<p class="trs">Audio uses your device’s text-to-speech. If it has no Persian voice, use the transliteration (aa = long a, u = long oo, kh = Scottish “loch”, gh = a gargled g).</p>';
+}
+
+/* ================= PROGRESS BACKUP ================= */
+function exportProgress(){
+  try{
+    var blob=new Blob([JSON.stringify({app:'FarsiFlow',version:1,exportedAt:new Date().toISOString(),progress:S},null,2)],{type:'application/json'});
+    var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='farsiflow-progress-'+dayKey()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000);toast('Progress backup exported');
+  }catch(e){toast('Could not export progress on this device')}
+}
+function importProgress(file){
+  if(!file)return;
+  var reader=new FileReader();reader.onload=function(){
+    try{
+      var raw=JSON.parse(String(reader.result||'')),o=raw&&raw.progress;
+      if(!raw||raw.app!=='FarsiFlow'||!o||typeof o!=='object'||typeof o.xp!=='number'||!o.done||!o.learned||!o.set)throw new Error('Invalid backup');
+      var d=def();Object.keys(d).forEach(function(k){if(Object.prototype.hasOwnProperty.call(o,k))d[k]=o[k]});
+      d.set=Object.assign(def().set,o.set);d.xp=Math.max(0,Number(d.xp)||0);d.gems=Math.max(0,Number(d.gems)||0);d.hearts=Math.max(0,Math.min(5,Number(d.hearts)||0));
+      S=d;save();applyTheme();TAB='learn';render();toast('Progress restored successfully');
+    }catch(e){toast('That backup is invalid or unsupported')}
+  };reader.onerror=function(){toast('Could not read that file')};reader.readAsText(file);
+}
+
+/* ================= EVENTS ================= */
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-act]');if(!t)return;var a=t.getAttribute('data-act'),i=+t.getAttribute('data-i');
+  switch(a){
+    case 'tab':TAB=t.getAttribute('data-t');render();$('#main').scrollTop=0;break;
+    case 'chip':var s=document.getElementById('lv'+i);if(s)s.scrollIntoView({behavior:'smooth',block:'start'});break;
+    case 'node':nodeTap(i);break;
+    case 'start':closeSheet();startLesson(FL[i]);break;
+    case 'jump':jump(i);break;
+    case 'dojump':var first=FL.filter(function(x){return x.l===i})[0];S.skipTo=Math.max(S.skipTo,first.i);save();closeSheet();render();toast('Level '+LV[i].k+' unlocked');break;
+    case 'close':closeSheet();break;
+    case 'say':say(MAP[t.getAttribute('data-id')].fa);break;
+    case 'begin':nextEx();break;
+    case 'quit':if(!LS)break;if(LS.cur===null&&$('#lbody').querySelector('.done-wrap')){closeLesson();break}
+      sheet('<h3>Leave this lesson?</h3><p>Your progress in this lesson will be lost.</p><button class="btn" data-act="close">Keep learning</button><button class="btn ghost" data-act="exitlesson">End session</button>');break;
+    case 'exitlesson':closeLesson();break;
+    case 'refill':if(S.gems>=50){S.gems-=50;S.hearts=5;S.heartTs=0;save();closeSheet();paintTop();if(LS){paintLH()}toast('Hearts refilled')}break;
+    case 'opt':if(LS&&!LS.answered){SEL=i;var o=document.querySelectorAll('.opt');for(var k=0;k<o.length;k++)o[k].classList.toggle('sel',k===i);setCheck(true)}break;
+    case 'tile':if(LS&&!LS.answered&&LS.cur.sel.indexOf(i)<0){LS.cur.sel.push(i);paintOrder()}break;
+    case 'untile':if(LS&&!LS.answered){LS.cur.sel=LS.cur.sel.filter(function(x){return x!==i});paintOrder()}break;
+    case 'mL':matchTap('l',i);break;
+    case 'mR':matchTap('r',i);break;
+    case 'check':check();break;
+    case 'cont':cont();break;
+    case 'skiptype':if(LS&&!LS.answered){var c=cloneEx(LS.cur);LS.queue.push(c);LS.total++;LS.answered=true;nextEx()}break;
+    case 'prac':startPractice(t.getAttribute('data-m'));break;
+    case 'export':exportProgress();break;
+    case 'import':var bf=$('#backupfile');if(bf)bf.click();break;
+    case 'dl':DL=i;drawDict();toast(i<0?'All levels':LV[i].k+' words');break;
+    case 'set':var kk=t.getAttribute('data-k');S.set[kk]=!S.set[kk];save();render();break;
+    case 'theme':var ord=['auto','light','dark'];S.set.theme=ord[(ord.indexOf(S.set.theme)+1)%3];applyTheme();save();render();break;
+    case 'reset':sheet('<h3>Reset all progress?</h3><p>XP, streak, lessons and gems will be erased on this device.</p><button class="btn" data-act="close">Keep my progress</button><button class="btn red" data-act="doreset">Erase everything</button>');break;
+    case 'doreset':S=def();save();applyTheme();closeSheet();TAB='learn';render();toast('Progress reset');break;
+  }
+});
+document.addEventListener('input',function(e){if(e.target.id==='dq'){DQ=e.target.value;drawDict()}});
+document.addEventListener('change',function(e){if(e.target.id==='backupfile'&&e.target.files&&e.target.files[0]){importProgress(e.target.files[0]);e.target.value=''}});
+document.addEventListener('keydown',function(e){
+  if(!LS)return;
+  if(e.key==='Enter'){var b=$('#lfoot .btn');if(b&&!b.disabled){e.preventDefault();b.click()}}
+  else if(LS.cur&&LS.cur.t==='mc'&&!LS.answered&&/^[1-4]$/.test(e.key)){var n=+e.key-1;if(n<LS.cur.opts.length){var o=document.querySelectorAll('.opt')[n];if(o)o.click()}}
+});
+function nodeTap(i){
+  var f=FL[i],u=UNITS[f.ui],un=unlocked(i);
+  if(!un){sheet('<h3>'+esc(u.t)+' – '+esc(f.t)+'</h3><p>Finish the earlier lessons to unlock this one, or jump straight to this level if you already know the basics.</p><button class="btn" data-act="close">Okay</button><button class="btn ghost" data-act="jump" data-i="'+f.l+'">Jump to '+LV[f.l].k+'</button>');return}
+  sheet('<h3>'+esc(u.t)+' – '+esc(f.t)+'</h3><p>'+f.items.length+' '+(f.type==='mix'?'mixed review items':f.type==='s'?'sentences':f.items[0].lt?'letters':'words')+(S.done[f.id]?' · completed '+S.done[f.id]+'×':'')+'</p><button class="btn" data-act="start" data-i="'+i+'">Start +10 XP</button>');
+}
+function jump(li){var lv=LV[li];sheet('<h3>Jump to '+lv.k+'?</h3><p>This unlocks every lesson up to the start of '+lv.k+' ('+lv.n+') without testing you. You can still replay any lesson.</p><button class="btn" data-act="dojump" data-i="'+li+'">Unlock '+lv.k+'</button><button class="btn ghost" data-act="close">Cancel</button>')}
+function startPractice(mode){
+  var ids=Object.keys(S.learned).map(function(id){return MAP[id]}).filter(Boolean),pool=ids;
+  if(mode==='weak')pool=ids.filter(function(x){return S.weak[x.id]>0}).sort(function(a,b){return S.weak[b.id]-S.weak[a.id]});
+  if(pool.length<4){toast(mode==='weak'?'No weak words yet – nice work!':'Finish a few lessons first, then come back to practice.');return}
+  var bag=[];pool.forEach(function(x){var w=1+Math.min(3,S.weak[x.id]||0);for(var i=0;i<w;i++)bag.push(x)});
+  var picked=[],sh=shuffle(bag);for(var j=0;j<sh.length&&picked.length<12;j++)if(picked.indexOf(sh[j])<0)picked.push(sh[j]);
+  var ex=picked.map(function(x){return mk(x,mode==='listen'?'listen':null)});
+  var m=picked.filter(function(x){return !x.s}).slice(0,4);if(m.length>=3&&mode!=='listen')ex.splice(2,0,exMatch(m));
+  startLesson({id:'practice',t:'Practice',items:picked,type:'mix'},{practice:true,ex:ex});
+}
+
+/* ================= INIT ================= */
+applyTheme();render();
+setTimeout(function(){var s=document.querySelector('.startb');if(s)s.scrollIntoView({block:'center'})},60);
+setInterval(function(){if(!LS){var h=S.hearts;tickHearts();if(h!==S.hearts){save();paintTop()}}},30000);
+})();
+</script>
+</body>
+</html>
