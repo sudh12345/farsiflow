@@ -37,7 +37,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
 
       - name: Setup Python 3.12
         uses: actions/setup-python@v5
@@ -51,7 +50,7 @@ jobs:
           java-version: '17'
 
       - name: Install Node dependencies
-        run: npm ci || npm install
+        run: npm install
 
       - name: Validate curriculum & alphabet content
         run: node scripts/validate-content.mjs
