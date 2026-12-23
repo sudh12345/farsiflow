@@ -3,9 +3,12 @@
 **A calm, manuscript-inspired Persian (Farsi) learning studio from A1 to C2 — with an interactive Script Lab, SM-2 spaced repetition, and hybrid Gemini + Piper neural audio.**
 
 [![Build FarsiFlow APK](https://github.com/sudh12345/farsiflow/actions/workflows/build-apk.yml/badge.svg)](https://github.com/sudh12345/farsiflow/actions/workflows/build-apk.yml)
+[![Deploy Web App](https://github.com/sudh12345/farsiflow/actions/workflows/deploy-pages.yml/badge.svg)](https://sudh12345.github.io/farsiflow/)
 ![CEFR A1–C2](https://img.shields.io/badge/CEFR-A1%E2%80%93C2-0e7c7b)
 ![Audio Gemini + Piper](https://img.shields.io/badge/Audio-Gemini%20%2B%20Piper%20TTS-c97b18)
 ![License MIT](https://img.shields.io/badge/License-MIT-26408b)
+
+**Try it live:** [sudh12345.github.io/farsiflow](https://sudh12345.github.io/farsiflow/)
 
 FarsiFlow skips cartoon hearts, punitive timers, and cookie-cutter streaks in favor of an editorial study experience inspired by Persian manuscripts, *firoozeh* turquoise ceramics, and *za'farān* saffron warmth.
 
