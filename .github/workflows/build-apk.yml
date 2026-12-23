@@ -3,19 +3,46 @@ name: Build FarsiFlow APK
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
   workflow_dispatch:
+    inputs:
+      tts_engine:
+        description: 'Audio engine (auto uses Gemini if GEMINI_API_KEY is set, otherwise Piper)'
+        required: false
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - gemini
+          - piper
+      piper_voice:
+        description: 'Piper Persian voice model'
+        required: false
+        default: 'fa_IR-ganji_adabi-medium'
+        type: choice
+        options:
+          - fa_IR-ganji_adabi-medium
+          - fa_IR-amir-medium
+          - fa_IR-gyro-medium
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repo
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -23,25 +50,54 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install Node dependencies
+        run: npm ci || npm install
 
-      - name: Install Persian speech synthesizer
-        run: sudo apt-get update && sudo apt-get install -y espeak-ng ffmpeg
+      - name: Validate curriculum & alphabet content
+        run: node scripts/validate-content.mjs
 
-      - name: Generate offline Persian audio pack
-        run: node scripts/build-audio.mjs
+      - name: Install ffmpeg, espeak-ng & Piper TTS
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+          python3 -m pip install --upgrade pip piper-tts
 
-      - name: Generate icon & splash artwork
+      - name: Cache Piper voice & synthesized audio
+        uses: actions/cache@v4
+        with:
+          path: |
+            .cache/piper
+            .cache/audio
+          key: farsiflow-tts-${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
+          restore-keys: |
+            farsiflow-tts-${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}-
+            farsiflow-tts-
+
+      - name: Build offline Persian audio pack (Gemini + Piper)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          TTS_ENGINE: ${{ inputs.tts_engine || 'auto' }}
+          PIPER_VOICE: ${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}
+        run: node scripts/build-audio.mjs --allow-espeak
+
+      - name: Verify audio coverage
+        run: node scripts/validate-content.mjs --check-audio
+
+      - name: Generate Firoozeh shamseh icons & splash screens
         run: node scripts/build-assets.mjs
 
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Generate Android app icon & splash screen
-        run: npx capacitor-assets generate --android --iconBackgroundColor '#58cc02' --splashBackgroundColor '#58cc02' --splashBackgroundColorDark '#131f24'
+      - name: Copy native Android TTS bridge sources
+        run: |
+          mkdir -p android/app/src/main/java/com/farsiflow/app
+          cp android-src/MainActivity.java android-src/NativeTTSPlugin.java android/app/src/main/java/com/farsiflow/app/
 
-      - name: Sync web files & offline audio to Android
+      - name: Generate Android app icon & splash resources
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#0e7c7b' --splashBackgroundColor '#0e7c7b' --splashBackgroundColorDark '#0f181d'
+
+      - name: Sync web app & audio bundle to Android
         run: npx cap sync android
 
       - name: Build Debug APK
@@ -50,7 +106,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload APK
+      - name: Upload FarsiFlow APK
         uses: actions/upload-artifact@v4
         with:
           name: FarsiFlow-APK

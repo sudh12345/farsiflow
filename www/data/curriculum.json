@@ -1,0 +1,1067 @@
+{
+  "version": 2,
+  "language": "fa-IR",
+  "title": "FarsiFlow Persian Curriculum",
+  "levels": [
+    {
+      "code": "A1",
+      "name": "Breakthrough",
+      "persona": "The Wayfarer",
+      "accent": "#0e7c7b",
+      "accentDeep": "#095b5a",
+      "desc": "Script shapes, greetings, first everyday sentences"
+    },
+    {
+      "code": "A2",
+      "name": "Waystage",
+      "persona": "The Flâneur",
+      "accent": "#1e6f8c",
+      "accentDeep": "#155168",
+      "desc": "Daily rhythm, cafés, bazaars, past and future"
+    },
+    {
+      "code": "B1",
+      "name": "Threshold",
+      "persona": "The Guest",
+      "accent": "#b56918",
+      "accentDeep": "#8a4e0e",
+      "desc": "Subjunctive mood, taʿārof, travel, feelings"
+    },
+    {
+      "code": "B2",
+      "name": "Vantage",
+      "persona": "The Storyteller",
+      "accent": "#26408b",
+      "accentDeep": "#1a2d63",
+      "desc": "Conditionals, cinema, written vs. spoken Persian"
+    },
+    {
+      "code": "C1",
+      "name": "Advanced",
+      "persona": "The Chronicler",
+      "accent": "#9e3645",
+      "accentDeep": "#742530",
+      "desc": "Classical lexicon, proverbs, idioms, metaphor"
+    },
+    {
+      "code": "C2",
+      "name": "Mastery",
+      "persona": "The Nightingale",
+      "accent": "#345946",
+      "accentDeep": "#233d30",
+      "desc": "Hafez & Rumi, Tehran street register, rhetoric"
+    }
+  ],
+  "units": [
+    {
+      "level": 0,
+      "title": "Letters I — Alef to Zaal",
+      "icon": "ا",
+      "kind": "letters",
+      "summary": "The first eleven letters, including Persian-only پ and چ.",
+      "grammarNote": "Persian is written right-to-left in a connected script. Non-connectors in this unit (ا, د, ذ) join to the letter on their right, never the letter on their left.",
+      "words": [
+        { "fa": "ا", "tr": "alef", "en": "Alef (aa / a)", "note": "Non-connector" },
+        { "fa": "ب", "tr": "be", "en": "Be (b)", "note": "One dot below" },
+        { "fa": "پ", "tr": "pe", "en": "Pe (p)", "note": "Persian-only · 3 dots below" },
+        { "fa": "ت", "tr": "te", "en": "Te (t)", "note": "Two dots above" },
+        { "fa": "ث", "tr": "se", "en": "Se (s)", "note": "Sounds like 's' in Persian" },
+        { "fa": "ج", "tr": "jim", "en": "Jim (j)", "note": "One dot inside" },
+        { "fa": "چ", "tr": "che", "en": "Che (ch)", "note": "Persian-only · 3 dots inside" },
+        { "fa": "ح", "tr": "he", "en": "He (h)", "note": "Also called he-ye jimi" },
+        { "fa": "خ", "tr": "khe", "en": "Khe (kh)", "note": "Like 'ch' in Scottish 'loch'" },
+        { "fa": "د", "tr": "daal", "en": "Daal (d)", "note": "Non-connector" },
+        { "fa": "ذ", "tr": "zaal", "en": "Zaal (z)", "note": "Non-connector · sounds like 'z'" }
+      ],
+      "sentences": []
+    },
+    {
+      "level": 0,
+      "title": "Letters II — Re to Gheyn",
+      "icon": "ر",
+      "kind": "letters",
+      "summary": "Tapped r, Persian ژ, tooth letters, and the throat loops.",
+      "grammarNote": "Several letters share the same sound in modern Iranian Persian: ز, ذ, ض, ظ all say /z/, and س, ث, ص all say /s/. Spelling matters — you'll recognize them easily through vocabulary.",
+      "words": [
+        { "fa": "ر", "tr": "re", "en": "Re (r)", "note": "Lightly tapped · non-connector" },
+        { "fa": "ز", "tr": "ze", "en": "Ze (z)", "note": "Non-connector" },
+        { "fa": "ژ", "tr": "zhe", "en": "Zhe (zh)", "note": "Persian-only · like 's' in measure" },
+        { "fa": "س", "tr": "sin", "en": "Sin (s)", "note": "Three teeth, no dots" },
+        { "fa": "ش", "tr": "shin", "en": "Shin (sh)", "note": "Three teeth, 3 dots above" },
+        { "fa": "ص", "tr": "saad", "en": "Saad (s)", "note": "Sounds like 's' in Persian" },
+        { "fa": "ض", "tr": "zaad", "en": "Zaad (z)", "note": "Sounds like 'z' in Persian" },
+        { "fa": "ط", "tr": "taa", "en": "Taa (t)", "note": "Sounds like 't' in Persian" },
+        { "fa": "ظ", "tr": "zaa", "en": "Zaa (z)", "note": "Sounds like 'z' in Persian" },
+        { "fa": "ع", "tr": "eyn", "en": "Eyn (glottal stop)", "note": "Brief pause between vowels" },
+        { "fa": "غ", "tr": "gheyn", "en": "Gheyn (gh)", "note": "Soft uvular 'r/gh'" }
+      ],
+      "sentences": []
+    },
+    {
+      "level": 0,
+      "title": "Letters III — Fe to Aa",
+      "icon": "ک",
+      "kind": "letters",
+      "summary": "Persian ک and گ, vowel carriers و and ی, and long آ.",
+      "grammarNote": "Notice Persian final ی has NO dots (unlike Arabic ي), and Persian uses slanted ک/گ. Final ه often marks the vowel '-e' as in خانه (khaane).",
+      "words": [
+        { "fa": "ف", "tr": "fe", "en": "Fe (f)", "note": "One dot above" },
+        { "fa": "ق", "tr": "ghaaf", "en": "Ghaaf (gh)", "note": "Two dots above" },
+        { "fa": "ک", "tr": "kaaf", "en": "Kaaf (k)", "note": "Slanted bar" },
+        { "fa": "گ", "tr": "gaaf", "en": "Gaaf (g)", "note": "Persian-only · double bar" },
+        { "fa": "ل", "tr": "laam", "en": "Laam (l)", "note": "Tall connector" },
+        { "fa": "م", "tr": "mim", "en": "Mim (m)" },
+        { "fa": "ن", "tr": "nun", "en": "Nun (n)" },
+        { "fa": "و", "tr": "vaav", "en": "Vaav (v / oo)", "note": "Non-connector" },
+        { "fa": "ه", "tr": "he", "en": "He (h / final -e)", "note": "Also called he-ye do-cheshm" },
+        { "fa": "ی", "tr": "ye", "en": "Ye (y / ee)", "note": "No dots when final" },
+        { "fa": "آ", "tr": "aa", "en": "Aa with madd (long aa)", "note": "Initial long 'aa'" }
+      ],
+      "sentences": []
+    },
+    {
+      "level": 0,
+      "title": "Greetings & Courtesy",
+      "icon": "سلام",
+      "kind": "vocab",
+      "summary": "Open every conversation warmly, from sunrise to nightfall.",
+      "grammarNote": "سلام (salaam) works in both formal and casual settings. Use شما (shomaa) with elders or strangers, and چطوری (chetori) with friends. Short vowels like the ezafe '-e' in حالِ شما are usually unwritten.",
+      "words": [
+        { "fa": "سلام", "tr": "salaam", "en": "hello" },
+        { "fa": "خداحافظ", "tr": "khodaahafez", "en": "goodbye", "note": "Often shortened to khodaafez in speech" },
+        { "fa": "صبح بخیر", "tr": "sobh bekheyr", "en": "good morning" },
+        { "fa": "شب بخیر", "tr": "shab bekheyr", "en": "good night" },
+        { "fa": "ممنون", "tr": "mamnun", "en": "thank you" },
+        { "fa": "لطفاً", "tr": "lotfan", "en": "please" },
+        { "fa": "ببخشید", "tr": "bebakhshid", "en": "excuse me / sorry" },
+        { "fa": "بله", "tr": "bale", "en": "yes", "register": "formal" },
+        { "fa": "نه", "tr": "na", "en": "no", "register": "spoken" },
+        { "fa": "خیر", "tr": "kheyr", "en": "no (polite / formal)", "register": "formal" },
+        { "fa": "خوش آمدید", "tr": "khosh aamadid", "en": "welcome" },
+        { "fa": "خوبم", "tr": "khubam", "en": "I'm fine" },
+        { "fa": "چطوری", "tr": "chetori", "en": "how are you?", "register": "spoken" },
+        { "fa": "خیلی", "tr": "kheyli", "en": "very" }
+      ],
+      "sentences": [
+        { "fa": "سلام، حال شما چطور است؟", "tr": "salaam, haal-e shomaa chetor ast?", "en": "Hello, how are you?", "register": "formal" },
+        { "fa": "من خوبم، ممنون.", "tr": "man khubam, mamnun.", "en": "I am fine, thank you." },
+        { "fa": "صبح بخیر، دوست من!", "tr": "sobh bekheyr, dust-e man!", "en": "Good morning, my friend!" },
+        { "fa": "خیلی ممنون، خداحافظ.", "tr": "kheyli mamnun, khodaahafez.", "en": "Thank you very much, goodbye." }
+      ]
+    },
+    {
+      "level": 0,
+      "title": "Introductions & Origins",
+      "icon": "معرفی",
+      "kind": "vocab",
+      "summary": "Share your name, what you do, and where you come from.",
+      "grammarNote": "Persian uses the unwritten ezafe (-e) linker to connect a noun to its owner: اسمِ من (esm-e man, 'my name'). The verb 'to be' (است / هستم) always goes at the end of the sentence — Persian is Subject–Object–Verb (SOV).",
+      "words": [
+        { "fa": "من", "tr": "man", "en": "I" },
+        { "fa": "تو", "tr": "to", "en": "you (informal)" },
+        { "fa": "شما", "tr": "shomaa", "en": "you (formal / plural)" },
+        { "fa": "او", "tr": "u", "en": "he / she", "note": "Persian pronouns have no grammatical gender!" },
+        { "fa": "ما", "tr": "maa", "en": "we" },
+        { "fa": "آنها", "tr": "aanhaa", "en": "they" },
+        { "fa": "اسم", "tr": "esm", "en": "name" },
+        { "fa": "دانشجو", "tr": "daaneshju", "en": "university student" },
+        { "fa": "معلم", "tr": "mo'allem", "en": "teacher" },
+        { "fa": "ایرانی", "tr": "iraani", "en": "Iranian" },
+        { "fa": "ایران", "tr": "iraan", "en": "Iran" },
+        { "fa": "کجا", "tr": "kojaa", "en": "where" },
+        { "fa": "اهل", "tr": "ahl", "en": "from (native of)" },
+        { "fa": "خوشبختم", "tr": "khoshbakhtam", "en": "nice to meet you", "note": "Lit. 'I am fortunate'" }
+      ],
+      "sentences": [
+        { "fa": "اسم من علی است.", "tr": "esm-e man Ali ast.", "en": "My name is Ali." },
+        { "fa": "من دانشجو هستم.", "tr": "man daaneshju hastam.", "en": "I am a student." },
+        { "fa": "شما اهل کجا هستید؟", "tr": "shomaa ahl-e kojaa hastid?", "en": "Where are you from?" },
+        { "fa": "من اهل ایران هستم.", "tr": "man ahl-e iraan hastam.", "en": "I am from Iran." },
+        { "fa": "او معلم است.", "tr": "u mo'allem ast.", "en": "He or she is a teacher." },
+        { "fa": "خوشبختم!", "tr": "khoshbakhtam!", "en": "Nice to meet you!" }
+      ]
+    },
+    {
+      "level": 0,
+      "title": "To Be & To Have",
+      "icon": "بودن",
+      "kind": "vocab",
+      "summary": "Core verbs and demonstratives for naming the world around you.",
+      "grammarNote": "Negative 'is not' is نیست (nist). Notice Persian verbs agree with the subject through personal endings: -am (I), -i (you sg.), -ad (he/she), -im (we), -id (you pl./formal), -and (they).",
+      "words": [
+        { "fa": "هستم", "tr": "hastam", "en": "I am" },
+        { "fa": "هستی", "tr": "hasti", "en": "you are (informal)" },
+        { "fa": "است", "tr": "ast", "en": "is" },
+        { "fa": "هستیم", "tr": "hastim", "en": "we are" },
+        { "fa": "هستید", "tr": "hastid", "en": "you are (formal / pl.)" },
+        { "fa": "هستند", "tr": "hastand", "en": "they are" },
+        { "fa": "دارم", "tr": "daaram", "en": "I have" },
+        { "fa": "داری", "tr": "daari", "en": "you have (informal)" },
+        { "fa": "دارد", "tr": "daarad", "en": "he / she has" },
+        { "fa": "نیست", "tr": "nist", "en": "is not" },
+        { "fa": "کتاب", "tr": "ketaab", "en": "book" },
+        { "fa": "خانه", "tr": "khaane", "en": "house" },
+        { "fa": "ماشین", "tr": "maashin", "en": "car" },
+        { "fa": "در", "tr": "dar", "en": "in / at" },
+        { "fa": "این", "tr": "in", "en": "this" },
+        { "fa": "آن", "tr": "aan", "en": "that" }
+      ],
+      "sentences": [
+        { "fa": "من یک کتاب دارم.", "tr": "man yek ketaab daaram.", "en": "I have a book." },
+        { "fa": "تو یک ماشین داری.", "tr": "to yek maashin daari.", "en": "You have a car." },
+        { "fa": "او در خانه است.", "tr": "u dar khaane ast.", "en": "He is at home." },
+        { "fa": "ما دانشجو هستیم.", "tr": "maa daaneshju hastim.", "en": "We are students." },
+        { "fa": "این کتاب نیست.", "tr": "in ketaab nist.", "en": "This is not a book." }
+      ]
+    },
+    {
+      "level": 0,
+      "title": "Numbers 0–10",
+      "icon": "۱۲۳",
+      "kind": "vocab",
+      "summary": "Count effortlessly — and keep nouns singular after numbers!",
+      "grammarNote": "In Persian, nouns stay SINGULAR after numbers: دو کتاب (do ketaab, lit. 'two book'), never 'books'. Also, Persian digits run left-to-right even inside RTL sentences!",
+      "words": [
+        { "fa": "صفر", "tr": "sefr", "en": "zero (۰)" },
+        { "fa": "یک", "tr": "yek", "en": "one (۱)" },
+        { "fa": "دو", "tr": "do", "en": "two (۲)" },
+        { "fa": "سه", "tr": "se", "en": "three (۳)" },
+        { "fa": "چهار", "tr": "chahaar", "en": "four (۴)" },
+        { "fa": "پنج", "tr": "panj", "en": "five (۵)" },
+        { "fa": "شش", "tr": "shesh", "en": "six (۶)" },
+        { "fa": "هفت", "tr": "haft", "en": "seven (۷)" },
+        { "fa": "هشت", "tr": "hasht", "en": "eight (۸)" },
+        { "fa": "نه", "tr": "noh", "en": "nine (۹)" },
+        { "fa": "ده", "tr": "dah", "en": "ten (۱۰)" }
+      ],
+      "sentences": [
+        { "fa": "من دو کتاب دارم.", "tr": "man do ketaab daaram.", "en": "I have two books." },
+        { "fa": "من ده کتاب دارم.", "tr": "man dah ketaab daaram.", "en": "I have ten books." },
+        { "fa": "ما شش دانشجو هستیم.", "tr": "maa shesh daaneshju hastim.", "en": "We are six students." },
+        { "fa": "او هفت ماشین دارد.", "tr": "u haft maashin daarad.", "en": "He has seven cars." },
+        { "fa": "یک، دو، سه!", "tr": "yek, do, se!", "en": "One, two, three!" }
+      ]
+    },
+    {
+      "level": 0,
+      "title": "Food & Drink",
+      "icon": "چای",
+      "kind": "vocab",
+      "summary": "Tea, bread, saffron rice, and how to say what you're craving.",
+      "grammarNote": "Iranian tea (چای) is traditionally brewed black and sipped with rock candy (نبات) or sugar cubes. Use می‌خواهم (mikhaaham, spoken: mikhaam) for 'I want'.",
+      "words": [
+        { "fa": "چای", "tr": "chaay", "en": "tea" },
+        { "fa": "قهوه", "tr": "ghahve", "en": "coffee" },
+        { "fa": "آب", "tr": "aab", "en": "water" },
+        { "fa": "نان", "tr": "naan", "en": "bread" },
+        { "fa": "برنج", "tr": "berenj", "en": "rice" },
+        { "fa": "کباب", "tr": "kabaab", "en": "kebab" },
+        { "fa": "میوه", "tr": "mive", "en": "fruit" },
+        { "fa": "سیب", "tr": "sib", "en": "apple" },
+        { "fa": "شیر", "tr": "shir", "en": "milk", "note": "Also means 'lion' and 'faucet'!" },
+        { "fa": "غذا", "tr": "ghazaa", "en": "food" },
+        { "fa": "گرسنه", "tr": "gorosne", "en": "hungry" },
+        { "fa": "تشنه", "tr": "teshne", "en": "thirsty" },
+        { "fa": "می‌خواهم", "tr": "mikhaaham", "en": "I want" },
+        { "fa": "و", "tr": "va", "en": "and" }
+      ],
+      "sentences": [
+        { "fa": "یک چای، لطفاً.", "tr": "yek chaay, lotfan.", "en": "One tea, please." },
+        { "fa": "من آب می‌خواهم.", "tr": "man aab mikhaaham.", "en": "I want water." },
+        { "fa": "من گرسنه هستم.", "tr": "man gorosne hastam.", "en": "I am hungry." },
+        { "fa": "من نان و کباب می‌خواهم.", "tr": "man naan va kabaab mikhaaham.", "en": "I want bread and kebab." },
+        { "fa": "شما تشنه هستید؟", "tr": "shomaa teshne hastid?", "en": "Are you thirsty?" }
+      ]
+    },
+    {
+      "level": 0,
+      "title": "Colors & Adjectives",
+      "icon": "رنگ",
+      "kind": "vocab",
+      "summary": "Describe objects using the ezafe linker.",
+      "grammarNote": "Adjectives follow the noun they describe, linked by ezafe (-e): خانه بزرگ (khaane-ye bozorg, 'big house'). After a vowel like -e or -aa, ezafe becomes '-ye'.",
+      "words": [
+        { "fa": "قرمز", "tr": "ghermez", "en": "red" },
+        { "fa": "آبی", "tr": "aabi", "en": "blue" },
+        { "fa": "سبز", "tr": "sabz", "en": "green" },
+        { "fa": "زرد", "tr": "zard", "en": "yellow" },
+        { "fa": "سیاه", "tr": "siyaah", "en": "black" },
+        { "fa": "سفید", "tr": "sefid", "en": "white" },
+        { "fa": "بزرگ", "tr": "bozorg", "en": "big" },
+        { "fa": "کوچک", "tr": "kuchak", "en": "small" },
+        { "fa": "خوب", "tr": "khub", "en": "good" },
+        { "fa": "بد", "tr": "bad", "en": "bad" },
+        { "fa": "زیبا", "tr": "zibaa", "en": "beautiful" },
+        { "fa": "داغ", "tr": "daagh", "en": "hot (to the touch)" }
+      ],
+      "sentences": [
+        { "fa": "سیب قرمز است.", "tr": "sib ghermez ast.", "en": "The apple is red." },
+        { "fa": "ماشین من سفید است.", "tr": "maashin-e man sefid ast.", "en": "My car is white." },
+        { "fa": "این خانه بزرگ و زیباست.", "tr": "in khaane bozorg va zibaast.", "en": "This house is big and beautiful." },
+        { "fa": "چای داغ است.", "tr": "chaay daagh ast.", "en": "The tea is hot." }
+      ]
+    },
+    {
+      "level": 0,
+      "title": "Family & People",
+      "icon": "خانواده",
+      "kind": "vocab",
+      "summary": "Introduce parents, siblings, friends, and loved ones.",
+      "grammarNote": "Notice the Persian-English cousin pattern: مادر (maadar, mother), پدر (pedar, father), برادر (baraadar, brother) — Persian and English both belong to the Indo-European language family!",
+      "words": [
+        { "fa": "مادر", "tr": "maadar", "en": "mother" },
+        { "fa": "پدر", "tr": "pedar", "en": "father" },
+        { "fa": "برادر", "tr": "baraadar", "en": "brother" },
+        { "fa": "خواهر", "tr": "khaahar", "en": "sister", "note": "The و in خواهر is silent (historical spelling)" },
+        { "fa": "پسر", "tr": "pesar", "en": "boy / son" },
+        { "fa": "دختر", "tr": "dokhtar", "en": "girl / daughter" },
+        { "fa": "خانواده", "tr": "khaanevaade", "en": "family" },
+        { "fa": "دوست", "tr": "dust", "en": "friend" },
+        { "fa": "بچه", "tr": "bache", "en": "child" },
+        { "fa": "مرد", "tr": "mard", "en": "man" },
+        { "fa": "زن", "tr": "zan", "en": "woman" },
+        { "fa": "همسر", "tr": "hamsar", "en": "spouse" }
+      ],
+      "sentences": [
+        { "fa": "این مادر من است.", "tr": "in maadar-e man ast.", "en": "This is my mother." },
+        { "fa": "پدر من معلم است.", "tr": "pedar-e man mo'allem ast.", "en": "My father is a teacher." },
+        { "fa": "من یک خواهر و دو برادر دارم.", "tr": "man yek khaahar va do baraadar daaram.", "en": "I have one sister and two brothers." },
+        { "fa": "خانواده من بزرگ است.", "tr": "khaanevaade-ye man bozorg ast.", "en": "My family is big." }
+      ]
+    },
+    {
+      "level": 1,
+      "title": "Days & Time",
+      "icon": "روز",
+      "kind": "vocab",
+      "summary": "Navigate the Iranian week from Saturday to Friday.",
+      "grammarNote": "The week in Iran begins on Saturday (شنبه, shanbe) and counts upward: یکشنبه (1-shanbe = Sunday) through پنجشنبه (5-shanbe = Thursday). Friday (جمعه, jom'e) is the weekend day of rest.",
+      "words": [
+        { "fa": "شنبه", "tr": "shanbe", "en": "Saturday" },
+        { "fa": "یکشنبه", "tr": "yekshanbe", "en": "Sunday" },
+        { "fa": "دوشنبه", "tr": "doshanbe", "en": "Monday" },
+        { "fa": "سه‌شنبه", "tr": "seshanbe", "en": "Tuesday" },
+        { "fa": "چهارشنبه", "tr": "chahaarshanbe", "en": "Wednesday" },
+        { "fa": "پنجشنبه", "tr": "panjshanbe", "en": "Thursday" },
+        { "fa": "جمعه", "tr": "jom'e", "en": "Friday" },
+        { "fa": "امروز", "tr": "emruz", "en": "today" },
+        { "fa": "فردا", "tr": "fardaa", "en": "tomorrow" },
+        { "fa": "دیروز", "tr": "diruz", "en": "yesterday" },
+        { "fa": "ساعت", "tr": "saa'at", "en": "hour / clock" },
+        { "fa": "صبح", "tr": "sobh", "en": "morning" },
+        { "fa": "ظهر", "tr": "zohr", "en": "noon" },
+        { "fa": "شب", "tr": "shab", "en": "night" },
+        { "fa": "هفته", "tr": "hafte", "en": "week" },
+        { "fa": "ماه", "tr": "maah", "en": "month / moon" },
+        { "fa": "سال", "tr": "saal", "en": "year" },
+        { "fa": "روز", "tr": "ruz", "en": "day" },
+        { "fa": "چند", "tr": "chand", "en": "how many / how much" },
+        { "fa": "بود", "tr": "bud", "en": "was" }
+      ],
+      "sentences": [
+        { "fa": "امروز جمعه است.", "tr": "emruz jom'e ast.", "en": "Today is Friday." },
+        { "fa": "فردا شنبه است.", "tr": "fardaa shanbe ast.", "en": "Tomorrow is Saturday." },
+        { "fa": "دیروز پنجشنبه بود.", "tr": "diruz panjshanbe bud.", "en": "Yesterday was Thursday." },
+        { "fa": "یک هفته هفت روز دارد.", "tr": "yek hafte haft ruz daarad.", "en": "A week has seven days." },
+        { "fa": "ساعت چند است؟", "tr": "saa'at chand ast?", "en": "What time is it?" }
+      ]
+    },
+    {
+      "level": 1,
+      "title": "Daily Routine",
+      "icon": "کار",
+      "kind": "vocab",
+      "summary": "High-frequency infinitives and the present tense prefix می‌.",
+      "grammarNote": "Add می‌ (mi-) before a present stem to form present tense: می‌خورم (I eat). For the ongoing progressive ('I am reading right now'), spoken Persian adds دارم: دارم کتاب می‌خونم.",
+      "words": [
+        { "fa": "خوردن", "tr": "khordan", "en": "to eat / drink" },
+        { "fa": "رفتن", "tr": "raftan", "en": "to go" },
+        { "fa": "آمدن", "tr": "aamadan", "en": "to come" },
+        { "fa": "خوابیدن", "tr": "khaabidan", "en": "to sleep" },
+        { "fa": "خواندن", "tr": "khaandan", "en": "to read" },
+        { "fa": "نوشتن", "tr": "neveshtan", "en": "to write" },
+        { "fa": "دیدن", "tr": "didan", "en": "to see" },
+        { "fa": "گفتن", "tr": "goftan", "en": "to say" },
+        { "fa": "خریدن", "tr": "kharidan", "en": "to buy" },
+        { "fa": "کار کردن", "tr": "kaar kardan", "en": "to work" },
+        { "fa": "بیدار شدن", "tr": "bidaar shodan", "en": "to wake up" },
+        { "fa": "درس خواندن", "tr": "dars khaandan", "en": "to study" },
+        { "fa": "هر", "tr": "har", "en": "every" },
+        { "fa": "به", "tr": "be", "en": "to" }
+      ],
+      "sentences": [
+        { "fa": "من هر روز صبح چای می‌خورم.", "tr": "man har ruz sobh chaay mikhoram.", "en": "I drink tea every morning." },
+        { "fa": "او هر روز به خانه می‌آید.", "tr": "u har ruz be khaane miyaayad.", "en": "He comes home every day." },
+        { "fa": "من شب کتاب می‌خوانم.", "tr": "man shab ketaab mikhaanam.", "en": "I read a book at night." },
+        { "fa": "ما ساعت هفت بیدار می‌شویم.", "tr": "maa saa'at-e haft bidaar mishavim.", "en": "We wake up at seven o'clock." },
+        { "fa": "من دارم کتاب می‌خونم.", "tr": "man daaram ketaab mikhunam.", "en": "I am reading a book.", "register": "spoken" }
+      ]
+    },
+    {
+      "level": 1,
+      "title": "At the Bazaar",
+      "icon": "بازار",
+      "kind": "vocab",
+      "summary": "Ask prices, spot bargains, and master the object marker را.",
+      "grammarNote": "When a direct object is specific ('these shoes', 'the book'), place را (raa, spoken: ro/o) right after it: من این کفش را می‌خواهم. Prices in Iran are quoted in تومان (toman), where 1 toman = 10 rials.",
+      "words": [
+        { "fa": "بازار", "tr": "baazaar", "en": "bazaar / market" },
+        { "fa": "قیمت", "tr": "gheymat", "en": "price" },
+        { "fa": "گران", "tr": "geraan", "en": "expensive" },
+        { "fa": "ارزان", "tr": "arzaan", "en": "cheap" },
+        { "fa": "پول", "tr": "pul", "en": "money" },
+        { "fa": "تومان", "tr": "tumaan", "en": "toman (currency)" },
+        { "fa": "فروشنده", "tr": "forushande", "en": "seller" },
+        { "fa": "لباس", "tr": "lebaas", "en": "clothes" },
+        { "fa": "تخفیف", "tr": "takhfif", "en": "discount" },
+        { "fa": "سبد", "tr": "sabad", "en": "basket" },
+        { "fa": "کیف", "tr": "kif", "en": "bag" },
+        { "fa": "کفش", "tr": "kafsh", "en": "shoes" },
+        { "fa": "بیشتر", "tr": "bishtar", "en": "more" },
+        { "fa": "را", "tr": "raa", "en": "specific object marker" }
+      ],
+      "sentences": [
+        { "fa": "این چند است؟", "tr": "in chand ast?", "en": "How much is this?", "register": "formal" },
+        { "fa": "این چنده؟", "tr": "in chande?", "en": "How much is this?", "register": "spoken" },
+        { "fa": "خیلی گران است!", "tr": "kheyli geraan ast!", "en": "It is very expensive!" },
+        { "fa": "تخفیف دارید؟", "tr": "takhfif daarid?", "en": "Do you have a discount?" },
+        { "fa": "من این کفش را می‌خواهم.", "tr": "man in kafsh raa mikhaaham.", "en": "I want these shoes." },
+        { "fa": "قیمت میوه ارزان است.", "tr": "gheymat-e mive arzaan ast.", "en": "The price of fruit is cheap." }
+      ]
+    },
+    {
+      "level": 1,
+      "title": "At the Café & Restaurant",
+      "icon": "کافه",
+      "kind": "vocab",
+      "summary": "Order saffron tea, ask for the menu, and compliment the chef.",
+      "grammarNote": "Say خوشمزه است (khoshmaze ast) for 'it's delicious', or in casual speech خوشمزه‌ست (khoshmazast). To politely ask for the bill: حساب، لطفاً (hesaab, lotfan).",
+      "words": [
+        { "fa": "رستوران", "tr": "restoraan", "en": "restaurant" },
+        { "fa": "کافه", "tr": "kaafe", "en": "café" },
+        { "fa": "منو", "tr": "meno", "en": "menu" },
+        { "fa": "میز", "tr": "miz", "en": "table" },
+        { "fa": "صندلی", "tr": "sandali", "en": "chair" },
+        { "fa": "قاشق", "tr": "ghaashogh", "en": "spoon" },
+        { "fa": "چنگال", "tr": "changaal", "en": "fork" },
+        { "fa": "زعفران", "tr": "za'faraan", "en": "saffron" },
+        { "fa": "خوشمزه", "tr": "khoshmaze", "en": "delicious" },
+        { "fa": "شیرین", "tr": "shirin", "en": "sweet" },
+        { "fa": "تند", "tr": "tond", "en": "spicy / fast" },
+        { "fa": "حساب", "tr": "hesaab", "en": "bill / check" }
+      ],
+      "sentences": [
+        { "fa": "یک میز برای دو نفر، لطفاً.", "tr": "yek miz baraa-ye do nafar, lotfan.", "en": "A table for two people, please." },
+        { "fa": "منو را لطف می‌کنید؟", "tr": "meno raa lotf mikonid?", "en": "Could you please bring the menu?" },
+        { "fa": "این غذا خیلی خوشمزه است.", "tr": "in ghazaa kheyli khoshmaze ast.", "en": "This food is very delicious." },
+        { "fa": "حساب، لطفاً.", "tr": "hesaab, lotfan.", "en": "The bill, please." }
+      ]
+    },
+    {
+      "level": 1,
+      "title": "City & Directions",
+      "icon": "شهر",
+      "kind": "vocab",
+      "summary": "Find the metro, navigate squares, and read street cues.",
+      "grammarNote": "Notice است ('is') often contracts onto a word ending in a vowel: کجا + است becomes کجاست (kojaast, 'where is it?').",
+      "words": [
+        { "fa": "خیابان", "tr": "khiyaabaan", "en": "street" },
+        { "fa": "مترو", "tr": "metro", "en": "metro / subway" },
+        { "fa": "اتوبوس", "tr": "otobus", "en": "bus" },
+        { "fa": "تاکسی", "tr": "taaksi", "en": "taxi" },
+        { "fa": "راست", "tr": "raast", "en": "right" },
+        { "fa": "چپ", "tr": "chap", "en": "left" },
+        { "fa": "مستقیم", "tr": "mostaghim", "en": "straight" },
+        { "fa": "نزدیک", "tr": "nazdik", "en": "near" },
+        { "fa": "دور", "tr": "dur", "en": "far" },
+        { "fa": "ایستگاه", "tr": "istgaah", "en": "station" },
+        { "fa": "فرودگاه", "tr": "forudgaah", "en": "airport" },
+        { "fa": "هتل", "tr": "hotel", "en": "hotel" },
+        { "fa": "بیمارستان", "tr": "bimaarestaan", "en": "hospital" },
+        { "fa": "میدان", "tr": "meydaan", "en": "square" },
+        { "fa": "بعد", "tr": "ba'd", "en": "then / after" },
+        { "fa": "یا", "tr": "yaa", "en": "or" }
+      ],
+      "sentences": [
+        { "fa": "ایستگاه مترو کجاست؟", "tr": "istgaah-e metro kojaast?", "en": "Where is the metro station?" },
+        { "fa": "مستقیم بروید، بعد به راست.", "tr": "mostaghim beravid, ba'd be raast.", "en": "Go straight, then turn right." },
+        { "fa": "هتل نزدیک است یا دور؟", "tr": "hotel nazdik ast yaa dur?", "en": "Is the hotel near or far?" },
+        { "fa": "من یک تاکسی می‌خواهم.", "tr": "man yek taaksi mikhaaham.", "en": "I want a taxi." }
+      ]
+    },
+    {
+      "level": 1,
+      "title": "Numbers & Weather",
+      "icon": "هوا",
+      "kind": "vocab",
+      "summary": "Talk about ages, larger prices, rain, snow, and sunshine.",
+      "grammarNote": "To express age, Persian says 'I have X years': من بیست سال دارم (man bist saal daaram). Notice rain and snow 'come' in Persian: باران می‌آید (baaraan miyaayad).",
+      "words": [
+        { "fa": "یازده", "tr": "yaazdah", "en": "eleven (۱۱)" },
+        { "fa": "دوازده", "tr": "davaazdah", "en": "twelve (۱۲)" },
+        { "fa": "بیست", "tr": "bist", "en": "twenty (۲۰)" },
+        { "fa": "سی", "tr": "si", "en": "thirty (۳۰)" },
+        { "fa": "چهل", "tr": "chehel", "en": "forty (۴۰)" },
+        { "fa": "پنجاه", "tr": "panjaah", "en": "fifty (۵۰)" },
+        { "fa": "صد", "tr": "sad", "en": "one hundred (۱۰۰)" },
+        { "fa": "هزار", "tr": "hezaar", "en": "one thousand (۱۰۰۰)" },
+        { "fa": "هوا", "tr": "havaa", "en": "weather / air" },
+        { "fa": "گرم", "tr": "garm", "en": "warm" },
+        { "fa": "سرد", "tr": "sard", "en": "cold" },
+        { "fa": "باران", "tr": "baaraan", "en": "rain" },
+        { "fa": "برف", "tr": "barf", "en": "snow" },
+        { "fa": "آفتاب", "tr": "aaftaab", "en": "sunshine" }
+      ],
+      "sentences": [
+        { "fa": "هوا امروز سرد است.", "tr": "havaa emruz sard ast.", "en": "The weather is cold today." },
+        { "fa": "فردا باران می‌آید.", "tr": "fardaa baaraan miyaayad.", "en": "It is going to rain tomorrow." },
+        { "fa": "من بیست سال دارم.", "tr": "man bist saal daaram.", "en": "I am twenty years old." },
+        { "fa": "این کتاب پنجاه هزار تومان است.", "tr": "in ketaab panjaah hezaar tumaan ast.", "en": "This book is fifty thousand tomans." }
+      ]
+    },
+    {
+      "level": 1,
+      "title": "Past, Future & Compound Verbs",
+      "icon": "زمان",
+      "kind": "vocab",
+      "summary": "Build hundreds of verbs with کردن (to do) and شدن (to become).",
+      "grammarNote": "Most Persian verbs are compounds pairing a noun/adjective with کردن (kardan) or شدن (shodan). The past stem is simply the infinitive minus -ان/-ن: رفتن → رفت (raft), so رفتم = 'I went'!",
+      "words": [
+        { "fa": "صحبت کردن", "tr": "sohbat kardan", "en": "to talk" },
+        { "fa": "کمک کردن", "tr": "komak kardan", "en": "to help" },
+        { "fa": "شروع کردن", "tr": "shoru' kardan", "en": "to start" },
+        { "fa": "تمام شدن", "tr": "tamaam shodan", "en": "to finish" },
+        { "fa": "دوست داشتن", "tr": "dust daashtan", "en": "to like / love" },
+        { "fa": "استفاده کردن", "tr": "estefaade kardan", "en": "to use" },
+        { "fa": "فکر کردن", "tr": "fekr kardan", "en": "to think" },
+        { "fa": "سفر کردن", "tr": "safar kardan", "en": "to travel" },
+        { "fa": "پیدا کردن", "tr": "peydaa kardan", "en": "to find" },
+        { "fa": "خوشحال شدن", "tr": "khoshhaal shodan", "en": "to become happy" },
+        { "fa": "با", "tr": "baa", "en": "with" },
+        { "fa": "تهران", "tr": "tehraan", "en": "Tehran" },
+        { "fa": "آیا", "tr": "aayaa", "en": "yes/no question marker", "register": "formal" }
+      ],
+      "sentences": [
+        { "fa": "دیروز به بازار رفتم.", "tr": "diruz be baazaar raftam.", "en": "I went to the market yesterday." },
+        { "fa": "من با دوستم صحبت کردم.", "tr": "man baa dustam sohbat kardam.", "en": "I talked with my friend." },
+        { "fa": "او کتاب را خرید.", "tr": "u ketaab raa kharid.", "en": "He bought the book." },
+        { "fa": "فردا به تهران خواهم رفت.", "tr": "fardaa be tehraan khaaham raft.", "en": "I will go to Tehran tomorrow.", "register": "formal" },
+        { "fa": "آیا به من کمک می‌کنید؟", "tr": "aayaa be man komak mikonid?", "en": "Will you help me?" }
+      ]
+    },
+    {
+      "level": 2,
+      "title": "Wishes & Obligations",
+      "icon": "باید",
+      "kind": "vocab",
+      "summary": "Master the subjunctive prefix بـ after باید, شاید, and خواستن.",
+      "grammarNote": "After modal words like می‌خواهم ('I want'), باید ('must'), می‌توانم ('I can'), and شاید ('maybe'), the second verb takes the subjunctive prefix بـ (be-): می‌خواهم بروم (I want to go). Negate with نـ (na-): شاید نیایم.",
+      "words": [
+        { "fa": "خواستن", "tr": "khaastan", "en": "to want" },
+        { "fa": "باید", "tr": "baayad", "en": "must / should" },
+        { "fa": "توانستن", "tr": "tavaanestan", "en": "to be able to" },
+        { "fa": "شاید", "tr": "shaayad", "en": "maybe" },
+        { "fa": "لازم", "tr": "laazem", "en": "necessary" },
+        { "fa": "ممکن", "tr": "momken", "en": "possible" },
+        { "fa": "مجبور", "tr": "majbur", "en": "obliged" },
+        { "fa": "قصد", "tr": "ghasd", "en": "intention" },
+        { "fa": "امیدوار", "tr": "omidvaar", "en": "hopeful" },
+        { "fa": "ترجیح دادن", "tr": "tarjih daadan", "en": "to prefer" },
+        { "fa": "که", "tr": "ke", "en": "that / who / which" },
+        { "fa": "حتماً", "tr": "hatman", "en": "definitely" }
+      ],
+      "sentences": [
+        { "fa": "می‌خواهم بروم.", "tr": "mikhaaham beravam.", "en": "I want to go." },
+        { "fa": "باید درس بخوانم.", "tr": "baayad dars bekhaanam.", "en": "I must study." },
+        { "fa": "شاید فردا بیایم.", "tr": "shaayad fardaa biyaayam.", "en": "Maybe I will come tomorrow." },
+        { "fa": "می‌خواهم که تو بیایی.", "tr": "mikhaaham ke to biyaayi.", "en": "I want you to come." },
+        { "fa": "ممکن است فردا نیایم.", "tr": "momken ast fardaa nayaayam.", "en": "I might not come tomorrow." },
+        { "fa": "می‌توانم کمک کنم؟", "tr": "mitavaanam komak konam?", "en": "Can I help?" }
+      ]
+    },
+    {
+      "level": 2,
+      "title": "Taʿārof & Etiquette",
+      "icon": "تعارف",
+      "kind": "vocab",
+      "summary": "The graceful art of Iranian hospitality, deference, and warmth.",
+      "grammarNote": "Taʿārof (تعارف) is the cultural dance of polite offers and humble refusals. When someone says قابلی ندارد ('it's not worthy / free!'), it's polite to gently insist on paying anyway!",
+      "words": [
+        { "fa": "قربانت", "tr": "ghorbaanat", "en": "at your service", "note": "Lit. 'may I be your sacrifice'" },
+        { "fa": "خواهش می‌کنم", "tr": "khaahesh mikonam", "en": "you're welcome / please" },
+        { "fa": "بفرمایید", "tr": "befarmaayid", "en": "please go ahead / here you are" },
+        { "fa": "تعارف نکنید", "tr": "ta'aarof nakonid", "en": "don't stand on ceremony" },
+        { "fa": "دستتان درد نکند", "tr": "dastetaan dard nakonad", "en": "thank you for your effort", "note": "Lit. 'may your hand not ache'" },
+        { "fa": "قابلی ندارد", "tr": "ghaabeli nadaarad", "en": "it's nothing / on the house", "note": "Lit. 'not worthy'" },
+        { "fa": "نوش جان", "tr": "nush-e jaan", "en": "bon appétit", "note": "Lit. 'sweetness to the soul'" },
+        { "fa": "چشم", "tr": "chashm", "en": "certainly / right away", "note": "Lit. 'on my eye'" },
+        { "fa": "شرمنده", "tr": "sharmande", "en": "I'm embarrassed / sorry" },
+        { "fa": "تشریف بیاورید", "tr": "tashrif biyaavarid", "en": "please come in", "register": "formal" },
+        { "fa": "مزاحم نمی‌شوم", "tr": "mozaahem nemishavam", "en": "I won't trouble you" },
+        { "fa": "مهمان", "tr": "mehmaan", "en": "guest" },
+        { "fa": "داخل", "tr": "daakhel", "en": "inside" },
+        { "fa": "اول", "tr": "avval", "en": "first" },
+        { "fa": "عالی", "tr": "aali", "en": "excellent" }
+      ],
+      "sentences": [
+        { "fa": "بفرمایید داخل.", "tr": "befarmaayid daakhel.", "en": "Please come in." },
+        { "fa": "قابلی ندارد، خواهش می‌کنم.", "tr": "ghaabeli nadaarad, khaahesh mikonam.", "en": "It's nothing, you're welcome." },
+        { "fa": "شما اول بفرمایید.", "tr": "shomaa avval befarmaayid.", "en": "After you. (Lit. 'You first, please.')" },
+        { "fa": "خیر، شما مهمان من هستید.", "tr": "kheyr, shomaa mehmaan-e man hastid.", "en": "No, you are my guest." },
+        { "fa": "دستتان درد نکند، غذا عالی بود.", "tr": "dastetaan dard nakonad, ghazaa aali bud.", "en": "Thank you, the food was excellent." }
+      ]
+    },
+    {
+      "level": 2,
+      "title": "Travel & Transit",
+      "icon": "سفر",
+      "kind": "vocab",
+      "summary": "Check into hotels, navigate airports, and handle flight delays.",
+      "grammarNote": "Notice the present perfect form رزرو کرده‌ام (rezerv karde-am, 'I have booked') uses the past participle + short suffix -ام attached with a zero-width non-joiner (ZWNJ).",
+      "words": [
+        { "fa": "مسافر", "tr": "mosaafer", "en": "traveler" },
+        { "fa": "بلیط", "tr": "bilet", "en": "ticket" },
+        { "fa": "گذرنامه", "tr": "gozarnaame", "en": "passport" },
+        { "fa": "چمدان", "tr": "chamedaan", "en": "suitcase" },
+        { "fa": "رزرو", "tr": "rezerv", "en": "reservation" },
+        { "fa": "اتاق", "tr": "otaagh", "en": "room" },
+        { "fa": "سفر", "tr": "safar", "en": "trip" },
+        { "fa": "نقشه", "tr": "naghshe", "en": "map" },
+        { "fa": "دیر", "tr": "dir", "en": "late" },
+        { "fa": "زود", "tr": "zud", "en": "early" },
+        { "fa": "پرواز", "tr": "parvaaz", "en": "flight" },
+        { "fa": "مقصد", "tr": "maghsad", "en": "destination" },
+        { "fa": "کرایه", "tr": "keraaye", "en": "fare / rent" },
+        { "fa": "چقدر", "tr": "cheghadr", "en": "how much" }
+      ],
+      "sentences": [
+        { "fa": "من یک اتاق رزرو کرده‌ام.", "tr": "man yek otaagh rezerv karde-am.", "en": "I have booked a room." },
+        { "fa": "گذرنامه شما کجاست؟", "tr": "gozarnaame-ye shomaa kojaast?", "en": "Where is your passport?" },
+        { "fa": "پرواز ما دیر شد.", "tr": "parvaaz-e maa dir shod.", "en": "Our flight was delayed." },
+        { "fa": "کرایه تاکسی چقدر است؟", "tr": "keraaye-ye taaksi cheghadr ast?", "en": "How much is the taxi fare?" },
+        { "fa": "من بلیط ندارم.", "tr": "man bilet nadaaram.", "en": "I don't have a ticket." }
+      ]
+    },
+    {
+      "level": 2,
+      "title": "Opinions & Feelings",
+      "icon": "احساس",
+      "kind": "vocab",
+      "summary": "Agree, disagree, and express your inner world naturally.",
+      "grammarNote": "To say 'agree with someone', Persian uses با ('with'): با شما موافق نیستم (I don't agree with you). Note that دوست دارم (dust daaram) works for both 'I like' and 'I love' depending on context.",
+      "words": [
+        { "fa": "فکر می‌کنم", "tr": "fekr mikonam", "en": "I think" },
+        { "fa": "به نظر من", "tr": "be nazar-e man", "en": "in my opinion" },
+        { "fa": "موافق", "tr": "movaafegh", "en": "agree" },
+        { "fa": "مخالف", "tr": "mokhaalef", "en": "disagree" },
+        { "fa": "خوشحال", "tr": "khoshhaal", "en": "happy" },
+        { "fa": "ناراحت", "tr": "naaraahat", "en": "upset" },
+        { "fa": "عصبانی", "tr": "asabaani", "en": "angry" },
+        { "fa": "خسته", "tr": "khaste", "en": "tired" },
+        { "fa": "نگران", "tr": "negaraan", "en": "worried" },
+        { "fa": "علاقه", "tr": "alaaghe", "en": "interest" },
+        { "fa": "دوست دارم", "tr": "dust daaram", "en": "I like / I love" },
+        { "fa": "متأسفم", "tr": "mote'assefam", "en": "I'm sorry (regret)", "register": "formal" },
+        { "fa": "فارسی", "tr": "faarsi", "en": "Persian" },
+        { "fa": "یاد گرفتن", "tr": "yaad gereftan", "en": "to learn" }
+      ],
+      "sentences": [
+        { "fa": "به نظر من این کتاب عالی است.", "tr": "be nazar-e man in ketaab aali ast.", "en": "In my opinion this book is excellent." },
+        { "fa": "من با شما موافق نیستم.", "tr": "man baa shomaa movaafegh nistam.", "en": "I don't agree with you." },
+        { "fa": "من امروز خیلی خسته‌ام.", "tr": "man emruz kheyli khaste-am.", "en": "I am very tired today." },
+        { "fa": "فکر می‌کنم او خوشحال است.", "tr": "fekr mikonam u khoshhaal ast.", "en": "I think he is happy." },
+        { "fa": "دوست دارم فارسی یاد بگیرم.", "tr": "dust daaram faarsi yaad begiram.", "en": "I would like to learn Persian." }
+      ]
+    },
+    {
+      "level": 2,
+      "title": "Health & Body",
+      "icon": "سلامت",
+      "kind": "vocab",
+      "summary": "Describe aches, visit a doctor, and find the nearest pharmacy.",
+      "grammarNote": "To say something hurts, attach a possessive suffix to the body part + درد می‌کند: سرم درد می‌کند (saram dard mikonad, lit. 'my head does pain').",
+      "words": [
+        { "fa": "سر", "tr": "sar", "en": "head" },
+        { "fa": "دست", "tr": "dast", "en": "hand / arm" },
+        { "fa": "پا", "tr": "paa", "en": "foot / leg" },
+        { "fa": "چشم", "tr": "cheshm", "en": "eye" },
+        { "fa": "دل", "tr": "del", "en": "heart / feeling", "note": "The emotional seat in Persian poetry" },
+        { "fa": "دکتر", "tr": "doktor", "en": "doctor" },
+        { "fa": "دارو", "tr": "daaru", "en": "medicine" },
+        { "fa": "درد", "tr": "dard", "en": "pain" },
+        { "fa": "مریض", "tr": "mariz", "en": "sick" },
+        { "fa": "تب", "tr": "tab", "en": "fever" },
+        { "fa": "سرماخوردگی", "tr": "sarmaakhordegi", "en": "a cold", "note": "Lit. 'having eaten the cold'" },
+        { "fa": "داروخانه", "tr": "daarukhaane", "en": "pharmacy" },
+        { "fa": "سلامتی", "tr": "salaamati", "en": "health" }
+      ],
+      "sentences": [
+        { "fa": "سرم درد می‌کند.", "tr": "saram dard mikonad.", "en": "I have a headache." },
+        { "fa": "باید به دکتر بروم.", "tr": "baayad be doktor beravam.", "en": "I must go to the doctor." },
+        { "fa": "داروخانه کجاست؟", "tr": "daarukhaane kojaast?", "en": "Where is the pharmacy?" },
+        { "fa": "او تب دارد.", "tr": "u tab daarad.", "en": "He has a fever." },
+        { "fa": "امیدوارم زود خوب شوید.", "tr": "omidvaaram zud khub shavid.", "en": "I hope you get well soon." }
+      ]
+    },
+    {
+      "level": 2,
+      "title": "Work & Study",
+      "icon": "دانش",
+      "kind": "vocab",
+      "summary": "Professions, campuses, meetings, and everyday ambition.",
+      "grammarNote": "The suffix -خانه (khaane, 'house') builds many locations: کتابخانه (library), داروخانه (pharmacy), آشپزخانه (kitchen). And -گاه (-gaah) means 'place of': دانشگاه (university).",
+      "words": [
+        { "fa": "کار", "tr": "kaar", "en": "work / job" },
+        { "fa": "شغل", "tr": "shoghl", "en": "occupation" },
+        { "fa": "شرکت", "tr": "sherkat", "en": "company" },
+        { "fa": "مدرسه", "tr": "madrese", "en": "school" },
+        { "fa": "دانشگاه", "tr": "daaneshgaah", "en": "university" },
+        { "fa": "درس", "tr": "dars", "en": "lesson / class" },
+        { "fa": "امتحان", "tr": "emtehaan", "en": "exam" },
+        { "fa": "کتابخانه", "tr": "ketaabkhaane", "en": "library" },
+        { "fa": "رئیس", "tr": "ra'is", "en": "boss / president" },
+        { "fa": "حقوق", "tr": "hoghugh", "en": "salary / rights" },
+        { "fa": "جلسه", "tr": "jalase", "en": "meeting" },
+        { "fa": "مهندس", "tr": "mohandes", "en": "engineer" },
+        { "fa": "پزشک", "tr": "pezeshk", "en": "physician", "register": "formal" }
+      ],
+      "sentences": [
+        { "fa": "شغل شما چیست؟", "tr": "shoghl-e shomaa chist?", "en": "What is your occupation?" },
+        { "fa": "من مهندس هستم و در یک شرکت کار می‌کنم.", "tr": "man mohandes hastam va dar yek sherkat kaar mikonam.", "en": "I am an engineer and I work at a company." },
+        { "fa": "فردا امتحان دارم.", "tr": "fardaa emtehaan daaram.", "en": "I have an exam tomorrow." },
+        { "fa": "دانشجویان در کتابخانه درس می‌خوانند.", "tr": "daaneshjuyaan dar ketaabkhaane dars mikhaanand.", "en": "The students study in the library." },
+        { "fa": "رئیس ما امروز جلسه دارد.", "tr": "ra'is-e maa emruz jalase daarad.", "en": "Our boss has a meeting today." }
+      ]
+    },
+    {
+      "level": 3,
+      "title": "Conditionals & Connectors",
+      "icon": "اگر",
+      "kind": "vocab",
+      "summary": "Weave causes, contrasts, regrets, and hypotheticals.",
+      "grammarNote": "For unreal/wishful conditionals ('if I had..., I would...'), use the imperfect (past + می‌) in the result clause: اگر پول داشتم، سفر می‌کردم. For possible future conditions, use the subjunctive in the 'if' clause.",
+      "words": [
+        { "fa": "اگر", "tr": "agar", "en": "if" },
+        { "fa": "ولی", "tr": "vali", "en": "but" },
+        { "fa": "چون", "tr": "chon", "en": "because" },
+        { "fa": "بنابراین", "tr": "banaabarin", "en": "therefore", "register": "formal" },
+        { "fa": "با اینکه", "tr": "baa inke", "en": "although" },
+        { "fa": "تا", "tr": "taa", "en": "until / so that" },
+        { "fa": "وقتی", "tr": "vaghti", "en": "when" },
+        { "fa": "هرچند", "tr": "harchand", "en": "although", "register": "formal" },
+        { "fa": "کاش", "tr": "kaash", "en": "if only" },
+        { "fa": "مگر", "tr": "magar", "en": "unless / except" },
+        { "fa": "اما", "tr": "ammaa", "en": "but", "register": "formal" },
+        { "fa": "هنگامی که", "tr": "hengaami ke", "en": "at the time when", "register": "formal" }
+      ],
+      "sentences": [
+        { "fa": "اگر پول داشتم، سفر می‌کردم.", "tr": "agar pul daashtam, safar mikardam.", "en": "If I had money, I would travel." },
+        { "fa": "اگر بیایی، خوشحال می‌شوم.", "tr": "agar biyaayi, khoshhaal mishavam.", "en": "If you come, I will be happy." },
+        { "fa": "کاش می‌دانستم.", "tr": "kaash midaanestam.", "en": "If only I knew." },
+        { "fa": "وقتی رسیدم، او رفته بود.", "tr": "vaghti residam, u rafte bud.", "en": "When I arrived, he had already left." },
+        { "fa": "با اینکه خسته بودم، کار کردم.", "tr": "baa inke khaste budam, kaar kardam.", "en": "Although I was tired, I worked." },
+        { "fa": "چون باران می‌آمد، در خانه ماندیم.", "tr": "chon baaraan miyaamad, dar khaane maandim.", "en": "Because it was raining, we stayed at home." }
+      ]
+    },
+    {
+      "level": 3,
+      "title": "Media & Cinema",
+      "icon": "فیلم",
+      "kind": "vocab",
+      "summary": "Discuss Iranian film, headlines, interviews, and broadcasts.",
+      "grammarNote": "Iranian cinema is renowned worldwide for poetic realism. Notice how دیشب ('last night') is a single word built from دی (previous, as in دیروز) + شب (night).",
+      "words": [
+        { "fa": "خبر", "tr": "khabar", "en": "news" },
+        { "fa": "روزنامه", "tr": "ruznaame", "en": "newspaper" },
+        { "fa": "فیلم", "tr": "film", "en": "film" },
+        { "fa": "سریال", "tr": "seriyaal", "en": "TV series" },
+        { "fa": "بازیگر", "tr": "baazigar", "en": "actor" },
+        { "fa": "کارگردان", "tr": "kaargardaan", "en": "director" },
+        { "fa": "شبکه", "tr": "shabake", "en": "channel / network" },
+        { "fa": "گزارش", "tr": "gozaaresh", "en": "report" },
+        { "fa": "مصاحبه", "tr": "mosaahebe", "en": "interview" },
+        { "fa": "برنامه", "tr": "barnaame", "en": "program / plan" },
+        { "fa": "تماشا کردن", "tr": "tamaashaa kardan", "en": "to watch" },
+        { "fa": "رسانه", "tr": "resaane", "en": "media" },
+        { "fa": "اینترنت", "tr": "internet", "en": "internet" },
+        { "fa": "دیشب", "tr": "dishab", "en": "last night" },
+        { "fa": "جالب", "tr": "jaaleb", "en": "interesting" }
+      ],
+      "sentences": [
+        { "fa": "دیشب یک فیلم ایرانی تماشا کردم.", "tr": "dishab yek film-e iraani tamaashaa kardam.", "en": "Last night I watched an Iranian film." },
+        { "fa": "خبرها را در روزنامه خواندم.", "tr": "khabarhaa raa dar ruznaame khaandam.", "en": "I read the news in the newspaper." },
+        { "fa": "این سریال بازیگران خوبی دارد.", "tr": "in seriyaal baazigaraan-e khubi daarad.", "en": "This series has good actors." },
+        { "fa": "مصاحبه با کارگردان جالب بود.", "tr": "mosaahebe baa kaargardaan jaaleb bud.", "en": "The interview with the director was interesting." }
+      ]
+    },
+    {
+      "level": 3,
+      "title": "Written vs. Spoken Persian",
+      "icon": "گفتار",
+      "kind": "vocab",
+      "summary": "Bridge the gap between books (کتابی) and Tehran streets (محاوره).",
+      "grammarNote": "The single biggest shift from written to spoken Persian is '-aan' turning into '-un' before م or ن: می‌دانم → می‌دونم, خانه → خونه, نان → نون, آنها → اونا. Mastering this unlocks real conversations instantly!",
+      "words": [
+        { "fa": "می‌دانم", "tr": "midaanam", "en": "I know (written)", "register": "formal" },
+        { "fa": "می‌دونم", "tr": "midunam", "en": "I know (spoken)", "register": "spoken" },
+        { "fa": "دوستان", "tr": "dustaan", "en": "friends (written)", "register": "formal" },
+        { "fa": "دوستا", "tr": "dustaa", "en": "friends (spoken)", "register": "spoken" },
+        { "fa": "آنها", "tr": "aanhaa", "en": "they (written)", "register": "formal" },
+        { "fa": "اونا", "tr": "unaa", "en": "they (spoken)", "register": "spoken" },
+        { "fa": "آنجا", "tr": "aanjaa", "en": "there (written)", "register": "formal" },
+        { "fa": "اونجا", "tr": "unjaa", "en": "there (spoken)", "register": "spoken" },
+        { "fa": "چه می‌کنی؟", "tr": "che mikoni?", "en": "what are you doing? (written)", "register": "formal" },
+        { "fa": "چیکار می‌کنی؟", "tr": "chikaar mikoni?", "en": "what are you doing? (spoken)", "register": "spoken" },
+        { "fa": "مرا", "tr": "maraa", "en": "me, object (written)", "register": "formal" },
+        { "fa": "منو", "tr": "mano", "en": "me, object (spoken)", "register": "spoken" },
+        { "fa": "بسیار", "tr": "besyaar", "en": "very (written)", "register": "formal" }
+      ],
+      "sentences": [
+        { "fa": "من نمی‌دانم که او کجا رفته است.", "tr": "man nemidaanam ke u kojaa rafte ast.", "en": "I do not know where he has gone.", "register": "formal" },
+        { "fa": "نمی‌دونم کجا رفته.", "tr": "nemidunam kojaa rafte.", "en": "I don't know where he went.", "register": "spoken" },
+        { "fa": "شما کجا می‌روید؟", "tr": "shomaa kojaa miravid?", "en": "Where are you going?", "register": "formal" },
+        { "fa": "کجا می‌ری؟", "tr": "kojaa miri?", "en": "Where are you going?", "register": "spoken" },
+        { "fa": "می‌خواهم به خانه بروم.", "tr": "mikhaaham be khaane beravam.", "en": "I want to go home.", "register": "formal" },
+        { "fa": "می‌خوام برم خونه.", "tr": "mikhaam beram khune.", "en": "I want to go home.", "register": "spoken" }
+      ]
+    },
+    {
+      "level": 3,
+      "title": "Society & Ideas",
+      "icon": "فرهنگ",
+      "kind": "vocab",
+      "summary": "Explore culture, justice, civic life, and thoughtful debate.",
+      "grammarNote": "Abstract nouns often form with -ی (-i): آزاد (free) → آزادی (freedom), مسئول (responsible) → مسئولیت (responsibility).",
+      "words": [
+        { "fa": "آزادی", "tr": "aazaadi", "en": "freedom" },
+        { "fa": "عدالت", "tr": "edaalat", "en": "justice" },
+        { "fa": "فرهنگ", "tr": "farhang", "en": "culture" },
+        { "fa": "تاریخ", "tr": "taarikh", "en": "history" },
+        { "fa": "جامعه", "tr": "jaame'e", "en": "society" },
+        { "fa": "اقتصاد", "tr": "eghtesaad", "en": "economy" },
+        { "fa": "سیاست", "tr": "siyaasat", "en": "politics" },
+        { "fa": "دولت", "tr": "dowlat", "en": "government" },
+        { "fa": "مردم", "tr": "mardom", "en": "people" },
+        { "fa": "قانون", "tr": "ghaanun", "en": "law" },
+        { "fa": "حق", "tr": "hagh", "en": "right / truth" },
+        { "fa": "مسئولیت", "tr": "mas'uliyat", "en": "responsibility" },
+        { "fa": "تفاوت", "tr": "tafaavot", "en": "difference" },
+        { "fa": "موضوع", "tr": "mowzu'", "en": "topic / subject" }
+      ],
+      "sentences": [
+        { "fa": "فرهنگ و تاریخ ایران بسیار غنی است.", "tr": "farhang va taarikh-e iraan besyaar ghani ast.", "en": "Iran's culture and history are very rich." },
+        { "fa": "همه مردم حق آزادی دارند.", "tr": "hame-ye mardom hagh-e aazaadi daarand.", "en": "All people have the right to freedom." },
+        { "fa": "عدالت پایه جامعه است.", "tr": "edaalat paaye-ye jaame'e ast.", "en": "Justice is the foundation of society." },
+        { "fa": "من درباره این موضوع نظر دیگری دارم.", "tr": "man darbaare-ye in mowzu' nazar-e digari daaram.", "en": "I have a different opinion about this topic." },
+        { "fa": "تفاوت میان این دو فرهنگ زیاد است.", "tr": "tafaavot-e miyaan-e in do farhang ziyaad ast.", "en": "The difference between these two cultures is great." }
+      ]
+    },
+    {
+      "level": 3,
+      "title": "Stories & Literature",
+      "icon": "داستان",
+      "kind": "vocab",
+      "summary": "Step into the living tradition of Persian storytelling.",
+      "grammarNote": "Notice the indefinite suffix -ی (-i): داستان زیبایی (daastaan-e zibaayi, 'a beautiful story') works just like یک داستان زیبا.",
+      "words": [
+        { "fa": "داستان", "tr": "daastaan", "en": "story" },
+        { "fa": "رمان", "tr": "romaan", "en": "novel" },
+        { "fa": "نویسنده", "tr": "nevisande", "en": "writer" },
+        { "fa": "شاعر", "tr": "shaa'er", "en": "poet" },
+        { "fa": "شعر", "tr": "she'r", "en": "poem / poetry" },
+        { "fa": "قهرمان", "tr": "ghahremaan", "en": "hero" },
+        { "fa": "پایان", "tr": "paayaan", "en": "end" },
+        { "fa": "آغاز", "tr": "aaghaaz", "en": "beginning" },
+        { "fa": "ماجرا", "tr": "maajeraa", "en": "event / adventure" },
+        { "fa": "قصه", "tr": "ghesse", "en": "tale" },
+        { "fa": "افسانه", "tr": "afsaane", "en": "legend" }
+      ],
+      "sentences": [
+        { "fa": "این رمان داستان زیبایی دارد.", "tr": "in romaan daastaan-e zibaayi daarad.", "en": "This novel has a beautiful story." },
+        { "fa": "نویسنده پایان داستان را عوض کرد.", "tr": "nevisande paayaan-e daastaan raa avaz kard.", "en": "The writer changed the end of the story." },
+        { "fa": "حافظ شاعر بزرگ ایران است.", "tr": "haafez shaa'er-e bozorg-e iraan ast.", "en": "Hafez is a great poet of Iran." },
+        { "fa": "قهرمان قصه در پایان پیروز شد.", "tr": "ghahremaan-e ghesse dar paayaan piruz shod.", "en": "The hero of the tale won in the end." }
+      ]
+    },
+    {
+      "level": 4,
+      "title": "Classical Vocabulary",
+      "icon": "عشق",
+      "kind": "vocab",
+      "summary": "Key symbolic words unlocking centuries of Persian lyric verse.",
+      "grammarNote": "In classical Persian poetry, images carry dual earthly and mystical meanings: گل (rose) and بلبل (nightingale) represent beloved and lover; ساقی (cup-bearer) and می (wine) evoke spiritual intoxication.",
+      "words": [
+        { "fa": "عشق", "tr": "eshgh", "en": "love", "register": "literary" },
+        { "fa": "جان", "tr": "jaan", "en": "soul / life", "register": "literary" },
+        { "fa": "یار", "tr": "yaar", "en": "beloved / companion", "register": "literary" },
+        { "fa": "می", "tr": "mey", "en": "wine (classical)", "register": "literary" },
+        { "fa": "ساقی", "tr": "saaghi", "en": "cup-bearer", "register": "literary" },
+        { "fa": "بلبل", "tr": "bolbol", "en": "nightingale", "register": "literary" },
+        { "fa": "گل", "tr": "gol", "en": "flower / rose" },
+        { "fa": "باغ", "tr": "baagh", "en": "garden" },
+        { "fa": "سخن", "tr": "sokhan", "en": "speech / word", "register": "literary" },
+        { "fa": "فراق", "tr": "feraagh", "en": "separation", "register": "literary" },
+        { "fa": "وصال", "tr": "vesaal", "en": "union with the beloved", "register": "literary" },
+        { "fa": "خرد", "tr": "kherad", "en": "wisdom", "register": "literary" },
+        { "fa": "جهان", "tr": "jahaan", "en": "world" },
+        { "fa": "نغمه", "tr": "naghme", "en": "melody", "register": "literary" },
+        { "fa": "آرزو", "tr": "aarezu", "en": "wish / longing" }
+      ],
+      "sentences": [
+        { "fa": "بلبل بر شاخ گل نغمه می‌خواند.", "tr": "bolbol bar shaakh-e gol naghme mikhaanad.", "en": "The nightingale sings a melody on the rose's branch.", "register": "literary" },
+        { "fa": "فراق یار از مرگ سخت‌تر است.", "tr": "feraagh-e yaar az marg sakhttar ast.", "en": "Separation from the beloved is harder than death.", "register": "literary" },
+        { "fa": "خرد چراغ راه انسان است.", "tr": "kherad charaagh-e raah-e ensaan ast.", "en": "Wisdom is the lamp on a person's path.", "register": "literary" },
+        { "fa": "در آرزوی وصال می‌سوزم.", "tr": "dar aarezu-ye vesaal misuzam.", "en": "I burn in longing for union.", "register": "literary" }
+      ]
+    },
+    {
+      "level": 4,
+      "title": "Proverbs & Folk Wisdom",
+      "icon": "مثل",
+      "kind": "vocab",
+      "summary": "Timeless Persian proverbs still quoted at dinner tables today.",
+      "grammarNote": "Notice the poetic parallelism and internal rhyme in Persian proverbs: موش/گوش (mush/gush), کوه/کوه (kuh/kuh), پربارتر/افتاده‌تر. Many come straight from Saadi's Golestān.",
+      "words": [],
+      "sentences": [
+        { "fa": "عجله کار شیطان است.", "tr": "'ajale kaar-e sheytaan ast.", "en": "Haste is the devil's work." },
+        { "fa": "قطره قطره جمع گردد، وانگهی دریا شود.", "tr": "ghatre ghatre jam' gardad, vaangahi daryaa shavad.", "en": "Drop by drop gathers and becomes a sea.", "register": "literary" },
+        { "fa": "با یک گل بهار نمی‌شود.", "tr": "baa yek gol bahaar nemishavad.", "en": "One flower does not make a spring." },
+        { "fa": "کوه به کوه نمی‌رسد، آدم به آدم می‌رسد.", "tr": "kuh be kuh nemiresad, aadam be aadam miresad.", "en": "Mountains never meet, but people do." },
+        { "fa": "دیوار موش دارد، موش هم گوش دارد.", "tr": "divaar mush daarad, mush ham gush daarad.", "en": "Walls have mice, and mice have ears." },
+        { "fa": "هر که بامش بیش، برفش بیشتر.", "tr": "har ke baamash bish, barfash bishtar.", "en": "The bigger the roof, the more the snow." },
+        { "fa": "درخت هرچه پربارتر، افتاده‌تر.", "tr": "derakht harche porbaartar, oftaade-tar.", "en": "The more fruitful the tree, the lower it bows." },
+        { "fa": "آب که از سر گذشت، چه یک وجب چه صد وجب.", "tr": "aab ke az sar gozasht, che yek vajab che sad vajab.", "en": "Once water is over your head, a handspan or a hundred makes no difference." }
+      ]
+    },
+    {
+      "level": 4,
+      "title": "Everyday Idioms",
+      "icon": "کنایه",
+      "kind": "vocab",
+      "summary": "Figurative expressions that make Persian vividly alive.",
+      "grammarNote": "Many Persian idioms revolve around body parts — دل (heart), سر (head), دست (hand), گوش (ear). Picture the literal metaphor to remember the meaning effortlessly.",
+      "words": [
+        { "fa": "دل به دریا زدن", "tr": "del be daryaa zadan", "en": "to take the plunge", "note": "Lit. 'throw the heart to the sea'" },
+        { "fa": "سر به سر گذاشتن", "tr": "sar be sar gozaashtan", "en": "to tease" },
+        { "fa": "از کوره در رفتن", "tr": "az kure dar raftan", "en": "to lose one's temper", "note": "Lit. 'to go out of the furnace'" },
+        { "fa": "سر کسی کلاه گذاشتن", "tr": "sar-e kasi kolaah gozaashtan", "en": "to cheat someone", "note": "Lit. 'put a hat on someone's head'" },
+        { "fa": "پشت گوش انداختن", "tr": "posht-e gush andaakhtan", "en": "to put off / ignore", "note": "Lit. 'toss behind the ear'" },
+        { "fa": "دل کسی را شکستن", "tr": "del-e kasi raa shekastan", "en": "to break someone's heart" },
+        { "fa": "دست به سر کردن", "tr": "dast be sar kardan", "en": "to brush someone off" },
+        { "fa": "گوش به زنگ بودن", "tr": "gush be zang budan", "en": "to stay alert", "note": "Lit. 'ear on the bell'" },
+        { "fa": "آب از آب تکان نخوردن", "tr": "aab az aab tekaan nakhordan", "en": "for nothing to happen", "note": "Lit. 'water not moving from water'" },
+        { "fa": "بر سر زبان‌ها افتادن", "tr": "bar sar-e zabaanhaa oftaadan", "en": "to become the talk of the town" }
+      ],
+      "sentences": [
+        { "fa": "او دل به دریا زد و شغلش را عوض کرد.", "tr": "u del be daryaa zad va shoghlash raa avaz kard.", "en": "He took the plunge and changed jobs." },
+        { "fa": "از دست او از کوره در رفتم.", "tr": "az dast-e u az kure dar raftam.", "en": "I lost my temper because of him." },
+        { "fa": "این کار را پشت گوش نینداز!", "tr": "in kaar raa posht-e gush naindaaz!", "en": "Don't put this task off!" }
+      ]
+    },
+    {
+      "level": 4,
+      "title": "Nature & Metaphor",
+      "icon": "سرو",
+      "kind": "vocab",
+      "summary": "Cypress, candle, moth, and horizon in poetic imagery.",
+      "grammarNote": "The candle (شمع) and the moth (پروانه) form one of the most iconic metaphors in Persian Sufism — devotion so complete it willingly flies into the flame.",
+      "words": [
+        { "fa": "خورشید", "tr": "khorshid", "en": "sun" },
+        { "fa": "ستاره", "tr": "setaare", "en": "star" },
+        { "fa": "دریا", "tr": "daryaa", "en": "sea" },
+        { "fa": "کوه", "tr": "kuh", "en": "mountain" },
+        { "fa": "باد", "tr": "baad", "en": "wind" },
+        { "fa": "آتش", "tr": "aatash", "en": "fire" },
+        { "fa": "خاک", "tr": "khaak", "en": "earth / soil" },
+        { "fa": "سرو", "tr": "sarv", "en": "cypress" },
+        { "fa": "شمع", "tr": "sham'", "en": "candle" },
+        { "fa": "پروانه", "tr": "parvaane", "en": "butterfly / moth" },
+        { "fa": "سایه", "tr": "saaye", "en": "shadow" },
+        { "fa": "طلوع", "tr": "tolu'", "en": "sunrise" },
+        { "fa": "غروب", "tr": "ghorub", "en": "sunset" }
+      ],
+      "sentences": [
+        { "fa": "خورشید پشت کوه غروب کرد.", "tr": "khorshid posht-e kuh ghorub kard.", "en": "The sun set behind the mountain." },
+        { "fa": "پروانه عاشق شمع است.", "tr": "parvaane aashegh-e sham' ast.", "en": "The moth is in love with the candle." },
+        { "fa": "سایه سرو بر باغ افتاد.", "tr": "saaye-ye sarv bar baagh oftaad.", "en": "The cypress's shadow fell over the garden." },
+        { "fa": "باد آتش را تیزتر کرد.", "tr": "baad aatash raa tiztar kard.", "en": "The wind made the fire fiercer." }
+      ]
+    },
+    {
+      "level": 5,
+      "title": "Classical Poetry",
+      "icon": "شعر",
+      "kind": "vocab",
+      "summary": "Read foundational couplets from Ferdowsi, Saadi, Rumi, and Hafez.",
+      "grammarNote": "Each couplet (بیت, beyt) is split by a slash into two hemistichs (مصراع, mesraa'). Notice classical archaic verb forms like بود (bovad = 'is'), مخور (makhor = 'do not eat/grieve'), and دگر (degar = دیگر).",
+      "words": [],
+      "sentences": [
+        { "fa": "توانا بود هر که دانا بود / ز دانش دل پیر برنا بود", "tr": "tavaanaa bovad har ke daanaa bovad / ze daanesh del-e pir bornaa bovad", "en": "Whoever is wise is mighty; through knowledge an old heart turns young.", "note": "Ferdowsi, Shahnameh", "register": "literary" },
+        { "fa": "بنی‌آدم اعضای یک پیکرند / که در آفرینش ز یک گوهرند", "tr": "bani-aadam a'zaa-ye yek peykarand / ke dar aafarinesh ze yek gowharand", "en": "Human beings are limbs of one body, made from one essence in creation.", "note": "Saadi, Golestan", "register": "literary" },
+        { "fa": "چو عضوی به درد آورد روزگار / دگر عضوها را نماند قرار", "tr": "cho ozvi be dard aavarad ruzgaar / degar ozvhaa raa namaanad gharaar", "en": "When fate brings one limb to pain, the other limbs cannot rest.", "note": "Saadi, Golestan", "register": "literary" },
+        { "fa": "بشنو از نی چون حکایت می‌کند / از جدایی‌ها شکایت می‌کند", "tr": "beshnow az ney chon hekaayat mikonad / az jodaayihaa shekaayat mikonad", "en": "Listen to the reed, how it tells a tale, complaining of separations.", "note": "Rumi, Masnavi", "register": "literary" },
+        { "fa": "یوسف گمگشته بازآید به کنعان غم مخور / کلبهٔ احزان شود روزی گلستان غم مخور", "tr": "yusof-e gomgashte baazaayad be kan'aan gham makhor / kolbe-ye ahzaan shavad ruzi golestaan gham makhor", "en": "The lost Joseph will return to Canaan, do not grieve; the hut of sorrows will one day be a rose garden.", "note": "Hafez, Divan", "register": "literary" },
+        { "fa": "دل می‌رود ز دستم صاحبدلان خدا را / دردا که راز پنهان خواهد شد آشکارا", "tr": "del miravad ze dastam saaheb-delaan khodaa raa / dardaa ke raaz-e penhaan khaahad shod aashekaaraa", "en": "My heart slips from my hands, O people of heart, for God's sake; alas, the hidden secret will be revealed.", "note": "Hafez, Divan", "register": "literary" }
+      ]
+    },
+    {
+      "level": 5,
+      "title": "Street Slang & Register",
+      "icon": "کوچه",
+      "kind": "vocab",
+      "summary": "Sound effortlessly warm and contemporary among friends in Tehran.",
+      "grammarNote": "Friendly ta'arof shrinks into lively slang: دمت گرم ('may your breath be warm' = awesome / thanks!), چاکریم / نوکرتم / مخلصیم are affectionate ways to say 'happy to help, friend!'",
+      "words": [
+        { "fa": "چطوری داداش؟", "tr": "chetori daadaash?", "en": "how's it going, bro?", "register": "spoken" },
+        { "fa": "خیلی حال داد!", "tr": "kheyli haal daad!", "en": "that was really fun!", "register": "spoken" },
+        { "fa": "بیخیال!", "tr": "bikhiyaal!", "en": "forget it! / never mind!", "register": "spoken" },
+        { "fa": "قشنگه", "tr": "ghashange", "en": "it's nice / pretty", "register": "spoken" },
+        { "fa": "دمت گرم", "tr": "damet garm", "en": "well done / thanks", "note": "Lit. 'may your breath be warm'", "register": "spoken" },
+        { "fa": "نوکرتم", "tr": "nokaretam", "en": "I'm at your service", "note": "Friendly playful ta'arof", "register": "spoken" },
+        { "fa": "چاکریم", "tr": "chaakarim", "en": "always here for you", "register": "spoken" },
+        { "fa": "قربونت", "tr": "ghorbunet", "en": "bless you / thanks, dear", "register": "spoken" },
+        { "fa": "مخلصیم", "tr": "mokhlesim", "en": "your devoted friend", "register": "spoken" },
+        { "fa": "اوکی", "tr": "oki", "en": "OK", "register": "spoken" },
+        { "fa": "بریم", "tr": "berim", "en": "let's go", "register": "spoken" }
+      ],
+      "sentences": [
+        { "fa": "کار دارم، بعداً زنگ می‌زنم.", "tr": "kaar daaram, ba'dan zang mizanam.", "en": "I'm busy, I'll call later.", "register": "spoken" },
+        { "fa": "ببخشید، یه لحظه صبر کن.", "tr": "bebakhshid, ye lahze sabr kon.", "en": "Sorry, wait a moment.", "register": "spoken" },
+        { "fa": "بیا بریم یه چایی بخوریم.", "tr": "biyaa berim ye chaayi bokhorim.", "en": "Come on, let's go have some tea.", "register": "spoken" },
+        { "fa": "این فیلم رو دیدی؟ خیلی قشنگه!", "tr": "in film ro didi? kheyli ghashange!", "en": "Have you seen this film? It's really great!", "register": "spoken" }
+      ]
+    },
+    {
+      "level": 5,
+      "title": "Rhetoric & Literary Craft",
+      "icon": "ادب",
+      "kind": "vocab",
+      "summary": "The vocabulary critics use to savor Persian poetic forms.",
+      "grammarNote": "ایهام (iihaam, intentional double meaning) is the crown jewel of Hafez's ghazals — a single line can read simultaneously as romantic, philosophical, and satirical.",
+      "words": [
+        { "fa": "ظرافت", "tr": "zaraafat", "en": "subtlety", "register": "literary" },
+        { "fa": "کنایه", "tr": "kenaaye", "en": "allusion / irony", "register": "literary" },
+        { "fa": "استعاره", "tr": "este'aare", "en": "metaphor", "register": "literary" },
+        { "fa": "تشبیه", "tr": "tashbih", "en": "simile", "register": "literary" },
+        { "fa": "ایهام", "tr": "iihaam", "en": "ambiguity / double meaning", "register": "literary" },
+        { "fa": "مبالغه", "tr": "mobaaleghe", "en": "exaggeration", "register": "literary" },
+        { "fa": "ضرب‌المثل", "tr": "zarbolmasal", "en": "proverb" },
+        { "fa": "تلمیح", "tr": "talmih", "en": "literary allusion", "register": "literary" },
+        { "fa": "بلاغت", "tr": "balaaghat", "en": "eloquence", "register": "literary" },
+        { "fa": "ایجاز", "tr": "iijaaz", "en": "brevity", "register": "literary" },
+        { "fa": "سبک", "tr": "sabk", "en": "style" },
+        { "fa": "نثر", "tr": "nasr", "en": "prose" },
+        { "fa": "نظم", "tr": "nazm", "en": "verse" },
+        { "fa": "غزل", "tr": "ghazal", "en": "ghazal (lyric poem)" },
+        { "fa": "رباعی", "tr": "robaa'i", "en": "quatrain" },
+        { "fa": "مثنوی", "tr": "masnavi", "en": "masnavi (rhyming couplets)" }
+      ],
+      "sentences": [
+        { "fa": "حافظ در غزل‌هایش از ایهام بسیار استفاده می‌کند.", "tr": "haafez dar ghazalhaayash az iihaam besyaar estefaade mikonad.", "en": "Hafez makes great use of ambiguity in his ghazals.", "register": "literary" },
+        { "fa": "خیام در رباعی‌هایش درباره زندگی می‌اندیشد.", "tr": "kheyyaam dar robaa'ihaayash darbaare-ye zendegi mi'andishad.", "en": "Khayyam reflects on life in his quatrains.", "register": "literary" },
+        { "fa": "مولوی مثنوی معنوی را سرود.", "tr": "mowlavi masnavi-ye ma'navi raa sorud.", "en": "Rumi composed the Masnavi-ye Ma'navi.", "register": "literary" },
+        { "fa": "فردوسی در شاهنامه تاریخ ایران را به نظم کشید.", "tr": "ferdowsi dar shaahnaame taarikh-e iraan raa be nazm keshid.", "en": "Ferdowsi put the history of Iran into verse in the Shahnameh.", "register": "literary" }
+      ]
+    }
+  ]
+}

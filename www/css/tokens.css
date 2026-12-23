@@ -1,0 +1,160 @@
+/* ==========================================================================
+   FarsiFlow Design Tokens
+   Light: Parchment & Firoozeh (warm ivory paper, turquoise glaze, saffron)
+   Dark:  Midnight Courtyard / Shab-e Shiraz (deep lapis-slate, luminous teal)
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg: #f6f1e7;
+  --bg-elev: #fffcf5;
+  --bg-soft: #efe8d8;
+  --bg-rail: #f1ebde;
+  --bg-glass: rgba(246, 241, 231, 0.88);
+  --border: #e1d7c4;
+  --border-strong: #cfc2a9;
+
+  /* Ink */
+  --ink: #1e2421;
+  --ink-secondary: #48463f;
+  --ink-muted: #6e6759;
+
+  /* Brand & Cultural Accents */
+  --accent: #0e7c7b;
+  --accent-deep: #095b5a;
+  --accent-soft: #dff1ef;
+  --accent-ink: #ffffff;
+
+  --accent-saffron: #c97b18;
+  --accent-saffron-soft: #fbf0da;
+  --accent-lapis: #26408b;
+  --accent-lapis-soft: #e3e8f6;
+
+  /* Semantic */
+  --ok: #2c7a4b;
+  --ok-soft: #e3f4e8;
+  --ok-border: #8ec9a4;
+
+  --bad: #b23a48;
+  --bad-soft: #fae6e8;
+  --bad-border: #e2a2aa;
+
+  --warn: #a66914;
+  --warn-soft: #fbf0da;
+
+  /* Typography */
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-fa: 'Vazirmatn', 'Noto Naskh Arabic', Tahoma, sans-serif;
+
+  /* Radii */
+  --r-xs: 8px;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 22px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(30, 36, 33, 0.05);
+  --shadow-sm: 0 4px 14px rgba(30, 36, 33, 0.06), 0 1px 2px rgba(30, 36, 33, 0.04);
+  --shadow-md: 0 12px 32px rgba(30, 36, 33, 0.09), 0 2px 6px rgba(30, 36, 33, 0.05);
+  --shadow-lg: 0 20px 56px rgba(14, 30, 28, 0.16);
+
+  /* Layout */
+  --rail-w: 256px;
+  --content-max: 960px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+
+  /* Subtle tactile paper grain */
+  --grain-opacity: 0.028;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0f181d;
+    --bg-elev: #162229;
+    --bg-soft: #1d2c35;
+    --bg-rail: #121d23;
+    --bg-glass: rgba(15, 24, 29, 0.88);
+    --border: #263944;
+    --border-strong: #354d5b;
+
+    --ink: #f1ece2;
+    --ink-secondary: #cbc5b8;
+    --ink-muted: #93a1a8;
+
+    --accent: #31b5b0;
+    --accent-deep: #218f8b;
+    --accent-soft: #123337;
+    --accent-ink: #07191a;
+
+    --accent-saffron: #e6a342;
+    --accent-saffron-soft: #312615;
+    --accent-lapis: #7b9be8;
+    --accent-lapis-soft: #1b2842;
+
+    --ok: #5bc281;
+    --ok-soft: #143222;
+    --ok-border: #2e6b46;
+
+    --bad: #ef7985;
+    --bad-soft: #3a1a20;
+    --bad-border: #763440;
+
+    --warn: #e6a342;
+    --warn-soft: #312615;
+
+    --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+    --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.36);
+    --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.5);
+    --grain-opacity: 0.02;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f181d;
+  --bg-elev: #162229;
+  --bg-soft: #1d2c35;
+  --bg-rail: #121d23;
+  --bg-glass: rgba(15, 24, 29, 0.88);
+  --border: #263944;
+  --border-strong: #354d5b;
+
+  --ink: #f1ece2;
+  --ink-secondary: #cbc5b8;
+  --ink-muted: #93a1a8;
+
+  --accent: #31b5b0;
+  --accent-deep: #218f8b;
+  --accent-soft: #123337;
+  --accent-ink: #07191a;
+
+  --accent-saffron: #e6a342;
+  --accent-saffron-soft: #312615;
+  --accent-lapis: #7b9be8;
+  --accent-lapis-soft: #1b2842;
+
+  --ok: #5bc281;
+  --ok-soft: #143222;
+  --ok-border: #2e6b46;
+
+  --bad: #ef7985;
+  --bad-soft: #3a1a20;
+  --bad-border: #763440;
+
+  --warn: #e6a342;
+  --warn-soft: #312615;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --shadow-sm: 0 6px 18px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.5);
+  --grain-opacity: 0.02;
+}

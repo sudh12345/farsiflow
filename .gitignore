@@ -1,0 +1,11 @@
+node_modules/
+android/
+assets/
+www/audio/
+.cache/
+*.log
+.DS_Store
+.env
+.env.local
+__pycache__/
+*.pyc

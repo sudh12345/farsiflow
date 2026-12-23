@@ -18,10 +18,11 @@ public class NativeTTSPlugin extends Plugin {
     public void load() {
         tts = new TextToSpeech(getContext(), status -> {
             if (status == TextToSpeech.SUCCESS) {
-                int res = tts.setLanguage(new Locale("fa", "IR"));
+                Locale fa = new Locale("fa", "IR");
+                int res = tts.setLanguage(fa);
                 ready = true;
                 hasPersian = (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED);
-                tts.setSpeechRate(0.85f);
+                tts.setSpeechRate(0.92f);
             }
         });
     }
@@ -37,12 +38,15 @@ public class NativeTTSPlugin extends Plugin {
     @PluginMethod
     public void speak(PluginCall call) {
         String text = call.getString("text", "");
-        if (ready && tts != null && text != null && !text.isEmpty()) {
+        double rate = call.getDouble("rate", 1.0);
+        if (ready && hasPersian && tts != null && text != null && !text.isEmpty()) {
             tts.setLanguage(new Locale("fa", "IR"));
-            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "ff");
+            float clamped = (float) Math.max(0.5, Math.min(1.5, rate * 0.92));
+            tts.setSpeechRate(clamped);
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "farsiflow");
             call.resolve();
         } else {
-            call.reject("TTS not ready");
+            call.reject(hasPersian ? "TTS not ready" : "Persian voice not installed on device");
         }
     }
 
