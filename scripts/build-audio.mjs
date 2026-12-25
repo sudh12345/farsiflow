@@ -83,10 +83,32 @@ function loadItems() {
     const isLetter = unit.kind === 'letters';
     for (const w of unit.words || []) add(w.fa, isLetter ? 'letter' : 'word', w.register || 'neutral');
     for (const s of unit.sentences || []) add(s.fa, 'sentence', s.register || 'neutral');
+    for (const d of unit.dialogue || []) add(d.fa, 'sentence', 'spoken');
   }
   for (const letter of alphabet) {
     add(letter.char, 'letter', 'neutral');
     if (letter.example?.fa) add(letter.example.fa, 'word', 'neutral');
+  }
+  const refPath = path.join(ROOT, 'www/data/reference.json');
+  if (fs.existsSync(refPath)) {
+    const ref = JSON.parse(fs.readFileSync(refPath, 'utf8'));
+    for (const grp of Object.values(ref.vowels || {})) {
+      for (const v of grp || []) {
+        for (const ex of v.examples || []) add(ex.plain || ex.fa, 'word', 'neutral');
+      }
+    }
+    for (const s of ref.specialLetters || []) {
+      add(s.char, 'letter', 'neutral');
+      for (const p of s.pairs || []) add(p.fa, 'word', 'neutral');
+    }
+    for (const j of ref.letterJoining || []) add(j.word, 'word', 'neutral');
+    for (const v of ref.verbStems || []) {
+      add(v.inf, 'word', 'neutral');
+      if (v.exPres) add(v.exPres.split('/')[0].trim(), 'word', 'neutral');
+    }
+    for (const g of ref.grammarGuide || []) {
+      for (const ex of g.examples || []) add(ex.fa, 'sentence', 'neutral');
+    }
   }
 
   let list = [...map.values()];

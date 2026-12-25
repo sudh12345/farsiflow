@@ -14,7 +14,7 @@ The script reads `www/data/curriculum.json` and `www/data/alphabet.json` directl
 
 ### Option A — Piper Neural Persian (Free & Offline)
 
-No API key is required. `scripts/piper-batch.py` loads the ONNX voice model **once** into memory and synthesizes all ~593 items rapidly.
+No API key is required. `scripts/piper-batch.py` loads the ONNX voice model **once** into memory and synthesizes all ~964 items rapidly.
 
 ```bash
 sudo apt-get install -y ffmpeg

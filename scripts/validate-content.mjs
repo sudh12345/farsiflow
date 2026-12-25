@@ -26,6 +26,7 @@ if (!Array.isArray(curriculum.units) || curriculum.units.length === 0) {
 
 let wordCount = 0;
 let sentenceCount = 0;
+let dialogueLineCount = 0;
 
 curriculum.units.forEach((unit, idx) => {
   if (!unit.title) errors.push(`Unit #${idx} missing title`);
@@ -47,6 +48,11 @@ curriculum.units.forEach((unit, idx) => {
     uniqueFa.add(s.fa.trim());
     sentenceCount++;
   }
+  for (const d of unit.dialogue || []) {
+    if (!d.speaker || !d.fa || !d.tr || !d.en) errors.push(`Incomplete dialogue line in "${unit.title}": ${JSON.stringify(d)}`);
+    uniqueFa.add(d.fa.trim());
+    dialogueLineCount++;
+  }
 });
 
 if (!Array.isArray(alphabet) || alphabet.length !== 33) {
@@ -62,6 +68,32 @@ for (const l of alphabet) {
   }
   uniqueFa.add(l.char.trim());
   if (l.example?.fa) uniqueFa.add(l.example.fa.trim());
+}
+
+const refPath = path.join(ROOT, 'www/data/reference.json');
+if (fs.existsSync(refPath)) {
+  const ref = JSON.parse(fs.readFileSync(refPath, 'utf8'));
+  for (const grp of Object.values(ref.vowels || {})) {
+    for (const v of grp || []) {
+      for (const ex of v.examples || []) {
+        if (ex.plain || ex.fa) uniqueFa.add((ex.plain || ex.fa).trim());
+      }
+    }
+  }
+  for (const s of ref.specialLetters || []) {
+    if (s.char) uniqueFa.add(s.char.trim());
+    for (const p of s.pairs || []) if (p.fa) uniqueFa.add(p.fa.trim());
+  }
+  for (const j of ref.letterJoining || []) {
+    if (j.word) uniqueFa.add(j.word.trim());
+  }
+  for (const v of ref.verbStems || []) {
+    if (v.inf) uniqueFa.add(v.inf.trim());
+    if (v.exPres) uniqueFa.add(v.exPres.split('/')[0].trim());
+  }
+  for (const g of ref.grammarGuide || []) {
+    for (const ex of g.examples || []) if (ex.fa) uniqueFa.add(ex.fa.trim());
+  }
 }
 
 if (checkAudio) {
@@ -84,6 +116,7 @@ console.log(`  Units:           ${curriculum.units.length}`);
 console.log(`  Alphabet cards:  ${alphabet.length}`);
 console.log(`  Word entries:    ${wordCount}`);
 console.log(`  Sentences:       ${sentenceCount}`);
+console.log(`  Dialogue lines:  ${dialogueLineCount}`);
 console.log(`  Unique audio:    ${uniqueFa.size}`);
 
 if (warnings.length) {

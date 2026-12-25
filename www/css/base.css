@@ -86,6 +86,16 @@ p {
   line-height: 1.85;
 }
 
+.fa-inline {
+  font-family: var(--font-fa);
+  direction: rtl;
+  unicode-bidi: isolate;
+  display: inline;
+  font-weight: 600;
+  font-size: 1.08em;
+  line-height: 1.4;
+}
+
 .tr {
   color: var(--ink-muted);
   font-size: 13.5px;

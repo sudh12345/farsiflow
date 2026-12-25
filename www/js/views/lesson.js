@@ -5,12 +5,20 @@
 
 import { DB } from '../data.js';
 import { state, saveState, reviewItem, recordActivity } from '../state.js';
-import { buildLessonQueue, cloneExercise, isTypingCorrect, makeExercise, makeMatch } from '../exercises.js';
+import { buildLessonQueue, canType, cloneExercise, isPersianTypingCorrect, isTypingCorrect, makeExercise, makeMatch } from '../exercises.js';
 import { speak, stopAudio } from '../audio.js';
 import {
-  $, ICONS, esc, faSpan, registerTag, shuffle,
+  $, ICONS, esc, faSpan, richText, registerTag, shuffle,
   openSheet, closeSheet, celebratePetals, playToneOk, playToneBad
 } from '../ui.js';
+
+const FA_KB_ROWS = [
+  ['ض', 'ص', 'ث', 'ق', 'ف', 'غ', 'ع', 'ه', 'خ', 'ح', 'ج', 'چ'],
+  ['ش', 'س', 'ی', 'ب', 'ل', 'ا', 'آ', 'ت', 'ن', 'م', 'ک', 'گ'],
+  ['ظ', 'ط', 'ز', 'ژ', 'ر', 'ذ', 'د', 'پ', 'و']
+];
+
+let showFaKb = true;
 
 let session = null; // { lesson, practice, queue, total, done, wrong, startedAt, current, answered, selectedOpt }
 let onExitCallback = null;
@@ -51,6 +59,10 @@ export function startPracticeSession(mode, onExit) {
   const picked = shuffle(pool).slice(0, 10);
   const queue = picked.map((it) => makeExercise(it, mode === 'listen' ? 'listen' : null));
   if (mode !== 'listen') {
+    const typeable = picked.filter(canType);
+    if (typeable.length && !queue.some((q) => q.type === 'typeFa')) {
+      queue.splice(Math.min(1, queue.length), 0, { type: 'typeFa', item: typeable[0] });
+    }
     const matchable = picked.filter((x) => !x.s).slice(0, 4);
     if (matchable.length >= 3) queue.splice(Math.min(2, queue.length), 0, makeMatch(matchable));
   }
@@ -87,7 +99,7 @@ function showWarmup() {
     <div class="enter">
       <div class="tag accent" style="margin-bottom:8px">Preview · ${esc(DB.levels[L.l].code)}</div>
       <h2 class="ex-q">${isLetters ? 'Meet the letters' : L.type === 's' ? 'New sentences to read & hear' : 'New words & expressions'}</h2>
-      ${unit.grammarNote && L.type !== 'w' ? `<div class="note-callout" style="margin-bottom:16px">${esc(unit.grammarNote)}</div>` : ''}
+      ${unit.grammarNote && L.type !== 'w' ? `<div class="note-callout" style="margin-bottom:16px">${richText(unit.grammarNote)}</div>` : ''}
       <div class="teach-list">
         ${L.items.map((it) => `
           <div class="teach-row">
@@ -97,7 +109,7 @@ function showWarmup() {
               ${faSpan(it.fa, L.type === 's' ? '' : 'ex-fa-lg')}
               <div class="tr">${esc(it.tr)} ${registerTag(it.register)}</div>
             </div>
-            <div class="teach-en">${esc(it.en)}${it.note ? `<div class="tr" style="font-size:12px">${esc(it.note)}</div>` : ''}</div>
+            <div class="teach-en">${esc(it.en)}${it.note ? `<div class="tr" style="font-size:12px">${richText(it.note)}</div>` : ''}</div>
           </div>
         `).join('')}
       </div>
@@ -206,6 +218,33 @@ function renderExercise() {
       </div>
     `;
     if (state.set.autoPlay) setTimeout(() => { if (session?.current === ex) speak(it.fa); }, 200);
+  } else if (ex.type === 'typeFa') {
+    html += `
+      <h2 class="ex-q">Type the Persian word</h2>
+      <div class="ex-prompt">
+        <div class="ex-prompt-text">
+          <div style="font-family:var(--font-display);font-size:24px;font-weight:600">${esc(it.en)} ${registerTag(it.register)}</div>
+          ${state.set.tr ? `<div class="tr" style="margin-top:2px">Hint: ${esc(it.tr)}</div>` : ''}
+        </div>
+      </div>
+      <input class="input fa" id="lesson-type" dir="rtl" lang="fa" style="font-size:24px;padding:12px 16px;text-align:right" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="اینجا بنویسید…">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost sm" data-act="kb-toggle">${showFaKb ? 'Hide' : 'Show'} Persian keyboard</button>
+        <button class="btn ghost sm" data-act="lesson-skip">Skip</button>
+      </div>
+      <div id="fa-kb" class="fa-kb ${showFaKb ? '' : 'hidden'}" dir="rtl" aria-label="On-screen Persian keyboard">
+        ${FA_KB_ROWS.map((row) => `
+          <div class="fa-kb-row">
+            ${row.map((k) => `<button type="button" class="fa-key" data-act="kb-key" data-k="${k}">${k}</button>`).join('')}
+          </div>
+        `).join('')}
+        <div class="fa-kb-row">
+          <button type="button" class="fa-key wide" data-act="kb-key" data-k=" ">فاصله (Space)</button>
+          <button type="button" class="fa-key wide" data-act="kb-key" data-k="&#8204;">نیم‌فاصله (ZWNJ)</button>
+          <button type="button" class="fa-key wide" data-act="kb-back">⌫ Delete</button>
+        </div>
+      </div>
+    `;
   }
 
   body.innerHTML = `<div class="enter">${html}</div>`;
@@ -213,7 +252,7 @@ function renderExercise() {
 
   if (ex.type === 'order') paintOrder();
   if (ex.type === 'match') paintMatch();
-  if (ex.type === 'type') {
+  if (ex.type === 'type' || ex.type === 'typeFa') {
     const inp = $('#lesson-type');
     inp.addEventListener('input', () => setCheckEnabled(inp.value.trim().length > 0));
     setTimeout(() => inp.focus(), 60);
@@ -325,10 +364,39 @@ export function checkAnswer() {
     ok = isTypingCorrect(inp.value, it.tr);
     inp.disabled = true;
     detail = `${it.tr} · ${it.en}`;
+  } else if (ex.type === 'typeFa') {
+    const inp = $('#lesson-type');
+    ok = isPersianTypingCorrect(inp.value, it.fa);
+    inp.disabled = true;
+    detail = `${it.fa} · ${it.tr} · ${it.en}`;
+    if (ok && state.set.autoPlay) speak(it.fa);
   }
 
   session.answered = true;
   grade(ok, detail);
+}
+
+export function insertFaKey(ch) {
+  const inp = $('#lesson-type');
+  if (!inp || inp.disabled) return;
+  inp.value += ch;
+  setCheckEnabled(inp.value.trim().length > 0);
+  inp.focus();
+}
+
+export function backspaceFaKey() {
+  const inp = $('#lesson-type');
+  if (!inp || inp.disabled) return;
+  inp.value = inp.value.slice(0, -1);
+  setCheckEnabled(inp.value.trim().length > 0);
+  inp.focus();
+}
+
+export function toggleFaKeyboard(btn) {
+  showFaKb = !showFaKb;
+  const kb = $('#fa-kb');
+  if (kb) kb.classList.toggle('hidden', !showFaKb);
+  if (btn) btn.textContent = `${showFaKb ? 'Hide' : 'Show'} Persian keyboard`;
 }
 
 const PRAISE = ['Khaili khub!', 'Well done!', 'Spot on!', 'Beautifully done!', 'Afarin!'];
@@ -343,7 +411,7 @@ function grade(ok, detail) {
     if (it) reviewItem(it.id, 4);
     const note = it?.note ? ` — ${it.note}` : '';
     setFooter(
-      `<div><div class="fb-title">${PRAISE[Math.floor(Math.random() * PRAISE.length)]}</div><div class="fb-detail">${esc(detail + note)}</div></div>
+      `<div><div class="fb-title">${PRAISE[Math.floor(Math.random() * PRAISE.length)]}</div><div class="fb-detail">${richText(detail + note)}</div></div>
        <button class="btn lg" data-act="lesson-cont">Continue ${ICONS.arrowRight}</button>`,
       'ok'
     );
@@ -357,7 +425,7 @@ function grade(ok, detail) {
       session.total++;
     }
     setFooter(
-      `<div><div class="fb-title">Not quite — try again shortly</div><div class="fb-detail">${esc(detail)}</div></div>
+      `<div><div class="fb-title">Not quite — try again shortly</div><div class="fb-detail">${richText(detail)}</div></div>
        <button class="btn danger lg" data-act="lesson-cont">Continue</button>`,
       'bad'
     );

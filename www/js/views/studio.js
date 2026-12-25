@@ -5,7 +5,7 @@
 
 import { DB } from '../data.js';
 import { state, dueItemIds, masteryLevel, reviewItem, recordActivity } from '../state.js';
-import { ICONS, esc, faSpan, registerTag, shuffle, toast, playToneOk, playToneBad } from '../ui.js';
+import { ICONS, esc, faSpan, richText, registerTag, shuffle, toast, playToneOk, playToneBad } from '../ui.js';
 import { speak } from '../audio.js';
 
 let deck = null; // { items, idx, flipped, mode }
@@ -112,11 +112,12 @@ export function renderStudio() {
                 <span class="tr" style="font-size:12px;margin-top:8px;opacity:0.7">Tap card or press Space to reveal</span>
               </div>
               <div class="flash-face flash-back">
-                <div class="tag accent">${esc(DB.units[it.u].title)}</div>
+                <div class="tag accent">${richText(DB.units[it.u].title)}</div>
                 <div style="font-family:var(--font-display);font-size:28px;font-weight:600">${esc(it.en)}</div>
                 ${faSpan(it.fa, '')}
                 <div class="tr" style="font-size:15px">${esc(it.tr)}</div>
-                ${it.note ? `<div class="note-callout" style="text-align:left;width:100%;margin-top:6px">${esc(it.note)}</div>` : ''}
+                ${state.set.cognates && DB.ref?.cognates?.[it.fa] ? `<span class="tag spoken">${esc(DB.ref.cognates[it.fa])}</span>` : ''}
+                ${it.note ? `<div class="note-callout" style="text-align:left;width:100%;margin-top:6px">${richText(it.note)}</div>` : ''}
               </div>
             </div>
           </div>
@@ -174,7 +175,7 @@ export function renderStudio() {
         <article class="studio-card" style="--tint:var(--accent-saffron-soft);--fg:var(--accent-saffron)">
           <div class="studio-icon">${ICONS.sparkles}</div>
           <h3>Mixed Session</h3>
-          <p>Blend multiple choice, sentence building, typing transliteration, and matching pairs from everything you've met.</p>
+          <p>Blend multiple choice, sentence building, English → Persian typing (with built-in Persian keyboard), transliteration, and matching pairs.</p>
           <button class="btn outline" data-act="start-practice" data-mode="mix">Start mixed quiz</button>
         </article>
 

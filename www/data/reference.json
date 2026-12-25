@@ -1,0 +1,417 @@
+{
+  "vowels": {
+    "short": [
+      {
+        "mark": "ـَ",
+        "name": "Zabar (fateh)",
+        "faName": "زبر / فتحه",
+        "sound": "/æ/ — like 'a' in 'cat'",
+        "note": "A short diagonal stroke placed above a letter. Almost always unwritten in everyday Persian.",
+        "examples": [
+          { "pos": "Initial", "fa": "اَبْر", "plain": "ابر", "tr": "abr", "en": "cloud" },
+          { "pos": "Medial", "fa": "بَرْگ", "plain": "برگ", "tr": "barg", "en": "leaf" },
+          { "pos": "Final", "fa": "نَ", "plain": "نه", "tr": "na", "en": "no" }
+        ]
+      },
+      {
+        "mark": "ـِ",
+        "name": "Zīr (kasre)",
+        "faName": "زیر / کسره",
+        "sound": "/e/ — like 'e' in 'bed'",
+        "note": "A short diagonal stroke placed below a letter. Also represents the ezāfe link between nouns.",
+        "examples": [
+          { "pos": "Initial", "fa": "اِسْم", "plain": "اسم", "tr": "esm", "en": "name" },
+          { "pos": "Medial", "fa": "دِل", "plain": "دل", "tr": "del", "en": "heart" },
+          { "pos": "Final", "fa": "کِ", "plain": "که", "tr": "ke", "en": "that / who" }
+        ]
+      },
+      {
+        "mark": "ـُ",
+        "name": "Pīsh (zamme)",
+        "faName": "پیش / ضمّه",
+        "sound": "/o/ — like 'o' in 'more'",
+        "note": "A small curl placed above a letter. Distinguish مُهر (mohr, seal) from مِهر (mehr, affection).",
+        "examples": [
+          { "pos": "Initial", "fa": "اُمید", "plain": "امید", "tr": "omid", "en": "hope" },
+          { "pos": "Medial", "fa": "گُل", "plain": "گل", "tr": "gol", "en": "flower" },
+          { "pos": "Final", "fa": "تُ", "plain": "تو", "tr": "to", "en": "you (sg.)" }
+        ]
+      }
+    ],
+    "long": [
+      {
+        "mark": "ا / آ",
+        "name": "Long ā",
+        "faName": "مصوّت بلند آ",
+        "sound": "/ɒː/ — rounded 'aa' as in 'all'",
+        "note": "Always written. Use آ at the start of a word and ا inside or at the end.",
+        "examples": [
+          { "pos": "Initial", "fa": "آب", "plain": "آب", "tr": "aab", "en": "water" },
+          { "pos": "Medial", "fa": "باد", "plain": "باد", "tr": "baad", "en": "wind" },
+          { "pos": "Final", "fa": "هوا", "plain": "هوا", "tr": "havaa", "en": "weather" }
+        ]
+      },
+      {
+        "mark": "و",
+        "name": "Long ū",
+        "faName": "مصوّت بلند او",
+        "sound": "/uː/ — like 'oo' in 'moon'",
+        "note": "Written with و. At the start of a word it is preceded by alef (او).",
+        "examples": [
+          { "pos": "Initial", "fa": "او", "plain": "او", "tr": "u", "en": "he / she" },
+          { "pos": "Medial", "fa": "نور", "plain": "نور", "tr": "nur", "en": "light" },
+          { "pos": "Final", "fa": "مو", "plain": "مو", "tr": "mu", "en": "hair" }
+        ]
+      },
+      {
+        "mark": "ی",
+        "name": "Long ī",
+        "faName": "مصوّت بلند ای",
+        "sound": "/iː/ — like 'ee' in 'seed'",
+        "note": "Written with ی (no dots when final in Persian script).",
+        "examples": [
+          { "pos": "Initial", "fa": "این", "plain": "این", "tr": "in", "en": "this" },
+          { "pos": "Medial", "fa": "شیر", "plain": "شیر", "tr": "shir", "en": "milk / lion" },
+          { "pos": "Final", "fa": "آبی", "plain": "آبی", "tr": "aabi", "en": "blue" }
+        ]
+      }
+    ],
+    "diphthongs": [
+      {
+        "mark": "ـَی / ای",
+        "name": "Diphthong ay / ey",
+        "faName": "مصوّت مرکب اِی",
+        "sound": "/ej/ — like 'ey' in 'hey'",
+        "note": "Written with ی preceded by a short zabar/zir vowel sound.",
+        "examples": [
+          { "pos": "Initial", "fa": "عِید", "plain": "عید", "tr": "eyd", "en": "holiday / festival" },
+          { "pos": "Medial", "fa": "خیلی", "plain": "خیلی", "tr": "kheyli", "en": "very" },
+          { "pos": "Medial", "fa": "پیدا", "plain": "پیدا", "tr": "peydaa", "en": "found" },
+          { "pos": "Final", "fa": "نِی", "plain": "نی", "tr": "ney", "en": "reed / flute" }
+        ]
+      },
+      {
+        "mark": "ـَو / او",
+        "name": "Diphthong ow",
+        "faName": "مصوّت مرکب اُو",
+        "sound": "/ow/ — like 'ow' in 'know'",
+        "note": "Written with و after a short zabar vowel. Very common in Persian words.",
+        "examples": [
+          { "pos": "Initial", "fa": "اوج", "plain": "اوج", "tr": "owj", "en": "peak" },
+          { "pos": "Medial", "fa": "روشن", "plain": "روشن", "tr": "rowshan", "en": "bright" },
+          { "pos": "Final", "fa": "نو", "plain": "نو", "tr": "now", "en": "new" }
+        ]
+      }
+    ],
+    "signs": [
+      {
+        "mark": "ـً",
+        "name": "Tanvīn",
+        "faName": "تنوین",
+        "sound": "/-æn/ — adverbial ending",
+        "note": "Two diagonal strokes above final ا in borrowed Arabic adverbs; pronounced -an.",
+        "examples": [
+          { "pos": "Adverb", "fa": "واقعاً", "plain": "واقعاً", "tr": "vaaghe'an", "en": "really / truly" },
+          { "pos": "Adverb", "fa": "تقریباً", "plain": "تقریباً", "tr": "taghriban", "en": "approximately" },
+          { "pos": "Adverb", "fa": "غالباً", "plain": "غالباً", "tr": "ghaaleban", "en": "usually / often" }
+        ]
+      },
+      {
+        "mark": "ـّ",
+        "name": "Tashdīd",
+        "faName": "تشدید",
+        "sound": "Doubles (geminates) the consonant",
+        "note": "Looks like a tiny 'w' above a letter, holding its sound slightly longer.",
+        "examples": [
+          { "pos": "Word", "fa": "شدّت", "plain": "شدت", "tr": "sheddat", "en": "intensity" },
+          { "pos": "Word", "fa": "مدّت", "plain": "مدت", "tr": "moddat", "en": "duration / period" },
+          { "pos": "Word", "fa": "ذرّه", "plain": "ذره", "tr": "zarre", "en": "particle / grain" }
+        ]
+      },
+      {
+        "mark": "ء / ئ / ؤ",
+        "name": "Hamza",
+        "faName": "همزه",
+        "sound": "Marks a brief vowel break (glottal stop)",
+        "note": "Separates adjacent vowels inside words or marks ezāfe after a silent final ه.",
+        "examples": [
+          { "pos": "Medial", "fa": "سؤال", "plain": "سؤال", "tr": "so'aal", "en": "question" },
+          { "pos": "Medial", "fa": "رئیس", "plain": "رئیس", "tr": "ra'is", "en": "director / boss" },
+          { "pos": "Ezāfe", "fa": "خانهٔ من", "plain": "خانهٔ من", "tr": "khaane-ye man", "en": "my house" }
+        ]
+      },
+      {
+        "mark": "ـْ",
+        "name": "Sokūn",
+        "faName": "سکون",
+        "sound": "Marks zero vowel on a consonant",
+        "note": "Shows two consonants sit together directly with no vowel between them.",
+        "examples": [
+          { "pos": "Cluster", "fa": "مَرْد", "plain": "مرد", "tr": "mard", "en": "man" },
+          { "pos": "Cluster", "fa": "دَرْس", "plain": "درس", "tr": "dars", "en": "lesson" },
+          { "pos": "Cluster", "fa": "سَبْز", "plain": "سبز", "tr": "sabz", "en": "green" }
+        ]
+      }
+    ]
+  },
+  "specialLetters": [
+    {
+      "char": "ث",
+      "name": "Se (se-nokhte)",
+      "ipa": "/s/",
+      "tip": "Sounds identical to س and ص in modern Persian — spelling distinguishes loanwords.",
+      "contrast": "Compare /s/ (ث) with /ʃ/ (ش) and /z/ (ز)",
+      "pairs": [
+        { "fa": "ثابت", "tr": "saabet", "en": "fixed / steady" },
+        { "fa": "ساعت", "tr": "saa'at", "en": "hour / clock" },
+        { "fa": "مثال", "tr": "mesaal", "en": "example" }
+      ]
+    },
+    {
+      "char": "خ",
+      "name": "Khe",
+      "ipa": "/χ/",
+      "tip": "A raspy voiceless sound at the back of the throat, like 'ch' in Scottish 'loch'. Never pronounce it as a soft 'h' or hard 'k'.",
+      "contrast": "Compare /χ/ (خ) with /h/ (ح/ه) and /k/ (ک)",
+      "pairs": [
+        { "fa": "خوب", "tr": "khub", "en": "good" },
+        { "fa": "هوا", "tr": "havaa", "en": "air / weather" },
+        { "fa": "کوب", "tr": "kub", "en": "beat / pound" }
+      ]
+    },
+    {
+      "char": "ژ",
+      "name": "Zhe (Persian-only)",
+      "ipa": "/ʒ/",
+      "tip": "Voiced version of ش — like the 's' in 'measure' or 'vision'. Non-connector with 3 dots.",
+      "contrast": "Compare /ʒ/ (ژ) with /z/ (ز) and /dʒ/ (ج)",
+      "pairs": [
+        { "fa": "ژاله", "tr": "zhaale", "en": "dew" },
+        { "fa": "زرد", "tr": "zard", "en": "yellow" },
+        { "fa": "جام", "tr": "jaam", "en": "cup / goblet" }
+      ]
+    },
+    {
+      "char": "ع",
+      "name": "Eyn",
+      "ipa": "/ʔ/",
+      "tip": "In modern Iranian Persian, ع is a light glottal pause between vowels (silent at the start of a word).",
+      "contrast": "Notice the gentle pause in ساعت / بعد / شعر",
+      "pairs": [
+        { "fa": "عادت", "tr": "aadat", "en": "habit" },
+        { "fa": "علم", "tr": "elm", "en": "science / knowledge" },
+        { "fa": "شعر", "tr": "she'r", "en": "poem" }
+      ]
+    },
+    {
+      "char": "غ",
+      "name": "Gheyn",
+      "ipa": "/ɢ/, /ʁ/",
+      "tip": "Voiced partner of خ — produced softly at the uvula, much like a gentle French 'r'.",
+      "contrast": "Compare /ʁ/ (غ) with /χ/ (خ) and /ɡ/ (گ)",
+      "pairs": [
+        { "fa": "باغ", "tr": "baagh", "en": "garden" },
+        { "fa": "کاخ", "tr": "kaakh", "en": "palace" },
+        { "fa": "برگ", "tr": "barg", "en": "leaf" }
+      ]
+    },
+    {
+      "char": "ق",
+      "name": "Ghaaf",
+      "ipa": "/ɢ/",
+      "tip": "In standard Tehran Persian, ق and غ have merged into the same uvular sound (slightly firmer stop at word start).",
+      "contrast": "Compare /ɢ/ (ق) with /k/ (ک) and /ʁ/ (غ)",
+      "pairs": [
+        { "fa": "قلم", "tr": "ghalam", "en": "pen" },
+        { "fa": "کلم", "tr": "kalam", "en": "cabbage" },
+        { "fa": "غذا", "tr": "ghazaa", "en": "food" }
+      ]
+    }
+  ],
+  "letterJoining": [
+    { "parts": ["ب", "و"], "word": "بو", "tr": "bu", "en": "scent / smell", "distractors": ["وب", "پو", "نو"], "tip": "ب connects left to و; و is a non-connector." },
+    { "parts": ["ک", "ت", "ا", "ب"], "word": "کتاب", "tr": "ketaab", "en": "book", "distractors": ["کتبا", "کاتب", "گتاب"], "tip": "ا joins on the right to ت, leaving a gap before ب." },
+    { "parts": ["م", "ا", "د", "ر"], "word": "مادر", "tr": "maadar", "en": "mother", "distractors": ["مدار", "مراد", "بادم"], "tip": "ا and د are both non-connectors, so د and ر stand separately." },
+    { "parts": ["پ", "د", "ر"], "word": "پدر", "tr": "pedar", "en": "father", "distractors": ["بدر", "پرد", "پزر"], "tip": "پ joins د; د never joins ر on its left." },
+    { "parts": ["س", "ل", "ا", "م"], "word": "سلام", "tr": "salaam", "en": "hello", "distractors": ["سامال", "مسال", "شلام"], "tip": "سـ + ـلـ + ـا stay connected; م stands alone after non-connector ا." },
+    { "parts": ["د", "و", "س", "ت"], "word": "دوست", "tr": "dust", "en": "friend", "distractors": ["دستو", "سودت", "دوشـت"], "tip": "د and و stay unjoined; سـ and ـت connect smoothly." },
+    { "parts": ["خ", "ا", "ن", "ه"], "word": "خانه", "tr": "khaane", "en": "house", "distractors": ["خناه", "حانه", "چانه"], "tip": "نـ connects left to final ـه (silent -e)." },
+    { "parts": ["ب", "ا", "ر", "ا", "ن"], "word": "باران", "tr": "baaraan", "en": "rain", "distractors": ["ناراب", "یاران", "بارنا"], "tip": "ا، ر، and ا are all non-connectors — notice the crisp gaps!" },
+    { "parts": ["ز", "ی", "ب", "ا"], "word": "زیبا", "tr": "zibaa", "en": "beautiful", "distractors": ["بایز", "زیاب", "ریبا"], "tip": "ز stands separate, while یـ + ـبـ + ـا form one connected stroke." },
+    { "parts": ["گ", "ل"], "word": "گل", "tr": "gol", "en": "flower", "distractors": ["کل", "لگ", "قل"], "tip": "گ has two parallel slanted bars above it." },
+    { "parts": ["ش", "ب"], "word": "شب", "tr": "shab", "en": "night", "distractors": ["سب", "بش", "ثب"], "tip": "شـ carries three dots above; ـب takes one dot below." },
+    { "parts": ["ن", "ا", "ن"], "word": "نان", "tr": "naan", "en": "bread", "distractors": ["بان", "نانو", "تنا"], "tip": "First ن joins ا; second ن stays isolated after ا." },
+    { "parts": ["ج", "ه", "ا", "ن"], "word": "جهان", "tr": "jahaan", "en": "world", "distractors": ["چـهان", "جناه", "خان"], "tip": "جـ + ـهـ + ـا connect together; final ن stands alone." },
+    { "parts": ["ف", "ا", "ر", "س", "ی"], "word": "فارسی", "tr": "faarsi", "en": "Persian", "distractors": ["قارسی", "فارشی", "راسفی"], "tip": "Remember: final Persian ی carries no dots." }
+  ],
+  "verbStems": [
+    { "inf": "بودن", "tr": "budan", "en": "to be", "past": "بود", "pres": "باش", "exPres": "هستم / باشم", "exPast": "بودم", "type": "simple" },
+    { "inf": "شدن", "tr": "shodan", "en": "to become", "past": "شد", "pres": "شو", "exPres": "می‌شوم", "exPast": "شدم", "type": "simple" },
+    { "inf": "کردن", "tr": "kardan", "en": "to do / make", "past": "کرد", "pres": "کن", "exPres": "می‌کنم", "exPast": "کردم", "type": "simple" },
+    { "inf": "داشتن", "tr": "daashtan", "en": "to have", "past": "داشت", "pres": "دار", "exPres": "دارم", "exPast": "داشتم", "type": "simple" },
+    { "inf": "رفتن", "tr": "raftan", "en": "to go", "past": "رفت", "pres": "رو", "exPres": "می‌روم", "exPast": "رفتم", "type": "simple" },
+    { "inf": "آمدن", "tr": "aamadan", "en": "to come", "past": "آمد", "pres": "آ", "exPres": "می‌آیم", "exPast": "آمدم", "type": "simple" },
+    { "inf": "دیدن", "tr": "didan", "en": "to see", "past": "دید", "pres": "بین", "exPres": "می‌بینم", "exPast": "دیدم", "type": "simple" },
+    { "inf": "گفتن", "tr": "goftan", "en": "to say / tell", "past": "گفت", "pres": "گو", "exPres": "می‌گویم", "exPast": "گفتم", "type": "simple" },
+    { "inf": "دادن", "tr": "daadan", "en": "to give", "past": "داد", "pres": "ده", "exPres": "می‌دهم", "exPast": "دادم", "type": "simple" },
+    { "inf": "گرفتن", "tr": "gereftan", "en": "to take / get", "past": "گرفت", "pres": "گیر", "exPres": "می‌گیرم", "exPast": "گرفتم", "type": "simple" },
+    { "inf": "خوردن", "tr": "khordan", "en": "to eat / drink", "past": "خورد", "pres": "خور", "exPres": "می‌خورم", "exPast": "خوردم", "type": "simple" },
+    { "inf": "خواندن", "tr": "khaandan", "en": "to read / sing", "past": "خواند", "pres": "خوان", "exPres": "می‌خوانم", "exPast": "خواندم", "type": "simple" },
+    { "inf": "نوشتن", "tr": "neveshtan", "en": "to write", "past": "نوشت", "pres": "نویس", "exPres": "می‌نویسم", "exPast": "نوشتم", "type": "simple" },
+    { "inf": "دانستن", "tr": "daanestan", "en": "to know (fact)", "past": "دانست", "pres": "دان", "exPres": "می‌دانم", "exPast": "دانستم", "type": "simple" },
+    { "inf": "توانستن", "tr": "tavaanestan", "en": "to be able / can", "past": "توانست", "pres": "توان", "exPres": "می‌توانم", "exPast": "توانستم", "type": "simple" },
+    { "inf": "خواستن", "tr": "khaastan", "en": "to want", "past": "خواست", "pres": "خواه", "exPres": "می‌خواهم", "exPast": "خواستم", "type": "simple" },
+    { "inf": "شنیدن", "tr": "shenidan", "en": "to hear", "past": "شنید", "pres": "شنو", "exPres": "می‌شنوم", "exPast": "شنیدم", "type": "simple" },
+    { "inf": "نشستن", "tr": "neshastan", "en": "to sit", "past": "نشست", "pres": "نشین", "exPres": "می‌نشینم", "exPast": "نشستم", "type": "simple" },
+    { "inf": "فروختن", "tr": "forukhtan", "en": "to sell", "past": "فروخت", "pres": "فروش", "exPres": "می‌فروشم", "exPast": "فروختم", "type": "simple" },
+    { "inf": "خریدن", "tr": "kharidan", "en": "to buy", "past": "خرید", "pres": "خر", "exPres": "می‌خرم", "exPast": "خریدم", "type": "simple" },
+    { "inf": "ساختن", "tr": "saakhtan", "en": "to build / make", "past": "ساخت", "pres": "ساز", "exPres": "می‌سازم", "exPast": "ساختم", "type": "simple" },
+    { "inf": "آوردن", "tr": "aavardan", "en": "to bring", "past": "آورد", "pres": "آور", "exPres": "می‌آورم", "exPast": "آوردم", "type": "simple" },
+    { "inf": "ماندن", "tr": "maandan", "en": "to stay", "past": "ماند", "pres": "مان", "exPres": "می‌مانم", "exPast": "ماندم", "type": "simple" },
+    { "inf": "بستن", "tr": "bastan", "en": "to close / tie", "past": "بست", "pres": "بند", "exPres": "می‌بندم", "exPast": "بستم", "type": "simple" },
+    { "inf": "شناختن", "tr": "shenaakhtan", "en": "to recognize / know (person)", "past": "شناخت", "pres": "شناس", "exPres": "می‌شناسم", "exPast": "شناختم", "type": "simple" },
+    { "inf": "فرستادن", "tr": "ferestaadan", "en": "to send", "past": "فرستاد", "pres": "فرست", "exPres": "می‌فرستم", "exPast": "فرستادم", "type": "simple" }
+  ],
+  "grammarGuide": [
+    {
+      "title": "Demonstrative Pronouns vs. Adjectives",
+      "badge": "A1–A2",
+      "rule": "As a pronoun, این (this) or آن (that) stands alone in place of the noun and takes a plural ending (اینها / آنها). As an adjective, it sits directly before the noun — with NO ezāfe — and stays singular even if the noun is plural (این کتاب‌ها = these books).",
+      "examples": [
+        { "fa": "این یک کتاب است.", "tr": "in yek ketaab ast.", "en": "This is a book. (pronoun)" },
+        { "fa": "این کتاب جالب است.", "tr": "in ketaab jaaleb ast.", "en": "This book is interesting. (adjective)" },
+        { "fa": "آنها دوستان من هستند.", "tr": "aanhaa dustaan-e man hastand.", "en": "Those are my friends. (pronoun, pl.)" }
+      ]
+    },
+    {
+      "title": "Possessive Suffixes vs. Possessive Pronouns",
+      "badge": "A2",
+      "rule": "Attach -am, -at, -ash, -emān, -etān, -eshān directly to a noun (کتابم = my book), or link an independent pronoun via ezāfe (کتابِ من). To say 'mine / yours' without repeating the noun, use مالِ (maal-e) + pronoun.",
+      "examples": [
+        { "fa": "کیفم روی میز است.", "tr": "kifam ruye miz ast.", "en": "My bag is on the table. (suffix)" },
+        { "fa": "این کیف مال من است.", "tr": "in kif maal-e man ast.", "en": "This bag is mine. (possessive pronoun)" }
+      ]
+    },
+    {
+      "title": "Reflexive خود & Comparatives (-تر / -ترین)",
+      "badge": "B1",
+      "rule": "خود (khod) means 'self / own' and pairs with possessive suffixes (خودم, خودت, خودش…). Add -تر (-tar) + از for comparatives, and -ترین (-tarin) before the noun for superlatives.",
+      "examples": [
+        { "fa": "او خانه خودش را می‌سازد.", "tr": "u khaane-ye khodash raa misaazad.", "en": "He is building his own house." },
+        { "fa": "شیراز زیباترین شهر است.", "tr": "shiraaz zibaatarin shahr ast.", "en": "Shiraz is the most beautiful city." }
+      ]
+    },
+    {
+      "title": "Persian Tense Formulas at a Glance",
+      "badge": "B1–B2",
+      "rule": "Simple Past: past stem + ending (رفتم). Present: می‌ + present stem + ending (می‌روم). Present Perfect: past participle + ام/ای/است… (رفته‌ام). Past Perfect: past participle + بودم… (رفته بودم). Past Imperfect: می‌ + simple past (می‌رفتم). Past Progressive: داشتم می‌رفتم. Past Subjunctive: past participle + باشم… (رفته باشم). Future: خواهم + past stem (خواهم رفت). Passive: past participle + شدن (ساخته شد).",
+      "examples": [
+        { "fa": "من رفته بودم که زنگ زدی.", "tr": "man rafte budam ke zang zadi.", "en": "I had already left when you called." },
+        { "fa": "فردا نامه نوشته خواهد شد.", "tr": "fardaa naame neveshte khaahad shod.", "en": "Tomorrow the letter will be written." }
+      ]
+    },
+    {
+      "title": "Prepositions, Adverbs, Conjunctions & Interjections",
+      "badge": "A2–B1",
+      "rule": "Simple prepositions (در، از، به، با، تا، بر، بی) take no ezāfe. Noun-based prepositions (روی، زیر، کنار، بین، پشت) take ezāfe. Conjunctions (و، اما، ولی، چون، زیرا، اگر) join clauses cleanly. Interjections (آفرین!، وای!، حیف!، به به!) add vivid emotion.",
+      "examples": [
+        { "fa": "به به! چه هوای خوبی!", "tr": "bah bah! che havaa-ye khubi!", "en": "Oh wonderful! What lovely weather!" },
+        { "fa": "کتاب روی میز است ولی قلم ندارم.", "tr": "ketaab ruye miz ast vali ghalam nadaaram.", "en": "The book is on the table, but I don't have a pen." }
+      ]
+    }
+  ],
+  "cognates": {
+    "سلام": "Urdu/Hindi: salām (सलाम)",
+    "خدا": "Urdu/Hindi: khudā (ख़ुदा)",
+    "کتاب": "Urdu/Hindi: kitāb (किताब)",
+    "دفتر": "Urdu/Hindi: daftar (दफ़्तर — office/register)",
+    "قلم": "Urdu/Hindi: qalam (क़लम — pen)",
+    "کاغذ": "Urdu/Hindi: kāghaz (काग़ज़ — paper)",
+    "دوست": "Urdu/Hindi: dost (दोस्त — friend)",
+    "صبح": "Urdu/Hindi: subah (सुबह — morning)",
+    "شب": "Urdu/Hindi: shab (शब — night)",
+    "روز": "Urdu/Hindi: roz (रोज़ — day)",
+    "هفته": "Urdu/Hindi: haftā (हफ़्ता — week)",
+    "سال": "Urdu/Hindi: sāl (साल — year)",
+    "نام": "Urdu/Hindi: nām (नाम — name)",
+    "مادر": "Sanskrit/Hindi cognate: mātā / mādar (माता)",
+    "پدر": "Sanskrit/Hindi cognate: pitā / pidar (पिता)",
+    "برادر": "Sanskrit/Hindi cognate: bhrātā / birādar (भ्राता)",
+    "دختر": "Sanskrit/Hindi cognate: duhitā / dukhtar",
+    "خانواده": "Urdu/Hindi: khāndān / khānvāda (ख़ानदान)",
+    "بازار": "Urdu/Hindi: bāzār (बाज़ार — market)",
+    "سفر": "Urdu/Hindi: safar (सफ़र — journey)",
+    "شهر": "Urdu/Hindi: shahr (शहर — city)",
+    "هوا": "Urdu/Hindi: havā (हवा — air / weather)",
+    "گرم": "Urdu/Hindi: garm (गर्म — warm / hot)",
+    "سرد": "Urdu/Hindi: sard (सर्द — cold)",
+    "باران": "Urdu/Hindi: bārish (बारिश — rain)",
+    "آسمان": "Urdu/Hindi: āsmān (आसमान — sky)",
+    "زمین": "Urdu/Hindi: zamīn (ज़मीन — earth / land)",
+    "درخت": "Urdu/Hindi: darakht (दरख़्त — tree)",
+    "دل": "Urdu/Hindi: dil (दिल — heart)",
+    "درد": "Urdu/Hindi: dard (दर्द — pain)",
+    "خوش": "Urdu/Hindi: khush (ख़ुश — happy)",
+    "آزاد": "Urdu/Hindi: āzād (आज़ाद — free)",
+    "امید": "Urdu/Hindi: ummīd (उम्मीद — hope)",
+    "شروع": "Urdu/Hindi: shurū (शुरू — start)",
+    "شروع کردن": "Urdu/Hindi: shurū karnā (शुरू करना)",
+    "تمام شدن": "Urdu/Hindi: tamām honā (तमाम होना)",
+    "ملاقات": "Urdu/Hindi: mulāqāt (मुलाक़ात — meeting)",
+    "شک": "Urdu/Hindi: shak (शक — doubt)",
+    "نگاه": "Urdu/Hindi: nigāh (निगाह — gaze / look)",
+    "زبان": "Urdu/Hindi: zabān (ज़बान — language / tongue)",
+    "درس": "Urdu/Hindi: dars (दर्स — lesson)",
+    "مدرسه": "Urdu/Hindi: madrasa (मदरसा — school)",
+    "شعر": "Urdu/Hindi: she'r (शेर — couplet / verse)",
+    "غزل": "Urdu/Hindi: ghazal (ग़ज़ल — lyric poem)",
+    "عشق": "Urdu/Hindi: ishq (इश्क़ — love)",
+    "نان": "Urdu/Hindi: nān (नान — flatbread)",
+    "پنیر": "Urdu/Hindi: panīr (पनीर — cheese)",
+    "چای": "Urdu/Hindi: chāy (चाय — tea)",
+    "سؤال": "Urdu/Hindi: savāl (सवाल — question)",
+    "جواب": "Urdu/Hindi: javāb (जवाब — answer)",
+    "مقاله": "Urdu/Hindi: maqāla (मक़ाला — article)",
+    "تاریخ": "Urdu/Hindi: tārīkh (तारीख़ — history / date)",
+    "وقت": "Urdu/Hindi: waqt (वक़्त — time)",
+    "معلم": "Urdu/Hindi: mu'allim (मुअल्लिम — teacher)",
+    "مهم": "Urdu/Hindi: mahatva / aham (अहम)",
+    "فکر": "Urdu/Hindi: fikr (फ़िक्र — thought / worry)",
+    "فکر کردن": "Urdu/Hindi: fikr karnā (फ़िक्र करना)",
+    "استفاده کردن": "Urdu/Hindi: istemāl karnā (इस्तेमाल करना)",
+    "دعوت": "Urdu/Hindi: dāvat (दावत — invitation)",
+    "سلامتی": "Urdu/Hindi: salāmatī (सलामती — safety/health)",
+    "صبر": "Urdu/Hindi: sabr (सब्र — patience)",
+    "ادب": "Urdu/Hindi: adab (अदब — politeness / literature)",
+    "تجربه": "Urdu/Hindi: tajurbā (तजुर्बा — experience)",
+    "قناعت": "Urdu/Hindi: qanā'at (क़नाअत — contentment)",
+    "گل": "Urdu/Hindi: gul (गुल — flower / rose)",
+    "بلبل": "Urdu/Hindi: bulbul (बुलबुल — nightingale)"
+  },
+  "history": [
+    {
+      "era": "Old Persian",
+      "period": "c. 550 – 330 BCE",
+      "script": "Cuneiform (خط میخی)",
+      "summary": "The language of the Achaemenid empire under Cyrus and Darius, preserved in monumental rock inscriptions at Bisutun and Persepolis alongside the closely related Avestan tradition."
+    },
+    {
+      "era": "Middle Persian (Pahlavi)",
+      "period": "c. 224 – 651 CE",
+      "script": "Pahlavi (Aramaic-derived)",
+      "summary": "The literary and court language of the Parthian and Sassanian eras, shaping much of the core grammar, vocabulary, and literary heritage inherited by later centuries."
+    },
+    {
+      "era": "Modern (New) Persian",
+      "period": "9th century CE – present",
+      "script": "Perso-Arabic (+ پ، چ، ژ، گ)",
+      "summary": "Revived as an independent literary language across Khorasan and Iran, giving rise to Shahnameh, Golestan, Masnavi, and the ghazals of Hafez while remaining remarkably readable over a millennium."
+    },
+    {
+      "era": "Persian in South Asia",
+      "period": "11th c. – 1834 CE",
+      "script": "Perso-Arabic / Nastaʿlīq",
+      "summary": "Served as a major language of administration, scholarship, and poetry across the Indian subcontinent until 1834. That long exchange left thousands of shared cognates in Urdu, Hindi, Bengali, Gujarati, and Punjabi."
+    }
+  ]
+}

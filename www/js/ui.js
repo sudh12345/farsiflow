@@ -45,6 +45,12 @@ export function faSpan(text, cls = '') {
   return `<span class="fa ${cls}" lang="fa" dir="rtl">${esc(text)}</span>`;
 }
 
+// Wrap inline Persian/Arabic script runs (incl. ZWNJ and vowel marks) inside English text
+const FA_RUN_RE = /([\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF\u200C]+(?:[\s\u060C\u061B\u061F]+[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF\u200C]+)*)/g;
+export function richText(text) {
+  return esc(text).replace(FA_RUN_RE, '<span class="fa-inline" lang="fa" dir="rtl">$1</span>');
+}
+
 export function registerTag(register) {
   if (!register || register === 'neutral') return '';
   const labels = { formal: 'Formal', spoken: 'Spoken', literary: 'Literary' };

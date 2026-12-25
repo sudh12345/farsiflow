@@ -17,7 +17,7 @@ FarsiFlow skips cartoon hearts, punitive timers, and cookie-cutter streaks in fa
 ## Key Features
 
 - **Unique Editorial UI** — Parchment & Firoozeh light theme and *Midnight Courtyard* dark theme with a desktop navigation rail and mobile-first bottom bar (`Fraunces` + `Plus Jakarta Sans` + `Vazirmatn` RTL typography).
-- **Complete CEFR A1–C2 Curriculum** — **35 units**, **440 words & expressions**, and **155 sentences, proverbs & classical couplets** (Ferdowsi, Saadi, Rumi, Hafez), each paired with **grammar & culture notes** and **Formal (کتابی) / Spoken (محاوره) / Literary** register tags.
+- **Complete CEFR A1–C2 Curriculum** — **49 units**, **679 words & expressions**, **217 sentences, proverbs & classical couplets** (Ferdowsi, Saadi, Rumi, Hafez), and **6 everyday dialogues**, each paired with **grammar & culture notes**, optional **Urdu/Hindi cognates**, and **Formal (کتابی) / Spoken (محاوره) / Literary** register tags.
 - **Interactive Persian Script Lab** — All **33 letters** (`32 + آ`) grouped by shape family with **Isolated / Initial / Medial / Final** forms, non-connector indicators, IPA pronunciation, writing tips, and audio examples.
 - **Calm Practice Studio & SM-2 Spaced Repetition** — 3D flip flashcards, *Again / Good / Easy* scheduling, listening-first drills with **`0.7×` slow tutor replay**, word-bank sentence builder (LTR & RTL), matching pairs, fuzzy transliteration typing, and starred collections.
 - **Searchable Lexicon & Phrasebook** — Filter across all CEFR levels, registers, and bookmarked items with inline mastery dots and audio buttons.
@@ -101,7 +101,7 @@ GEMINI_API_KEY=your_key npm run build:audio:gemini
 Every push to `main` runs `.github/workflows/build-apk.yml` and uploads `FarsiFlow-APK` as a build artifact:
 
 - **With Gemini audio in CI**: add a `GEMINI_API_KEY` repository secret under **Settings → Secrets and variables → Actions**.
-- **Without an API key**: CI automatically synthesizes all 593 items using **Piper neural Persian TTS** (`fa_IR-ganji_adabi-medium`).
+- **Without an API key**: CI automatically synthesizes all 964 items using **Piper neural Persian TTS** (`fa_IR-ganji_adabi-medium`).
 - You can also trigger `workflow_dispatch` manually to pick between `auto` / `gemini` / `piper` and Piper voices (`fa_IR-ganji_adabi-medium`, `fa_IR-amir-medium`, `fa_IR-gyro-medium`).
 
 ---

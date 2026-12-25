@@ -45,8 +45,8 @@
   --warn-soft: #fbf0da;
 
   /* Typography */
-  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Fraunces', 'Vazirmatn', 'Noto Naskh Arabic', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', 'Vazirmatn', 'Noto Naskh Arabic', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-fa: 'Vazirmatn', 'Noto Naskh Arabic', Tahoma, sans-serif;
 
   /* Radii */

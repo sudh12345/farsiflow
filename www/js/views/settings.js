@@ -5,7 +5,7 @@
 import { DB } from '../data.js';
 import { state, currentStreak, masteryLevel, dueItemIds } from '../state.js';
 import { getAudioStats, audioSummaryLabel } from '../audio.js';
-import { ICONS, esc } from '../ui.js';
+import { ICONS, esc, richText } from '../ui.js';
 import { getLevelStats } from './learn.js';
 
 export function renderSettings() {
@@ -111,6 +111,7 @@ export function renderSettings() {
       <section class="panel">
         <h3>Study Preferences</h3>
         ${toggle('tr', 'Show Transliteration', 'Display Latin pronunciation hints beneath Persian script.')}
+        ${toggle('cognates', 'Show Urdu / Hindi Cognates', 'Highlight shared vocabulary (e.g., mulāqāt, shak, nigāh, kitāb) in the Lexicon and flashcards.')}
         ${toggle('autoPlay', 'Auto-play Audio', 'Automatically speak words and sentences when a card or exercise opens.')}
         ${toggle('snd', 'Feedback Tones', 'Play subtle chimes for right and wrong responses.')}
         <div class="setting-row">
@@ -134,6 +135,25 @@ export function renderSettings() {
           </select>
         </div>
       </section>
+
+      ${(DB.ref?.history || []).length ? `
+        <section class="panel">
+          <h3>History of Persian</h3>
+          <p class="panel-desc">A brief arc from Old Persian rock inscriptions to modern everyday speech and South Asian literary exchange.</p>
+          <div class="history-list">
+            ${DB.ref.history.map((h) => `
+              <div class="history-item">
+                <div class="history-head">
+                  <strong>${esc(h.era)}</strong>
+                  <span class="tag accent">${esc(h.period)}</span>
+                </div>
+                <div class="tr" style="font-size:12px;margin-bottom:4px">Script: ${richText(h.script)}</div>
+                <p style="font-size:13.5px;color:var(--ink-secondary);line-height:1.45">${richText(h.summary)}</p>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      ` : ''}
 
       <section class="panel">
         <h3>Backup &amp; Reset</h3>

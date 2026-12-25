@@ -10,14 +10,15 @@ import {
 } from './state.js';
 import { loadAudioManifest, audioSummaryLabel, speak, clearLiveAudioCache } from './audio.js';
 import { ICONS, $, esc, toast, openSheet, closeSheet, progressRing } from './ui.js';
-import { renderLearn, setSelectedLevel, showUnitNoteSheet } from './views/learn.js';
-import { renderScript, setActiveChar } from './views/script.js';
+import { renderLearn, setSelectedLevel, showUnitNoteSheet, showUnitDialogueSheet, showHistorySheet } from './views/learn.js';
+import { renderScript, setActiveChar, setScriptMode, pickJoinAnswer, nextJoinRound, pickSpecialQuiz, resetSpecialQuiz } from './views/script.js';
 import { renderStudio, startDeck, closeDeck, flipDeckCard, rateDeckCard, autoPlayDeckFront } from './views/studio.js';
-import { renderLexicon, drawLexiconResults, setLexQuery, setLexLevel, setLexRegister } from './views/lexicon.js';
+import { renderLexicon, drawLexiconResults, setLexTab, setLexQuery, setLexLevel, setLexRegister } from './views/lexicon.js';
 import {
   isLessonOpen, getActiveLesson, startLessonSession, startPracticeSession,
   beginExercises, selectOption, pickTile, removeTile, tapMatch,
-  checkAnswer, skipTyping, continueLesson, requestQuitLesson, closeLesson
+  checkAnswer, skipTyping, continueLesson, requestQuitLesson, closeLesson,
+  insertFaKey, backspaceFaKey, toggleFaKeyboard
 } from './views/lesson.js';
 import { renderSettings } from './views/settings.js';
 
@@ -149,6 +150,16 @@ function bindEvents() {
       case 'unit-note':
         showUnitNoteSheet(Number(el.getAttribute('data-unit')));
         break;
+      case 'unit-dialogue':
+        showUnitDialogueSheet(Number(el.getAttribute('data-unit')));
+        break;
+      case 'show-history':
+        showHistorySheet();
+        break;
+      case 'open-script-mode':
+        setScriptMode(el.getAttribute('data-mode'));
+        switchTab('script');
+        break;
       case 'close-sheet':
         closeSheet();
         break;
@@ -169,6 +180,30 @@ function bindEvents() {
         render();
         if (state.set.autoPlay) speak(el.getAttribute('data-ch'));
         break;
+      case 'script-mode':
+        setScriptMode(el.getAttribute('data-mode'));
+        render();
+        break;
+      case 'join-pick':
+        pickJoinAnswer(el.getAttribute('data-word'));
+        render();
+        break;
+      case 'join-next':
+        nextJoinRound(1);
+        render();
+        break;
+      case 'join-prev':
+        nextJoinRound(-1);
+        render();
+        break;
+      case 'special-pick':
+        pickSpecialQuiz(el.getAttribute('data-fa'));
+        render();
+        break;
+      case 'special-next':
+        resetSpecialQuiz();
+        render();
+        break;
       case 'deck-start':
         if (startDeck(el.getAttribute('data-mode'))) {
           render();
@@ -187,6 +222,10 @@ function bindEvents() {
         rateDeckCard(Number(el.getAttribute('data-q')));
         render();
         autoPlayDeckFront();
+        break;
+      case 'lex-tab':
+        setLexTab(el.getAttribute('data-tab'));
+        render();
         break;
       case 'lex-lvl':
         setLexLevel(Number(el.getAttribute('data-lvl')));
@@ -254,6 +293,9 @@ function bindEvents() {
       case 'lesson-cont': continueLesson(); break;
       case 'lesson-quit': requestQuitLesson(); break;
       case 'lesson-exit': closeLesson(); break;
+      case 'kb-key': insertFaKey(el.getAttribute('data-k')); break;
+      case 'kb-back': backspaceFaKey(); break;
+      case 'kb-toggle': toggleFaKeyboard(el); break;
       case 'lesson-reveal':
         el.textContent = `${el.getAttribute('data-fa')} (${el.getAttribute('data-tr')})`;
         el.classList.remove('ghost');

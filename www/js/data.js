@@ -10,15 +10,17 @@ export const DB = {
   itemMap: Object.create(null),
   byFa: Object.create(null),
   alphabet: [],
+  ref: { vowels: {}, specialLetters: [], letterJoining: [], verbStems: [], grammarGuide: [], cognates: {}, history: [] },
   loaded: false
 };
 
 export async function loadData() {
   if (DB.loaded) return DB;
 
-  const [currRes, alphaRes] = await Promise.all([
+  const [currRes, alphaRes, refRes] = await Promise.all([
     fetch('data/curriculum.json'),
-    fetch('data/alphabet.json')
+    fetch('data/alphabet.json'),
+    fetch('data/reference.json').catch(() => null)
   ]);
 
   if (!currRes.ok) throw new Error('Failed to load curriculum.json');
@@ -26,6 +28,9 @@ export async function loadData() {
 
   const curriculum = await currRes.json();
   const alphabet = await alphaRes.json();
+  if (refRes && refRes.ok) {
+    DB.ref = await refRes.json();
+  }
 
   DB.levels = curriculum.levels;
   DB.alphabet = alphabet;

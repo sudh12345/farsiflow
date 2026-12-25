@@ -46,7 +46,7 @@ jobs:
           path: |
             .cache/piper
             .cache/audio
-          key: farsiflow-pages-piper-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
+          key: farsiflow-pages-piper-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'www/data/reference.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
           restore-keys: |
             farsiflow-pages-piper-
 

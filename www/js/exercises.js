@@ -85,12 +85,12 @@ export function makeExercise(item, prefer = null) {
       ? ['toEn', 'toFa', 'listen', 'fa2en']
       : item.lt
         ? ['fa2en', 'en2fa']
-        : ['fa2en', 'en2fa', 'listen', ...(canType(item) ? ['type'] : [])];
+        : ['fa2en', 'en2fa', 'listen', ...(canType(item) ? ['type', 'typeFa'] : [])];
     kind = choices[Math.floor(Math.random() * choices.length)];
   }
   if (kind === 'listen' && item.lt) kind = 'fa2en';
   if (kind === 'toEn' || kind === 'toFa') return makeOrder(item, kind);
-  if (kind === 'type') return { type: 'type', item };
+  if (kind === 'type' || kind === 'typeFa') return { type: kind, item };
   return makeMC(item, kind);
 }
 
@@ -127,7 +127,7 @@ export function buildLessonQueue(lesson) {
 
 export function cloneExercise(ex) {
   if (ex.type === 'match') return null;
-  if (ex.type === 'type') return { type: 'type', item: ex.item, retry: true };
+  if (ex.type === 'type' || ex.type === 'typeFa') return { type: ex.type, item: ex.item, retry: true };
   if (ex.type === 'order') return { ...makeOrder(ex.item, ex.dir), retry: true };
   return { ...makeMC(ex.item, ex.dir), retry: true };
 }
@@ -142,10 +142,18 @@ const normTr = (s) =>
     .replace(/qu/g, 'gh')
     .replace(/(.)\1/g, '$1');
 
+const normFa = (s) =>
+  String(s || '')
+    .replace(/ي/g, 'ی')
+    .replace(/ك/g, 'ک')
+    .replace(/[\u064B-\u065F\u0670\u200C\s\.,!؟،؛:()\-]/g, '')
+    .replace(/آ/g, 'ا')
+    .replace(/ئ|ؤ|أ|إ/g, 'ا');
+
 function levenshtein(a, b) {
   const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));
   for (let i = 0; i <= a.length; i++) dp[i][0] = i;
-  for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
   for (let i = 1; i <= a.length; i++) {
     for (let j = 1; j <= b.length; j++) {
       dp[i][j] = Math.min(
@@ -164,4 +172,11 @@ export function isTypingCorrect(input, expectedTr) {
   if (!a) return false;
   if (a === b) return true;
   return b.length >= 6 && levenshtein(a, b) <= 1;
+}
+
+export function isPersianTypingCorrect(input, expectedFa) {
+  const a = normFa(input);
+  const b = normFa(expectedFa);
+  if (!a || !b) return false;
+  return a === b;
 }

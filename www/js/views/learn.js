@@ -1,11 +1,11 @@
 /**
  * Journey view — editorial CEFR curriculum atlas with hero spotlight,
- * unit chapter cards, lesson pills, and grammar/culture notes.
+ * unit chapter cards, lesson pills, dialogue reader, history timeline, and grammar notes.
  */
 
 import { DB } from '../data.js';
 import { state, todayCount } from '../state.js';
-import { ICONS, esc, faSpan, openSheet, progressRing } from '../ui.js';
+import { ICONS, esc, faSpan, richText, openSheet, progressRing } from '../ui.js';
 
 let selectedLevel = -1; // -1 = all levels
 
@@ -23,6 +23,17 @@ export function getLevelStats(levelIdx) {
   return { done, total: ls.length, pct: ls.length ? Math.round((done / ls.length) * 100) : 0 };
 }
 
+function getUnitDisplayNumbers() {
+  const map = Object.create(null);
+  let num = 1;
+  for (let li = 0; li < DB.levels.length; li++) {
+    for (const u of DB.units) {
+      if (u.level === li) map[u.index] = num++;
+    }
+  }
+  return map;
+}
+
 export function renderLearn() {
   const next = getNextLesson();
   const nextUnit = DB.units[next.ui];
@@ -38,8 +49,8 @@ export function renderLearn() {
     <section class="hero-card enter">
       <div>
         <div class="hero-eyebrow">${doneCount === 0 ? 'Begin Your Journey' : 'Continue Studying'} · ${esc(nextLv.code)} ${esc(nextLv.name)}</div>
-        <h1 class="hero-title">${esc(nextUnit.title)}</h1>
-        <p class="hero-desc">${esc(nextUnit.summary)} · Next up: <strong>${esc(next.t)}</strong> (${next.items.length} items).</p>
+        <h1 class="hero-title">${richText(nextUnit.title)}</h1>
+        <p class="hero-desc">${richText(nextUnit.summary)} · Next up: <strong>${esc(next.t)}</strong> (${next.items.length} items).</p>
         <div class="hero-actions">
           <button class="btn lg" data-act="start-lesson" data-idx="${next.index}">
             ${doneCount === 0 ? 'Start first lesson' : 'Resume lesson'} ${ICONS.arrowRight}
@@ -50,6 +61,11 @@ export function renderLearn() {
           <button class="btn ghost sm" data-act="unit-note" data-unit="${nextUnit.index}">
             ${ICONS.note} Grammar note
           </button>
+          ${(DB.ref?.history || []).length ? `
+            <button class="btn ghost sm" data-act="show-history">
+              ${ICONS.book} History of Persian
+            </button>
+          ` : ''}
         </div>
       </div>
       <div class="hero-fa" aria-hidden="true">
@@ -73,6 +89,7 @@ export function renderLearn() {
     </div>
   `;
 
+  const displayNums = getUnitDisplayNumbers();
   const visibleLevels = selectedLevel === -1 ? DB.levels.map((_, i) => i) : [selectedLevel];
   const sections = visibleLevels.map((li) => {
     const lv = DB.levels[li];
@@ -105,12 +122,12 @@ export function renderLearn() {
               <article class="unit-card ${allDone ? 'complete' : ''}" style="--c:${lv.accent}">
                 <div class="unit-top">
                   <div>
-                    <div class="unit-kicker">Unit ${u.index + 1} · ${u.kind === 'letters' ? 'Script' : `${u.words.length}w / ${u.sentences.length}s`}</div>
-                    <h3 class="unit-title">${esc(u.title)}</h3>
+                    <div class="unit-kicker">Unit ${displayNums[u.index]} · ${u.kind === 'letters' ? 'Script' : `${u.words.length}w / ${u.sentences.length}s`}</div>
+                    <h3 class="unit-title">${richText(u.title)}</h3>
                   </div>
                   <div class="unit-calligraphy" lang="fa" dir="rtl">${esc(u.icon)}</div>
                 </div>
-                <p class="unit-summary">${esc(u.summary)}</p>
+                <p class="unit-summary">${richText(u.summary)}</p>
                 <div class="progress-track"><div class="progress-fill" style="width:${uPct}%;--c:${allDone ? 'var(--ok)' : lv.accent}"></div></div>
                 <div class="unit-lessons">
                   ${u.lessons.map((l) => {
@@ -120,6 +137,16 @@ export function renderLearn() {
                       ${isDone ? ICONS.check : ''} ${esc(l.t)}
                     </button>`;
                   }).join('')}
+                  ${u.kind === 'letters' ? `
+                    <button class="lesson-pill" data-act="open-script-mode" data-mode="join">
+                      ${ICONS.pen} Join letters
+                    </button>
+                  ` : ''}
+                  ${(u.dialogue || []).length ? `
+                    <button class="lesson-pill" data-act="unit-dialogue" data-unit="${u.index}">
+                      ${ICONS.headphones} Dialogue
+                    </button>
+                  ` : ''}
                 </div>
                 <div class="unit-foot">
                   <button class="note-btn" data-act="unit-note" data-unit="${u.index}">
@@ -152,10 +179,11 @@ export function showUnitNoteSheet(unitIndex) {
   if (!u) return;
   const lv = DB.levels[u.level];
   const sample = (u.sentences[0] || u.words[0]);
+  const displayNum = getUnitDisplayNumbers()[u.index];
   openSheet(`
-    <div class="tag cefr" style="--c:${lv.accent};align-self:flex-start">${esc(lv.code)} · Unit ${u.index + 1}</div>
-    <h3>${esc(u.title)}</h3>
-    <div class="note-callout">${esc(u.grammarNote || u.summary)}</div>
+    <div class="tag cefr" style="--c:${lv.accent};align-self:flex-start">${esc(lv.code)} · Unit ${displayNum}</div>
+    <h3>${richText(u.title)}</h3>
+    <div class="note-callout">${richText(u.grammarNote || u.summary)}</div>
     ${sample ? `
       <div class="example-bar">
         <div>
@@ -167,6 +195,61 @@ export function showUnitNoteSheet(unitIndex) {
     ` : ''}
     <div class="sheet-actions">
       <button class="btn" data-act="start-lesson" data-idx="${u.lessons[0].index}">Open Unit</button>
+      ${(u.dialogue || []).length ? `<button class="btn outline" data-act="unit-dialogue" data-unit="${u.index}">Read Dialogue</button>` : ''}
+      <button class="btn outline" data-act="close-sheet">Close</button>
+    </div>
+  `);
+}
+
+export function showUnitDialogueSheet(unitIndex) {
+  const u = DB.units[unitIndex];
+  if (!u || !(u.dialogue || []).length) return;
+  const lv = DB.levels[u.level];
+  const displayNum = getUnitDisplayNumbers()[u.index];
+  openSheet(`
+    <div class="tag cefr" style="--c:${lv.accent};align-self:flex-start">${esc(lv.code)} · Unit ${displayNum} · Dialogue</div>
+    <h3>${richText(u.title)}</h3>
+    <div class="dialogue-list">
+      ${u.dialogue.map((line, i) => `
+        <div class="dialogue-line ${i % 2 === 1 ? 'alt' : ''}">
+          <div class="dialogue-head">
+            <span class="tag">${esc(line.speaker)}</span>
+            <div style="display:flex;gap:6px">
+              <button class="audio-btn" style="width:30px;height:30px" data-act="say-text" data-fa="${esc(line.fa)}" aria-label="Play line">${ICONS.volume}</button>
+              <button class="audio-btn slow" style="height:30px;padding:0 8px;font-size:11px" data-act="say-text" data-fa="${esc(line.fa)}" data-slow="1">0.7×</button>
+            </div>
+          </div>
+          ${faSpan(line.fa, 'dialogue-fa')}
+          ${state.set.tr ? `<div class="tr" style="font-size:12.5px">${esc(line.tr)}</div>` : ''}
+          <div style="font-size:13px;color:var(--ink-secondary)">${esc(line.en)}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="sheet-actions">
+      <button class="btn outline" data-act="close-sheet">Close</button>
+    </div>
+  `);
+}
+
+export function showHistorySheet() {
+  const items = DB.ref?.history || [];
+  if (!items.length) return;
+  openSheet(`
+    <div class="tag accent" style="align-self:flex-start">Persian Heritage</div>
+    <h3>History of Persian</h3>
+    <div class="history-list">
+      ${items.map((h) => `
+        <div class="history-item">
+          <div class="history-head">
+            <strong>${esc(h.era)}</strong>
+            <span class="tag accent">${esc(h.period)}</span>
+          </div>
+          <div class="tr" style="font-size:12px;margin-bottom:4px">Script: ${richText(h.script)}</div>
+          <p style="font-size:13px;color:var(--ink-secondary);line-height:1.45">${richText(h.summary)}</p>
+        </div>
+      `).join('')}
+    </div>
+    <div class="sheet-actions">
       <button class="btn outline" data-act="close-sheet">Close</button>
     </div>
   `);

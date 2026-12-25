@@ -28,6 +28,7 @@ export function defaultState() {
     srs: {},         // itemId -> { interval, reps, ease, due }
     set: {
       tr: true,
+      cognates: false,
       snd: true,
       autoPlay: true,
       theme: 'auto', // auto | light | dark

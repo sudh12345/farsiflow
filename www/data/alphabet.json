@@ -9,7 +9,7 @@
     "group": "Alif & Non-Connectors",
     "forms": { "iso": "آ", "ini": "آ", "med": "ـآ", "fin": "ـآ" },
     "example": { "fa": "آب", "tr": "aab", "en": "water" },
-    "tip": "Always appears at the start of a word (or after a non-connector) and carries a wavy madd mark for a deep, rounded 'aa' sound."
+    "tip": "Madd variant of ا (alef): appears at the start of a word (or after a non-connector) with a wavy madd mark for a deep, rounded 'aa' sound. Counts with ا among the 7 non-connecting base letters."
   },
   {
     "char": "ا",
@@ -97,15 +97,15 @@
   },
   {
     "char": "ح",
-    "name": "حِ",
+    "name": "حِ (he-ye jīmī)",
     "tr": "he-ye jimi",
-    "en": "He (h)",
+    "en": "He (h · jīmī)",
     "ipa": "/h/",
     "connectsLeft": true,
     "group": "Curved Belly Family",
     "forms": { "iso": "ح", "ini": "حـ", "med": "ـحـ", "fin": "ـح" },
     "example": { "fa": "صبح", "tr": "sobh", "en": "morning" },
-    "tip": "No dots. In Iranian Persian it is pronounced as a gentle 'h', just like ه."
+    "tip": "Called he-ye jīmī because it shares the curved belly shape of ج (no dots). Sounds like a gentle 'h', matching ه (he-ye do-cheshm) in Iranian Persian."
   },
   {
     "char": "خ",
@@ -373,15 +373,15 @@
   },
   {
     "char": "ه",
-    "name": "هِ",
+    "name": "هِ (he-ye do-cheshm)",
     "tr": "he-ye do-cheshm",
-    "en": "He (h / final -e)",
+    "en": "He (h / final -e · do-cheshm)",
     "ipa": "/h/, /e/",
     "connectsLeft": true,
     "group": "Tall & Round Family",
     "forms": { "iso": "ه", "ini": "هـ", "med": "ـهـ", "fin": "ـه" },
     "example": { "fa": "هفت", "tr": "haft", "en": "seven" },
-    "tip": "At the end of most words (like خانه khaane), ه is a silent-h marking a crisp final '-e' vowel."
+    "tip": "Called he-ye do-cheshm ('two-eyed he') for its medial loop, contrasting with ح (he-ye jīmī). At the end of words like خانه (khaane), it is usually a silent-h marking final '-e'."
   },
   {
     "char": "ی",
