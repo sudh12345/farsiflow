@@ -60,8 +60,14 @@ jobs:
       - name: Verify complete audio coverage
         run: node scripts/validate-content.mjs --check-audio
 
-      - name: Stamp service worker cache version
+      - name: Stamp service worker cache version & precache list
         run: node scripts/stamp-sw.mjs
+
+      - name: Run offline & SW update browser tests
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/offline_browser_test.py
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5

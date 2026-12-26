@@ -81,7 +81,18 @@ export async function pruneStaleAudioCache(validManifest = manifest) {
 export function loadAudioManifest() {
   if (manifestReady) return manifestReady;
   manifestReady = fetch('audio/manifest.json', { cache: 'no-cache' })
-    .then((r) => (r.ok ? r.json() : null))
+    .then(async (r) => {
+      if (!r.ok) return null;
+      const clone = r.clone();
+      const data = await r.json();
+      if (data && typeof data === 'object' && typeof caches !== 'undefined' && typeof document !== 'undefined') {
+        try {
+          const cache = await caches.open(AUDIO_CACHE_NAME);
+          await cache.put(new URL('audio/manifest.json', document.baseURI).href, clone);
+        } catch { /* ignore */ }
+      }
+      return data;
+    })
     .then(async (data) => {
       if (!data) return manifest;
       if (data.version === 2 && data.items) {

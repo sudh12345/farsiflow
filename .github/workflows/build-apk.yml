@@ -74,11 +74,17 @@ jobs:
       - name: Verify complete audio coverage
         run: node scripts/validate-content.mjs --check-audio
 
-      - name: Stamp service worker cache version
-        run: node scripts/stamp-sw.mjs
-
       - name: Generate icons, splashes & social preview
         run: node scripts/build-assets.mjs
+
+      - name: Stamp service worker cache version & precache list
+        run: node scripts/stamp-sw.mjs
+
+      - name: Run offline & SW update browser tests
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/offline_browser_test.py
 
       - name: Generate Android project
         run: npx cap add android
