@@ -1,0 +1,132 @@
+[
+  {
+    "voice": "fa_IR-ganji_adabi-medium",
+    "load_s": 2.93,
+    "clips": {
+      "letters": {
+        "file": "fa_IR-ganji_adabi-medium__letters.mp3",
+        "dur_s": 3.45,
+        "bytes": 21261
+      },
+      "ezafe": {
+        "file": "fa_IR-ganji_adabi-medium__ezafe.mp3",
+        "dur_s": 4.31,
+        "bytes": 26445
+      },
+      "homographs": {
+        "file": "fa_IR-ganji_adabi-medium__homographs.mp3",
+        "dur_s": 3.83,
+        "bytes": 23565
+      },
+      "poetry": {
+        "file": "fa_IR-ganji_adabi-medium__poetry.mp3",
+        "dur_s": 4.96,
+        "bytes": 30333
+      }
+    }
+  },
+  {
+    "voice": "fa_IR-ganji-medium",
+    "load_s": 3.64,
+    "clips": {
+      "letters": {
+        "file": "fa_IR-ganji-medium__letters.mp3",
+        "dur_s": 4.06,
+        "bytes": 25005
+      },
+      "ezafe": {
+        "file": "fa_IR-ganji-medium__ezafe.mp3",
+        "dur_s": 3.75,
+        "bytes": 23133
+      },
+      "homographs": {
+        "file": "fa_IR-ganji-medium__homographs.mp3",
+        "dur_s": 4.05,
+        "bytes": 24861
+      },
+      "poetry": {
+        "file": "fa_IR-ganji-medium__poetry.mp3",
+        "dur_s": 4.77,
+        "bytes": 29181
+      }
+    }
+  },
+  {
+    "voice": "fa_IR-amir-medium",
+    "load_s": 7.62,
+    "clips": {
+      "letters": {
+        "file": "fa_IR-amir-medium__letters.mp3",
+        "dur_s": 2.3,
+        "bytes": 14349
+      },
+      "ezafe": {
+        "file": "fa_IR-amir-medium__ezafe.mp3",
+        "dur_s": 3.47,
+        "bytes": 21405
+      },
+      "homographs": {
+        "file": "fa_IR-amir-medium__homographs.mp3",
+        "dur_s": 2.15,
+        "bytes": 13485
+      },
+      "poetry": {
+        "file": "fa_IR-amir-medium__poetry.mp3",
+        "dur_s": 3.84,
+        "bytes": 23709
+      }
+    }
+  },
+  {
+    "voice": "fa_IR-gyro-medium",
+    "load_s": 2.84,
+    "clips": {
+      "letters": {
+        "file": "fa_IR-gyro-medium__letters.mp3",
+        "dur_s": 1.83,
+        "bytes": 11613
+      },
+      "ezafe": {
+        "file": "fa_IR-gyro-medium__ezafe.mp3",
+        "dur_s": 2.83,
+        "bytes": 17661
+      },
+      "homographs": {
+        "file": "fa_IR-gyro-medium__homographs.mp3",
+        "dur_s": 1.82,
+        "bytes": 11469
+      },
+      "poetry": {
+        "file": "fa_IR-gyro-medium__poetry.mp3",
+        "dur_s": 3.09,
+        "bytes": 19101
+      }
+    }
+  },
+  {
+    "voice": "fa_IR-reza_ibrahim-medium",
+    "load_s": 2.3,
+    "clips": {
+      "letters": {
+        "file": "fa_IR-reza_ibrahim-medium__letters.mp3",
+        "dur_s": 2.43,
+        "bytes": 15213
+      },
+      "ezafe": {
+        "file": "fa_IR-reza_ibrahim-medium__ezafe.mp3",
+        "dur_s": 5.24,
+        "bytes": 32061
+      },
+      "homographs": {
+        "file": "fa_IR-reza_ibrahim-medium__homographs.mp3",
+        "dur_s": 3.1,
+        "bytes": 19245
+      },
+      "poetry": {
+        "file": "fa_IR-reza_ibrahim-medium__poetry.mp3",
+        "dur_s": 5.79,
+        "bytes": 35373
+      }
+    }
+  }
+]
