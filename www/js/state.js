@@ -1,6 +1,10 @@
 /**
  * Persistent application state with SM-2-inspired spaced repetition,
- * bookmarks, daily study goal, theme, TTS settings, and JSON backup/restore.
+ * bookmarks, daily study goal, theme, sound/haptic switches, onboarding flag,
+ * and JSON backup/restore.
+ *
+ * Preserves the `farsiflow_v2` storage key and item/lesson IDs.
+ * Automatically scrubs legacy Gemini settings on load and import.
  */
 
 const STORAGE_KEY = 'farsiflow_v2';
@@ -20,6 +24,7 @@ export function defaultState() {
     xp: 0,
     streak: 0,
     lastStudyDay: '',
+    onboarded: false,
     daily: { d: '', count: 0, goal: 20 },
     done: {},        // lessonId -> completion count
     learned: {},     // itemId -> 1
@@ -30,15 +35,72 @@ export function defaultState() {
       tr: true,
       cognates: false,
       snd: true,
+      haptic: true,
       autoPlay: true,
       theme: 'auto', // auto | light | dark
-      speed: 1.0,
-      geminiEnabled: false,
-      geminiKey: '',
-      geminiModel: 'gemini-3.8-flash-tts',
-      geminiVoice: 'Kore'
+      speed: 1.0
     }
   };
+}
+
+function scrubLegacyKeys(setObj = {}) {
+  const clean = { ...setObj };
+  const hadLegacy = (
+    'geminiEnabled' in clean ||
+    'geminiKey' in clean ||
+    'geminiModel' in clean ||
+    'geminiVoice' in clean
+  );
+  delete clean.geminiEnabled;
+  delete clean.geminiKey;
+  delete clean.geminiModel;
+  delete clean.geminiVoice;
+  return { clean, hadLegacy };
+}
+
+function hasExistingProgress(s) {
+  return (
+    Number(s.xp) > 0 ||
+    Object.keys(s.done || {}).length > 0 ||
+    Object.keys(s.learned || {}).length > 0
+  );
+}
+
+function sanitizeMap(obj) {
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return {};
+  return obj;
+}
+
+function normalizeState(raw) {
+  const base = defaultState();
+  const { clean, hadLegacy } = scrubLegacyKeys(sanitizeMap(raw?.set));
+  const next = {
+    ...base,
+    ...raw,
+    version: 2,
+    xp: Math.max(0, Number(raw?.xp) || 0),
+    streak: Math.max(0, Number(raw?.streak) || 0),
+    lastStudyDay: typeof raw?.lastStudyDay === 'string' ? raw.lastStudyDay : (typeof raw?.last === 'string' ? raw.last : ''),
+    daily: {
+      d: typeof raw?.daily?.d === 'string' ? raw.daily.d : '',
+      count: Math.max(0, Number(raw?.daily?.count) || 0),
+      goal: Math.max(5, Math.min(200, Number(raw?.daily?.goal) || 20))
+    },
+    done: sanitizeMap(raw?.done),
+    learned: sanitizeMap(raw?.learned),
+    weak: sanitizeMap(raw?.weak),
+    stars: sanitizeMap(raw?.stars),
+    srs: sanitizeMap(raw?.srs),
+    set: {
+      ...base.set,
+      ...clean,
+      speed: Number(clean.speed) || 1.0,
+      theme: ['auto', 'light', 'dark'].includes(clean.theme) ? clean.theme : 'auto'
+    }
+  };
+  // Never show first-run onboarding to returning learners who already have progress
+  next.onboarded = Boolean(raw?.onboarded) || hasExistingProgress(next);
+  return { next, hadLegacy };
 }
 
 function migrateLegacy() {
@@ -46,19 +108,20 @@ function migrateLegacy() {
     const raw = localStorage.getItem(LEGACY_KEY);
     if (!raw) return null;
     const old = JSON.parse(raw);
-    const next = defaultState();
-    next.xp = Number(old.xp) || 0;
-    next.streak = Number(old.streak) || 0;
-    next.lastStudyDay = old.last || '';
-    next.done = old.done || {};
-    next.learned = old.learned || {};
-    next.weak = old.weak || {};
-    if (old.set) {
-      next.set.tr = old.set.tr !== false;
-      next.set.snd = old.set.snd !== false;
-      next.set.autoPlay = old.set.snd !== false;
-      next.set.theme = old.set.theme || 'auto';
-    }
+    const { next } = normalizeState({
+      xp: old.xp,
+      streak: old.streak,
+      lastStudyDay: old.last,
+      done: old.done,
+      learned: old.learned,
+      weak: old.weak,
+      set: old.set ? {
+        tr: old.set.tr !== false,
+        snd: old.set.snd !== false,
+        autoPlay: old.set.snd !== false,
+        theme: old.set.theme || 'auto'
+      } : {}
+    });
     return next;
   } catch {
     return null;
@@ -70,13 +133,11 @@ export function loadState() {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      const base = defaultState();
-      return {
-        ...base,
-        ...parsed,
-        daily: { ...base.daily, ...(parsed.daily || {}) },
-        set: { ...base.set, ...(parsed.set || {}) }
-      };
+      const { next, hadLegacy } = normalizeState(parsed);
+      if (hadLegacy) {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch { /* ignore */ }
+      }
+      return next;
     }
   } catch {
     // ignore corrupt storage
@@ -101,6 +162,7 @@ export function resetState() {
 }
 
 export function applyTheme() {
+  if (typeof document === 'undefined') return;
   const root = document.documentElement;
   if (state.set.theme === 'auto') {
     root.removeAttribute('data-theme');
@@ -136,7 +198,7 @@ export function recordActivity(itemsReviewed = 1, xpGain = 0) {
 
 /**
  * Lightweight SM-2 scheduler.
- * quality: 1 = Again, 3 = Good, 5 = Easy
+ * quality: 1 = Again, 3 = Good, 5 = Easy (or 4 from lesson grading)
  */
 export function reviewItem(itemId, quality) {
   const prev = state.srs[itemId] || { interval: 0, reps: 0, ease: 2.5, due: 0 };
@@ -181,13 +243,18 @@ export function dueItemIds(itemIds) {
   });
 }
 
-export function exportBackup() {
-  const payload = {
+export function buildBackupPayload() {
+  const { clean } = scrubLegacyKeys(state.set);
+  return {
     app: 'FarsiFlow',
     version: 2,
     exportedAt: new Date().toISOString(),
-    progress: { ...state, set: { ...state.set, geminiKey: '' } } // never leak API key in backup files
+    progress: { ...state, set: clean }
   };
+}
+
+export function exportBackup() {
+  const payload = buildBackupPayload();
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -199,27 +266,19 @@ export function exportBackup() {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+export function applyBackupData(raw) {
+  if (!raw || raw.app !== 'FarsiFlow' || !raw.progress || typeof raw.progress !== 'object' || Array.isArray(raw.progress)) {
+    throw new Error('Unsupported backup format');
+  }
+  const { next } = normalizeState(raw.progress);
+  state = next;
+  saveState();
+  applyTheme();
+  return state;
+}
+
 export async function importBackup(file) {
   const text = await file.text();
   const raw = JSON.parse(text);
-  if (!raw || raw.app !== 'FarsiFlow' || !raw.progress || typeof raw.progress !== 'object') {
-    throw new Error('Unsupported backup format');
-  }
-  const base = defaultState();
-  const p = raw.progress;
-  const keepKey = state.set.geminiKey;
-  state = {
-    ...base,
-    ...p,
-    lastStudyDay: p.lastStudyDay || p.last || '',
-    daily: { ...base.daily, ...(p.daily || {}) },
-    done: p.done || {},
-    learned: p.learned || {},
-    weak: p.weak || {},
-    stars: p.stars || {},
-    srs: p.srs || {},
-    set: { ...base.set, ...(p.set || {}), geminiKey: p.set?.geminiKey || keepKey }
-  };
-  saveState();
-  applyTheme();
+  return applyBackupData(raw);
 }

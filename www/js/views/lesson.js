@@ -7,6 +7,7 @@ import { DB } from '../data.js';
 import { state, saveState, reviewItem, recordActivity } from '../state.js';
 import { buildLessonQueue, canType, cloneExercise, isPersianTypingCorrect, isTypingCorrect, makeExercise, makeMatch } from '../exercises.js';
 import { speak, stopAudio } from '../audio.js';
+import { playTile, playMatch, playComplete, haptic } from '../feedback.js';
 import {
   $, ICONS, esc, faSpan, richText, registerTag, shuffle,
   openSheet, closeSheet, celebratePetals, playToneOk, playToneBad
@@ -285,6 +286,7 @@ export function pickTile(bi) {
   const ex = session.current;
   if (!ex.selected.includes(bi)) {
     ex.selected.push(bi);
+    playTile();
     paintOrder();
   }
 }
@@ -293,6 +295,7 @@ export function removeTile(bi) {
   if (!session || session.answered) return;
   const ex = session.current;
   ex.selected = ex.selected.filter((x) => x !== bi);
+  playTile();
   paintOrder();
 }
 
@@ -318,6 +321,7 @@ export function tapMatch(side, idx) {
   if (ex.done[idx]) return;
   if (!ex.pick || ex.pick.side === side) {
     ex.pick = { side, i: idx };
+    playTile();
     paintMatch();
     return;
   }
@@ -326,7 +330,8 @@ export function tapMatch(side, idx) {
   if (a === idx) {
     ex.done[a] = true;
     reviewItem(ex.items[a].id, 4);
-    playToneOk(state.set.snd);
+    playMatch();
+    haptic('light');
     paintMatch();
     if (Object.keys(ex.done).length === ex.items.length) {
       session.answered = true;
@@ -334,6 +339,7 @@ export function tapMatch(side, idx) {
     }
   } else {
     playToneBad(state.set.snd);
+    haptic('bad');
     paintMatch();
     document.querySelectorAll('.match-cols .opt').forEach((el) => el.classList.add('shake'));
     setTimeout(() => document.querySelectorAll('.match-cols .opt.shake').forEach((el) => el.classList.remove('shake')), 380);
@@ -407,6 +413,7 @@ function grade(ok, detail) {
 
   if (ok) {
     playToneOk(state.set.snd);
+    haptic('ok');
     session.done++;
     if (it) reviewItem(it.id, 4);
     const note = it?.note ? ` — ${it.note}` : '';
@@ -417,6 +424,7 @@ function grade(ok, detail) {
     );
   } else {
     playToneBad(state.set.snd);
+    haptic('bad');
     session.wrong++;
     if (it) reviewItem(it.id, 1);
     const retry = cloneExercise(ex);
@@ -465,7 +473,7 @@ function finishSession() {
     <div class="summary-wrap enter">
       <div class="tag ok" style="margin-bottom:12px">Session Complete</div>
       <h2 class="summary-title">${session.practice ? 'Practice Complete' : 'Lesson Complete'}</h2>
-      <p class="tr" style="font-size:15px">${esc(session.practice ? session.lesson.title : `${DB.units[session.lesson.ui].title} · ${session.lesson.t}`)}</p>
+      <p class="tr" style="font-size:15px">${richText(session.practice ? session.lesson.title : `${DB.units[session.lesson.ui].title} · ${session.lesson.t}`)}</p>
       <div class="summary-cards">
         <div class="summary-stat"><strong>+${xpGain}</strong><span>Study XP</span></div>
         <div class="summary-stat"><strong>${acc}%</strong><span>Accuracy</span></div>
@@ -473,8 +481,9 @@ function finishSession() {
       </div>
     </div>
   `;
-  setFooter(`<span class="tr">Your spaced repetition schedule has been updated.</span><button class="btn lg" data-act="lesson-exit">Finish ${ICONS.arrowRight}</button>`);
-  playToneOk(state.set.snd);
+  setFooter(`<span class="tr">Your review schedule is up to date.</span><button class="btn lg" data-act="lesson-exit">Finish ${ICONS.arrowRight}</button>`);
+  playComplete();
+  haptic('complete');
   celebratePetals();
 }
 

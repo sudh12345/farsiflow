@@ -1,5 +1,10 @@
 {
   "appId": "com.farsiflow.app",
   "appName": "FarsiFlow",
-  "webDir": "www"
+  "webDir": "www",
+  "plugins": {
+    "SystemBars": {
+      "insetsHandling": "css"
+    }
+  }
 }

@@ -1,4 +1,4 @@
-name: Build FarsiFlow APK
+name: Build FarsiFlow Android
 
 on:
   push:
@@ -7,15 +7,6 @@ on:
     branches: [ main ]
   workflow_dispatch:
     inputs:
-      tts_engine:
-        description: 'Audio engine (auto uses Gemini if GEMINI_API_KEY is set, otherwise Piper)'
-        required: false
-        default: 'auto'
-        type: choice
-        options:
-          - auto
-          - gemini
-          - piper
       piper_voice:
         description: 'Piper Persian voice model'
         required: false
@@ -23,8 +14,10 @@ on:
         type: choice
         options:
           - fa_IR-ganji_adabi-medium
+          - fa_IR-ganji-medium
           - fa_IR-amir-medium
           - fa_IR-gyro-medium
+          - fa_IR-reza_ibrahim-medium
 
 jobs:
   build:
@@ -43,22 +36,24 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Setup Java 17
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Install Node dependencies
         run: npm install
 
-      - name: Validate curriculum & alphabet content
-        run: node scripts/validate-content.mjs
+      - name: Validate content & run tests
+        run: |
+          npm run validate
+          npm test
 
-      - name: Install ffmpeg, espeak-ng & Piper TTS
+      - name: Install ffmpeg & Piper TTS
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg espeak-ng
+          sudo apt-get install -y ffmpeg
           python3 -m pip install --upgrade pip piper-tts
 
       - name: Cache Piper voice & synthesized audio
@@ -67,31 +62,49 @@ jobs:
           path: |
             .cache/piper
             .cache/audio
-          key: farsiflow-tts-${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'www/data/reference.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
+          key: farsiflow-tts-v3-${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'www/data/reference.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
           restore-keys: |
-            farsiflow-tts-${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}-
-            farsiflow-tts-
+            farsiflow-tts-v3-${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}-
 
-      - name: Build offline Persian audio pack (Gemini + Piper)
+      - name: Build offline Piper Persian audio pack (strict, no espeak)
         env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          TTS_ENGINE: ${{ inputs.tts_engine || 'auto' }}
           PIPER_VOICE: ${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}
-        run: node scripts/build-audio.mjs --allow-espeak
+        run: node scripts/build-audio.mjs --strict
 
-      - name: Verify audio coverage
+      - name: Verify complete audio coverage
         run: node scripts/validate-content.mjs --check-audio
 
-      - name: Generate Firoozeh shamseh icons & splash screens
+      - name: Generate icons, splashes & social preview
         run: node scripts/build-assets.mjs
+
+      - name: Stamp service worker cache version & precache list
+        run: node scripts/stamp-sw.mjs
+
+      - name: Run offline & SW update browser tests
+        run: |
+          python3 -m pip install playwright
+          python3 -m playwright install --with-deps chromium
+          python3 tests/offline_browser_test.py
 
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Copy native Android TTS bridge sources
+      - name: Copy native Android TTS fallback plugin
         run: |
           mkdir -p android/app/src/main/java/com/farsiflow/app
           cp android-src/MainActivity.java android-src/NativeTTSPlugin.java android/app/src/main/java/com/farsiflow/app/
+
+      - name: Configure API level 36, versionCode & versionName
+        env:
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          VERSION_NAME=$(node -p "require('./package.json').version")
+          VERSION_CODE=$((100 + RUN_NUM))
+          echo "Setting versionName=$VERSION_NAME versionCode=$VERSION_CODE compileSdk/targetSdk=36"
+          sed -i -E "s/compileSdkVersion\s*=\s*[0-9]+/compileSdkVersion = 36/g" android/variables.gradle
+          sed -i -E "s/targetSdkVersion\s*=\s*[0-9]+/targetSdkVersion = 36/g" android/variables.gradle
+          sed -i -E "s/versionCode\s+[0-9]+/versionCode ${VERSION_CODE}/" android/app/build.gradle
+          sed -i -E "s/versionName\s+\"[^\"]+\"/versionName \"${VERSION_NAME}\"/" android/app/build.gradle
 
       - name: Generate Android app icon & splash resources
         run: npx capacitor-assets generate --android --iconBackgroundColor '#0e7c7b' --splashBackgroundColor '#0e7c7b' --splashBackgroundColorDark '#0f181d'
@@ -99,14 +112,65 @@ jobs:
       - name: Sync web app & audio bundle to Android
         run: npx cap sync android
 
-      - name: Build Debug APK
+      - name: Configure release signing from GitHub Secrets (when available)
+        id: signing
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_B64" | base64 --decode > android/app/release.keystore
+            cat >> android/app/build.gradle << 'EOF'
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file("release.keystore")
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                      minifyEnabled false
+                  }
+              }
+          }
+          EOF
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Signing secrets not configured; building unsigned release/debug artifacts."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build Android AAB & APK
         working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            ./gradlew bundleRelease assembleRelease
+          else
+            ./gradlew bundleRelease assembleDebug
+          fi
 
-      - name: Upload FarsiFlow APK
+      - name: Upload Android App Bundle (AAB)
+        uses: actions/upload-artifact@v4
+        with:
+          name: FarsiFlow-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload Android APK
         uses: actions/upload-artifact@v4
         with:
           name: FarsiFlow-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/apk/debug/app-debug.apk
