@@ -1,16 +1,16 @@
 {
   "name": "farsiflow",
-  "version": "2.0.0",
-  "description": "A calm, manuscript-inspired Persian (Farsi) learning studio from A1 to C2 with an interactive Script Lab, spaced repetition, and Gemini + Piper neural audio.",
+  "version": "2.1.0",
+  "description": "A calm, manuscript-inspired Persian (Farsi) learning studio from A1 to C2 with an interactive Script Lab, spaced repetition, and offline Piper neural audio.",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "validate": "node scripts/validate-content.mjs",
     "validate:audio": "node scripts/validate-content.mjs --check-audio",
-    "build:audio": "node scripts/build-audio.mjs --engine=auto",
-    "build:audio:piper": "node scripts/build-audio.mjs --engine=piper",
-    "build:audio:gemini": "node scripts/build-audio.mjs --engine=gemini --upgrade-to-gemini",
+    "inventory": "node scripts/inventory-content.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build:audio": "node scripts/build-audio.mjs --strict",
     "build:assets": "node scripts/build-assets.mjs",
     "cap:sync": "npx cap sync android"
   },
@@ -29,8 +29,8 @@
     "farsi",
     "language-learning",
     "spaced-repetition",
-    "gemini-tts",
     "piper-tts",
+    "pwa",
     "capacitor",
     "android"
   ],

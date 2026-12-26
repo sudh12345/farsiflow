@@ -16,10 +16,10 @@
   --border: #e1d7c4;
   --border-strong: #cfc2a9;
 
-  /* Ink */
+  /* Ink (WCAG AA >= 4.5:1 on parchment #f6f1e7 and elevated #fffcf5) */
   --ink: #1e2421;
-  --ink-secondary: #48463f;
-  --ink-muted: #6e6759;
+  --ink-secondary: #3f3d37;
+  --ink-muted: #595347;
 
   /* Brand & Cultural Accents */
   --accent: #0e7c7b;
@@ -27,7 +27,7 @@
   --accent-soft: #dff1ef;
   --accent-ink: #ffffff;
 
-  --accent-saffron: #c97b18;
+  --accent-saffron: #a6600e;
   --accent-saffron-soft: #fbf0da;
   --accent-lapis: #26408b;
   --accent-lapis-soft: #e3e8f6;

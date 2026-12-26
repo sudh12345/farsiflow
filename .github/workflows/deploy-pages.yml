@@ -31,8 +31,10 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Validate curriculum & alphabet content
-        run: node scripts/validate-content.mjs
+      - name: Validate content & run tests
+        run: |
+          node scripts/validate-content.mjs
+          node --test tests/*.test.mjs
 
       - name: Install ffmpeg & Piper TTS
         run: |
@@ -46,16 +48,16 @@ jobs:
           path: |
             .cache/piper
             .cache/audio
-          key: farsiflow-pages-piper-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'www/data/reference.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
+          key: farsiflow-pages-piper-v2-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'www/data/reference.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
           restore-keys: |
-            farsiflow-pages-piper-
+            farsiflow-pages-piper-v2-
 
-      - name: Build Piper neural Persian audio pack
+      - name: Build Piper neural Persian audio pack (strict)
         env:
           PIPER_VOICE: fa_IR-ganji_adabi-medium
-        run: node scripts/build-audio.mjs --engine=piper
+        run: node scripts/build-audio.mjs --strict
 
-      - name: Verify audio coverage
+      - name: Verify complete audio coverage
         run: node scripts/validate-content.mjs --check-audio
 
       - name: Setup GitHub Pages

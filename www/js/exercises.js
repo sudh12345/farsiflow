@@ -146,9 +146,10 @@ const normFa = (s) =>
   String(s || '')
     .replace(/ي/g, 'ی')
     .replace(/ك/g, 'ک')
+    .replace(/ؤ/g, 'و')
     .replace(/[\u064B-\u065F\u0670\u200C\s\.,!؟،؛:()\-]/g, '')
     .replace(/آ/g, 'ا')
-    .replace(/ئ|ؤ|أ|إ/g, 'ا');
+    .replace(/ئ|أ|إ/g, 'ا');
 
 function levenshtein(a, b) {
   const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));

@@ -23,6 +23,11 @@ VOICES = {
         "onnx": "fa_IR-ganji_adabi-medium.onnx",
         "json": "fa_IR-ganji_adabi-medium.onnx.json",
     },
+    "fa_IR-ganji-medium": {
+        "base": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fa/fa_IR/ganji/medium",
+        "onnx": "fa_IR-ganji-medium.onnx",
+        "json": "fa_IR-ganji-medium.onnx.json",
+    },
     "fa_IR-amir-medium": {
         "base": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fa/fa_IR/amir/medium",
         "onnx": "fa_IR-amir-medium.onnx",
@@ -33,13 +38,18 @@ VOICES = {
         "onnx": "fa_IR-gyro-medium.onnx",
         "json": "fa_IR-gyro-medium.onnx.json",
     },
+    "fa_IR-reza_ibrahim-medium": {
+        "base": "https://huggingface.co/rhasspy/piper-voices/resolve/main/fa/fa_IR/reza_ibrahim/medium",
+        "onnx": "fa_IR-reza_ibrahim-medium.onnx",
+        "json": "fa_IR-reza_ibrahim-medium.onnx.json",
+    },
 }
 
 
 def download_file(url: str, dest: Path) -> None:
     tmp = dest.with_suffix(dest.suffix + ".part")
     print(f"[piper] Downloading {dest.name} ...", flush=True)
-    req = urllib.request.Request(url, headers={"User-Agent": "FarsiFlow-AudioBuilder/2.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "FarsiFlow-AudioBuilder/2.1"})
     with urllib.request.urlopen(req, timeout=180) as resp, open(tmp, "wb") as out:
         while True:
             chunk = resp.read(1024 * 256)
@@ -98,7 +108,6 @@ def synthesize_batch(voice, jobs: list[dict], length_scale: float) -> tuple[int,
             else:
                 failed.append({"text": job.get("text", ""), "error": "empty wav"})
         except Exception as exc:
-            # Compatibility fallback for older piper-tts APIs using synthesize(text, wav_file)
             try:
                 with wave.open(str(wav_path), "wb") as wf:
                     voice.synthesize(text, wf, length_scale=length_scale)
@@ -145,7 +154,7 @@ def main() -> int:
             json.dump(report, f, ensure_ascii=False, indent=2)
 
     print(f"[piper] Done: {ok}/{len(jobs)} synthesized with {args.voice}", flush=True)
-    return 0 if ok > 0 else 1
+    return 0 if ok == len(jobs) and len(jobs) > 0 else 1
 
 
 if __name__ == "__main__":
