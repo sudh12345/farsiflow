@@ -1,13 +1,22 @@
 /* FarsiFlow Service Worker — atomic versioned app shell + persistent audio cache */
 
-const SHELL_CACHE = 'farsiflow-shell-9214cfa695';
+const SHELL_CACHE = 'farsiflow-shell-31af0ba29b';
 const AUDIO_CACHE = 'farsiflow-audio-v1';
+const DICT_CACHE = 'farsiflow-dict-v1';
 const AUDIO_MANIFEST_URL = new URL('./audio/manifest.json', self.location.href).href;
 
 // Generated from www/ by scripts/stamp-sw.mjs at build time.
 const PRECACHE_URLS = [
   './',
   './about.html',
+  './assets/poets/attar.webp',
+  './assets/poets/ferdowsi.webp',
+  './assets/poets/hafez.webp',
+  './assets/poets/khayyam.webp',
+  './assets/poets/nizami.webp',
+  './assets/poets/rudaki.webp',
+  './assets/poets/rumi.webp',
+  './assets/poets/saadi.webp',
   './css/animations.css',
   './css/base.css',
   './css/components.css',
@@ -16,6 +25,7 @@ const PRECACHE_URLS = [
   './css/tokens.css',
   './data/alphabet.json',
   './data/curriculum.json',
+  './data/poets.json',
   './data/reference.json',
   './fonts/f01-v0c2Wa0KxCBTeO-U.woff2',
   './fonts/f02-v0c2Wa0KxCFTeO-U.woff2',
@@ -34,9 +44,11 @@ const PRECACHE_URLS = [
   './icons/og-preview.png',
   './index.html',
   './js/app.js',
+  './js/art.js',
   './js/audio.js',
   './js/back.js',
   './js/data.js',
+  './js/dict.js',
   './js/exercises.js',
   './js/feedback.js',
   './js/state.js',
@@ -44,6 +56,7 @@ const PRECACHE_URLS = [
   './js/views/learn.js',
   './js/views/lesson.js',
   './js/views/lexicon.js',
+  './js/views/poets.js',
   './js/views/script.js',
   './js/views/settings.js',
   './js/views/studio.js',
@@ -75,7 +88,7 @@ self.addEventListener('activate', (event) => {
       const keys = await caches.keys();
       await Promise.all(
         keys
-          .filter((k) => k !== SHELL_CACHE && k !== AUDIO_CACHE)
+          .filter((k) => k !== SHELL_CACHE && k !== AUDIO_CACHE && k !== DICT_CACHE)
           .map((k) => caches.delete(k))
       );
       await self.clients.claim();
@@ -88,6 +101,18 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+
+  // Optional dictionary shards: separate cache, never bloat shell cache.
+  if (url.pathname.includes('/dict/') && url.pathname.endsWith('.json')) {
+    event.respondWith(
+      (async () => {
+        const dictCache = await caches.open(DICT_CACHE);
+        const hit = await dictCache.match(req);
+        return hit || fetch(req);
+      })()
+    );
+    return;
+  }
 
   // Audio manifest: stored in AUDIO_CACHE so it persists offline across shell updates.
   if (url.pathname.endsWith('/audio/manifest.json')) {

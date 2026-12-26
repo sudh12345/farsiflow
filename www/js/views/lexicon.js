@@ -7,18 +7,32 @@
 import { DB } from '../data.js';
 import { state, masteryLevel } from '../state.js';
 import { ICONS, esc, faSpan, richText, registerTag, openSheet } from '../ui.js';
+import { vocabArtSvg, emptyStateSvg } from '../art.js';
+import {
+  loadDictManifest, getDictMeta, searchDictionary,
+  isDictDownloaded, formatBytes
+} from '../dict.js';
 
 const PAGE_SIZE = 40;
 
-let lexTab = 'words'; // words | stems | grammar
+let lexTab = 'words'; // words | dict | stems | grammar
 let query = '';
+let dictQuery = '';
+let dictState = { loading: false, error: '', results: [], total: 0, mode: 'empty', searched: false };
+let dictDownloadBusy = false;
+let dictDownloadProgress = { done: 0, total: 0 };
 let levelFilter = -1;
 let registerFilter = 'all'; // all | formal | spoken | literary | starred
 let visibleLimit = PAGE_SIZE;
 
 export function getLexTab() { return lexTab; }
-export function setLexTab(t) { lexTab = ['words', 'stems', 'grammar'].includes(t) ? t : 'words'; visibleLimit = PAGE_SIZE; }
+export function setLexTab(t) { lexTab = ['words', 'dict', 'stems', 'grammar'].includes(t) ? t : 'words'; visibleLimit = PAGE_SIZE; }
 export function setLexQuery(q) { query = q; visibleLimit = PAGE_SIZE; }
+export function setDictQuery(q) { dictQuery = q; }
+export function setDictDownloadState(busy, done = 0, total = 0) {
+  dictDownloadBusy = busy;
+  dictDownloadProgress = { done, total };
+}
 export function setLexLevel(l) { levelFilter = Number(l); visibleLimit = PAGE_SIZE; }
 export function setLexRegister(r) { registerFilter = r; visibleLimit = PAGE_SIZE; }
 export function showMoreLex() { visibleLimit += PAGE_SIZE; }
@@ -40,7 +54,8 @@ function activeFilterCount() {
 function renderSubTabs() {
   const tabs = [
     ['words', 'Words'],
-    ['stems', 'Verb stems'],
+    ['dict', 'Dictionary'],
+    ['stems', 'Verbs'],
     ['grammar', 'Grammar']
   ];
   return `
@@ -129,6 +144,7 @@ export function showLexDetailSheet(itemId) {
       <span class="tag"><span class="mastery-dot ${m}" aria-hidden="true"></span> ${esc(m)}</span>
     </div>
     <div class="detail-hero">
+      ${vocabArtSvg(it.fa, 48) || ''}
       ${faSpan(it.fa, 'detail-fa')}
       <div style="font-family:var(--font-display);font-size:22px;font-weight:600">${esc(it.en)}</div>
       <div class="tr" style="font-size:15px">${esc(it.tr)}</div>
@@ -149,8 +165,146 @@ export function showLexDetailSheet(itemId) {
   `, { ariaLabel: `${it.en} details` });
 }
 
+export async function runDictSearch(rawQuery) {
+  dictQuery = rawQuery;
+  const q = String(rawQuery || '').trim();
+  if (!q) {
+    dictState = { loading: false, error: '', results: [], total: 0, mode: 'empty', searched: false };
+    drawDictResults();
+    return;
+  }
+  dictState = { ...dictState, loading: true, error: '', searched: true };
+  drawDictResults();
+  try {
+    const res = await searchDictionary(q, 40);
+    if (dictQuery.trim() !== q) return; // stale response
+    dictState = { loading: false, error: '', ...res, searched: true };
+  } catch (err) {
+    if (dictQuery.trim() !== q) return;
+    dictState = { loading: false, error: err?.message || 'Could not search dictionary right now.', results: [], total: 0, mode: 'empty', searched: true };
+  }
+  drawDictResults();
+}
+
+export function drawDictBanner() {
+  const el = document.getElementById('dict-offline-bar');
+  if (!el) return;
+  const meta = getDictMeta();
+  const saved = isDictDownloaded();
+  const countText = meta ? `${meta.entryCount.toLocaleString()} entries` : 'Persian–English';
+  const sizeText = meta ? formatBytes(meta.totalBytes) : '';
+  if (!meta) {
+    el.innerHTML = `<div class="dict-bar-meta"><span class="tr">Loading dictionary info…</span></div>`;
+    return;
+  }
+  el.innerHTML = `
+    <div class="dict-bar-meta">
+      <strong>${esc(countText)}${sizeText ? ` · ${esc(sizeText)}` : ''}</strong>
+      <div class="tr" style="font-size:12px">
+        ${dictDownloadBusy
+          ? `Saving offline (${dictDownloadProgress.done}/${dictDownloadProgress.total})…`
+          : saved
+            ? 'Saved offline on this device. Separate from lessons & audio.'
+            : `Optional offline download (${sizeText}). Loads in small pieces online.`}
+      </div>
+    </div>
+    ${saved
+      ? `<button class="btn ghost sm" data-act="dict-remove">${ICONS.trash} Remove</button>`
+      : `<button class="btn outline sm" data-act="dict-download" ${dictDownloadBusy ? 'disabled' : ''}>${ICONS.download} ${dictDownloadBusy ? 'Saving…' : `Save (${sizeText})`}</button>`}
+  `;
+}
+
+export function drawDictResults() {
+  const container = document.getElementById('dict-results');
+  if (!container) return;
+  if (dictState.loading) {
+    container.innerHTML = `<div class="panel empty-state">Searching dictionary…</div>`;
+    return;
+  }
+  if (dictState.error) {
+    container.innerHTML = `<div class="panel empty-state">${emptyStateSvg('book', 54)}<p style="margin-top:8px">${esc(dictState.error)}</p></div>`;
+    return;
+  }
+  if (!dictState.searched || !dictQuery.trim()) {
+    container.innerHTML = `
+      <div class="panel empty-state">
+        ${emptyStateSvg('book', 56)}
+        <p style="margin-top:8px">Search in Persian (e.g. ${richText('کتاب')}, ${richText('آب')}) or English (e.g. water, book).</p>
+        <p class="tr" style="font-size:12.5px;margin-top:4px">Handles ی/ي, ک/ك, half-spaces, and vowel marks automatically. Text-only reference (no audio).</p>
+      </div>`;
+    return;
+  }
+  if (!dictState.results.length) {
+    container.innerHTML = `
+      <div class="panel empty-state">
+        ${emptyStateSvg('search', 54)}
+        <p style="margin-top:8px">No dictionary entries match “${esc(dictQuery)}”.</p>
+      </div>`;
+    return;
+  }
+  container.innerHTML = `
+    <div class="tr" style="margin-bottom:10px;font-size:13px">
+      ${dictState.total}${dictState.total >= 40 ? '+' : ''} ${dictState.total === 1 ? 'entry' : 'entries'} · ${dictState.mode === 'fa' ? 'Persian → English' : 'English → Persian'}
+    </div>
+    <div class="dict-list">
+      ${dictState.results.map((e) => `
+        <article class="dict-entry">
+          <div class="dict-entry-head">
+            ${faSpan(e.word, 'dict-fa')}
+            ${e.pos ? `<span class="tag">${esc(e.pos)}</span>` : ''}
+          </div>
+          ${e.tr ? `<div class="tr" style="font-size:13px;margin-top:2px">${esc(e.tr)}</div>` : ''}
+          <ol class="dict-meanings">
+            ${(e.meanings || []).map((m) => `<li>${esc(m)}</li>`).join('')}
+          </ol>
+          ${e.example ? `
+            <div class="dict-ex">
+              ${faSpan(e.example[0], 'dict-ex-fa')}
+              <div class="tr" style="font-size:12.5px">${esc(e.example[1])}</div>
+            </div>
+          ` : ''}
+        </article>
+      `).join('')}
+    </div>
+  `;
+}
+
 export function renderLexicon() {
   const fCount = activeFilterCount();
+
+  if (lexTab === 'dict') {
+    setTimeout(async () => {
+      await loadDictManifest();
+      drawDictBanner();
+      if (dictQuery.trim() && !dictState.results.length && !dictState.loading) {
+        runDictSearch(dictQuery);
+      } else {
+        drawDictResults();
+      }
+    }, 0);
+    return `
+      <div class="stage-inner enter">
+        <div class="page-head">
+          <h1 class="page-title">Lexicon</h1>
+        </div>
+        ${renderSubTabs()}
+        <div class="panel dict-offline-bar" id="dict-offline-bar"></div>
+        <div class="search-row">
+          <div class="search-wrap">
+            ${ICONS.search}
+            <input class="input" id="dict-search" type="search" value="${esc(dictQuery)}" placeholder="Search Persian or English dictionary…" aria-label="Search dictionary" autocomplete="off">
+          </div>
+        </div>
+        <div id="dict-results"></div>
+        <p class="dict-credit">
+          Dictionary definitions from <a href="https://en.wiktionary.org/" target="_blank" rel="noopener noreferrer">Wiktionary</a>
+          via <a href="https://kaikki.org/dictionary/Persian/index.html" target="_blank" rel="noopener noreferrer">kaikki.org</a>,
+          licensed under <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>.
+          Filtered for family-friendly learning; no audio or TTS.
+        </p>
+      </div>
+    `;
+  }
 
   if (lexTab === 'stems') {
     return `
@@ -295,7 +449,7 @@ export function drawLexiconResults() {
   });
 
   if (!rows.length) {
-    container.innerHTML = `<div class="panel empty-state">No matches found. Try clearing your filters or searching in English.</div>`;
+    container.innerHTML = `<div class="panel empty-state">${emptyStateSvg('search', 54)}<p style="margin-top:8px">No matches found. Try clearing your filters or searching in English.</p></div>`;
     return;
   }
 

@@ -105,7 +105,7 @@ export function openSheet(html, { dismissible = true, ariaLabel = 'Details', onC
   }
   $('#sheet-root').appendChild(backdrop);
   const firstBtn = backdrop.querySelector('button, input, select');
-  if (firstBtn) setTimeout(() => firstBtn.focus(), 40);
+  if (firstBtn) setTimeout(() => firstBtn.focus({ preventScroll: true }), 40);
 }
 
 export function closeSheet({ silent = false } = {}) {
@@ -128,5 +128,43 @@ export function celebratePetals() {
     p.style.animationDuration = `${1.8 + Math.random() * 1.0}s`;
     document.body.appendChild(p);
     setTimeout(() => p.remove(), 3200);
+  }
+}
+
+/**
+ * Scale Persian unit-icon words inside fixed-width tiles (.unit-row-glyph, .hero-fa)
+ * by rendered bounding-box width & height so no word ever clips, wraps, or overflows.
+ */
+export function fitUnitGlyphs(root = document) {
+  if (typeof window === 'undefined' || !root?.querySelectorAll) return;
+  const tiles = root.querySelectorAll('.unit-row-glyph, .hero-fa');
+  for (const tile of tiles) {
+    const textEl = tile.querySelector('.glyph-text');
+    if (!textEl) continue;
+    if (tile.clientWidth <= 0 || tile.clientHeight <= 0) continue;
+
+    textEl.style.fontSize = '';
+    const tileStyle = getComputedStyle(tile);
+    const padX = (parseFloat(tileStyle.paddingLeft) || 0) + (parseFloat(tileStyle.paddingRight) || 0);
+    const padY = (parseFloat(tileStyle.paddingTop) || 0) + (parseFloat(tileStyle.paddingBottom) || 0);
+    const availW = Math.max(8, tile.clientWidth - padX - 2);
+    const availH = Math.max(8, tile.clientHeight - padY - 1);
+
+    const baseSize = parseFloat(getComputedStyle(textEl).fontSize) || 19;
+    let rect = textEl.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) continue;
+
+    let ratio = Math.min(1, availW / rect.width, availH / rect.height);
+    if (ratio < 1) {
+      let nextSize = Math.floor(baseSize * ratio * 10) / 10;
+      textEl.style.fontSize = `${Math.max(8, nextSize)}px`;
+      // Second pass handles sub-pixel font rounding after resizing
+      rect = textEl.getBoundingClientRect();
+      if (rect.width > availW || rect.height > availH) {
+        const fix = Math.min(availW / rect.width, availH / rect.height);
+        nextSize = Math.floor(nextSize * fix * 10) / 10;
+        textEl.style.fontSize = `${Math.max(7.5, nextSize)}px`;
+      }
+    }
   }
 }

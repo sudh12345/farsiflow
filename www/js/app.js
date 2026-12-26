@@ -15,20 +15,23 @@ import {
 } from './audio.js';
 import { unlockAudio, playTap, playTab, haptic } from './feedback.js';
 import { routeBackAction } from './back.js';
-import { ICONS, $, esc, toast, openSheet, closeSheet, isSheetOpen, progressRing } from './ui.js';
+import { ICONS, $, esc, toast, openSheet, closeSheet, isSheetOpen, progressRing, fitUnitGlyphs } from './ui.js';
 import {
   renderLearn, setSelectedLevel, toggleUnitExpanded,
   showUnitNoteSheet, showUnitDialogueSheet, showHistorySheet, showOnboardingSheet
 } from './views/learn.js';
+import { showPoetsSheet, showPoetDetailSheet } from './views/poets.js';
 import {
   renderScript, getScriptMode, setActiveChar, setScriptMode, showLetterSheet,
-  pickJoinAnswer, nextJoinRound, pickSpecialQuiz, resetSpecialQuiz
+  pickJoinAnswer, nextJoinRound, startJoinSet, pickSpecialQuiz, resetSpecialQuiz
 } from './views/script.js';
 import { renderStudio, isDeckOpen, startDeck, closeDeck, flipDeckCard, rateDeckCard, autoPlayDeckFront } from './views/studio.js';
 import {
   renderLexicon, drawLexiconResults, getLexTab, setLexTab,
-  setLexQuery, showMoreLex, showLexFilterSheet, showLexDetailSheet
+  setLexQuery, showMoreLex, showLexFilterSheet, showLexDetailSheet,
+  runDictSearch, drawDictBanner, setDictDownloadState
 } from './views/lexicon.js';
+import { downloadDictionary, removeDictionary } from './dict.js';
 import {
   isLessonOpen, getActiveLesson, startLessonSession, startPracticeSession,
   beginExercises, selectOption, pickTile, removeTile, tapMatch,
@@ -165,6 +168,7 @@ function render({ preserveScroll = true } = {}) {
   } else {
     main.scrollTop = tabScroll[activeTab] || 0;
   }
+  fitUnitGlyphs(main);
 }
 
 function switchTab(tab, { push = true } = {}) {
@@ -266,6 +270,12 @@ function bindEvents() {
       case 'show-history':
         showHistorySheet();
         break;
+      case 'show-poets':
+        showPoetsSheet();
+        break;
+      case 'poet-detail':
+        showPoetDetailSheet(el.getAttribute('data-poet'));
+        break;
       case 'open-script-mode':
         setScriptMode(el.getAttribute('data-mode'));
         switchTab('script');
@@ -319,6 +329,10 @@ function bindEvents() {
         setScriptMode(el.getAttribute('data-mode'));
         syncHash({ push: false });
         render({ preserveScroll: false });
+        break;
+      case 'join-set':
+        startJoinSet(Number(el.getAttribute('data-set')));
+        render({ preserveScroll: true });
         break;
       case 'join-pick': {
         const word = el.getAttribute('data-word');
@@ -385,6 +399,31 @@ function bindEvents() {
       case 'lex-more':
         showMoreLex();
         drawLexiconResults();
+        break;
+      case 'dict-download': {
+        setDictDownloadState(true, 0, 1);
+        drawDictBanner();
+        try {
+          const res = await downloadDictionary((done, total) => {
+            setDictDownloadState(true, done, total);
+            drawDictBanner();
+          });
+          setDictDownloadState(false, 0, 0);
+          drawDictBanner();
+          toast(res.failed === 0
+            ? 'Dictionary saved offline.'
+            : `Saved ${res.downloaded}/${res.total} files. Try again when online.`);
+        } catch (err) {
+          setDictDownloadState(false, 0, 0);
+          drawDictBanner();
+          toast(err.message || 'Could not save dictionary right now.');
+        }
+        break;
+      }
+      case 'dict-remove':
+        await removeDictionary();
+        drawDictBanner();
+        toast('Offline dictionary removed.');
         break;
       case 'toggle-star': {
         const id = el.getAttribute('data-id');
@@ -484,10 +523,15 @@ function bindEvents() {
     }
   });
 
+  let dictTimer = null;
   document.addEventListener('input', (e) => {
     if (e.target.id === 'lex-search') {
       setLexQuery(e.target.value);
       drawLexiconResults();
+    } else if (e.target.id === 'dict-search') {
+      const val = e.target.value;
+      clearTimeout(dictTimer);
+      dictTimer = setTimeout(() => runDictSearch(val), 160);
     }
   });
 
@@ -553,23 +597,22 @@ function registerServiceWorker() {
   });
 }
 
-async function init() {
-  applyTheme();
-  purgeLegacyAudioCache();
-  parseRoute();
-  bindEvents();
-  registerServiceWorker();
+function hideSplash() {
+  const sp = document.getElementById('app-splash');
+  if (!sp) return;
+  sp.classList.add('hide');
+  setTimeout(() => sp.remove(), 260);
+}
 
-  $('#main').innerHTML = `<div class="stage-inner"><div class="panel empty-state">Loading FarsiFlow…</div></div>`;
-
-  try {
-    await Promise.all([loadData(), loadAudioManifest()]);
-    syncHash({ push: false });
-    render({ preserveScroll: false });
-    if (!state.onboarded) {
-      showOnboardingSheet();
-    }
-  } catch {
+function showSplashError() {
+  const sp = document.getElementById('app-splash');
+  if (sp) {
+    sp.classList.add('is-error');
+    const msg = sp.querySelector('.splash-status');
+    if (msg) msg.textContent = "Couldn't load your lessons right now. Please check your connection and try again.";
+    const retry = sp.querySelector('.splash-retry');
+    if (retry) retry.hidden = false;
+  } else {
     $('#main').innerHTML = `
       <div class="stage-inner">
         <div class="panel empty-state">
@@ -578,6 +621,44 @@ async function init() {
           <button class="btn" onclick="location.reload()">Try again</button>
         </div>
       </div>`;
+  }
+}
+
+async function init() {
+  applyTheme();
+  purgeLegacyAudioCache();
+  parseRoute();
+  bindEvents();
+  registerServiceWorker();
+
+  // Keep Android system bars & theme-color synced when OS switches dark/light in Auto mode
+  try {
+    const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
+    mq?.addEventListener?.('change', () => {
+      if (state.set.theme === 'auto') applyTheme();
+    });
+  } catch { /* ignore */ }
+
+  // Re-measure unit glyph tiles once Vazirmatn finishes loading or viewport resizes
+  if (document.fonts?.ready) {
+    document.fonts.ready.then(() => fitUnitGlyphs($('#main')));
+  }
+  let resizeRaf = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => fitUnitGlyphs($('#main')));
+  });
+
+  try {
+    await Promise.all([loadData(), loadAudioManifest()]);
+    syncHash({ push: false });
+    render({ preserveScroll: false });
+    hideSplash();
+    if (!state.onboarded) {
+      showOnboardingSheet();
+    }
+  } catch {
+    showSplashError();
   }
 }
 

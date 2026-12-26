@@ -62,7 +62,7 @@ jobs:
           path: |
             .cache/piper
             .cache/audio
-          key: farsiflow-tts-v3-${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'www/data/reference.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
+          key: farsiflow-tts-v3-${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'www/data/reference.json', 'www/data/poets.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
           restore-keys: |
             farsiflow-tts-v3-${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}-
 
@@ -80,19 +80,20 @@ jobs:
       - name: Stamp service worker cache version & precache list
         run: node scripts/stamp-sw.mjs
 
-      - name: Run offline & SW update browser tests
+      - name: Run offline, SW update & UI browser tests
         run: |
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
           python3 tests/offline_browser_test.py
+          python3 tests/ui_launch_test.py
 
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Copy native Android TTS fallback plugin
+      - name: Copy native Android plugins (TTS & SystemTheme)
         run: |
           mkdir -p android/app/src/main/java/com/farsiflow/app
-          cp android-src/MainActivity.java android-src/NativeTTSPlugin.java android/app/src/main/java/com/farsiflow/app/
+          cp android-src/MainActivity.java android-src/NativeTTSPlugin.java android-src/SystemThemePlugin.java android/app/src/main/java/com/farsiflow/app/
 
       - name: Configure API level 36, versionCode & versionName
         env:
@@ -107,7 +108,51 @@ jobs:
           sed -i -E "s/versionName\s+\"[^\"]+\"/versionName \"${VERSION_NAME}\"/" android/app/build.gradle
 
       - name: Generate Android app icon & splash resources
-        run: npx capacitor-assets generate --android --iconBackgroundColor '#0e7c7b' --splashBackgroundColor '#0e7c7b' --splashBackgroundColorDark '#0f181d'
+        run: npx capacitor-assets generate --android --iconBackgroundColor '#0e7c7b' --splashBackgroundColor '#f6f1e7' --splashBackgroundColorDark '#0f181d'
+
+      - name: Configure light/dark Android system bars & splash backgrounds
+        run: |
+          mkdir -p android/app/src/main/res/values android/app/src/main/res/values-night
+          cat > android/app/src/main/res/values/farsiflow_theme.xml << 'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ff_bg">#f6f1e7</color>
+              <color name="ff_accent">#0e7c7b</color>
+          </resources>
+          EOF
+          cat > android/app/src/main/res/values-night/farsiflow_theme.xml << 'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <color name="ff_bg">#0f181d</color>
+              <color name="ff_accent">#31b5b0</color>
+          </resources>
+          EOF
+          sed -i 's/<item name="colorPrimary">.*<\/item>/<item name="colorPrimary">@color\/ff_accent<\/item>/' android/app/src/main/res/values/styles.xml || true
+          sed -i 's/<item name="android:background">@drawable\/splash<\/item>/<item name="android:windowBackground">@color\/ff_bg<\/item><item name="android:background">@drawable\/splash<\/item>/' android/app/src/main/res/values/styles.xml || true
+          cat > android/app/src/main/res/values-night/styles.xml << 'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <resources>
+              <style name="AppTheme" parent="Theme.AppCompat.DayNight.NoActionBar">
+                  <item name="colorPrimary">@color/ff_accent</item>
+                  <item name="colorPrimaryDark">@color/ff_bg</item>
+                  <item name="colorAccent">@color/ff_accent</item>
+                  <item name="android:windowBackground">@color/ff_bg</item>
+                  <item name="android:statusBarColor">@color/ff_bg</item>
+                  <item name="android:navigationBarColor">@color/ff_bg</item>
+                  <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:windowLightNavigationBar">false</item>
+              </style>
+              <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
+                  <item name="windowSplashScreenBackground">@color/ff_bg</item>
+                  <item name="android:background">@drawable/splash</item>
+                  <item name="android:windowBackground">@color/ff_bg</item>
+                  <item name="android:statusBarColor">@color/ff_bg</item>
+                  <item name="android:navigationBarColor">@color/ff_bg</item>
+                  <item name="android:windowLightStatusBar">false</item>
+                  <item name="android:windowLightNavigationBar">false</item>
+              </style>
+          </resources>
+          EOF
 
       - name: Sync web app & audio bundle to Android
         run: npx cap sync android

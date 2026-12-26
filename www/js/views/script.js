@@ -6,11 +6,17 @@
 import { DB } from '../data.js';
 import { ICONS, esc, faSpan, richText, openSheet, shuffle } from '../ui.js';
 
+const JOIN_SET_SIZE = 10;
+
 let activeChar = 'آ';
 let scriptMode = 'alphabet'; // alphabet | vowels | special | join
-let joinIdx = 0;
+let joinSetIdx = 0;
+let joinQueue = []; // array of indices into DB.ref.letterJoining
+let joinPos = 0;
 let joinPicked = null;
 let joinOpts = [];
+let joinWrongSet = new Set(); // words missed in current set
+let joinDone = false;
 let specialQuiz = null;
 
 export function getScriptMode() {
@@ -23,26 +29,75 @@ export function setActiveChar(ch) {
 
 export function setScriptMode(mode) {
   scriptMode = ['alphabet', 'vowels', 'special', 'join'].includes(mode) ? mode : 'alphabet';
-  if (scriptMode === 'join' && !joinOpts.length) setupJoinRound(joinIdx);
+  if (scriptMode === 'join' && !joinQueue.length) startJoinSet(joinSetIdx);
   if (scriptMode === 'special' && !specialQuiz) setupSpecialQuiz();
 }
 
-function setupJoinRound(idx) {
+export function startJoinSet(setIdx = 0) {
   const list = DB.ref?.letterJoining || [];
   if (!list.length) return;
-  joinIdx = ((idx % list.length) + list.length) % list.length;
+  const totalSets = Math.ceil(list.length / JOIN_SET_SIZE);
+  joinSetIdx = ((Number(setIdx) % totalSets) + totalSets) % totalSets;
+  const start = joinSetIdx * JOIN_SET_SIZE;
+  const end = Math.min(list.length, start + JOIN_SET_SIZE);
+  joinQueue = [];
+  for (let i = start; i < end; i++) joinQueue.push(i);
+  joinPos = 0;
+  joinWrongSet = new Set();
+  joinDone = false;
+  setupJoinCurrent();
+}
+
+function setupJoinCurrent() {
+  const list = DB.ref?.letterJoining || [];
+  if (!list.length || !joinQueue.length) return;
+  if (joinPos >= joinQueue.length) {
+    joinDone = true;
+    joinPicked = null;
+    joinOpts = [];
+    return;
+  }
+  const item = list[joinQueue[joinPos]];
   joinPicked = null;
-  const item = list[joinIdx];
   joinOpts = shuffle([item.word, ...item.distractors]);
 }
 
 export function pickJoinAnswer(word) {
-  if (joinPicked !== null) return;
+  if (joinPicked !== null || joinDone || !joinQueue.length) return;
+  const list = DB.ref?.letterJoining || [];
+  const item = list[joinQueue[joinPos]];
+  if (!item) return;
   joinPicked = word;
+  if (word !== item.word) {
+    joinWrongSet.add(item.word);
+    // Repeat missed words later in the same set so the learner masters them
+    joinQueue.push(joinQueue[joinPos]);
+  }
 }
 
 export function nextJoinRound(step = 1) {
-  setupJoinRound(joinIdx + step);
+  const list = DB.ref?.letterJoining || [];
+  if (!list.length) return;
+  if (!joinQueue.length) {
+    startJoinSet(joinSetIdx);
+    return;
+  }
+  if (step < 0) {
+    if (joinPos > 0) {
+      joinDone = false;
+      joinPos--;
+      setupJoinCurrent();
+    } else {
+      startJoinSet(joinSetIdx - 1);
+    }
+    return;
+  }
+  if (joinDone) {
+    startJoinSet(joinSetIdx + 1);
+    return;
+  }
+  joinPos++;
+  setupJoinCurrent();
 }
 
 function setupSpecialQuiz() {
@@ -297,22 +352,80 @@ function renderSpecialLetters() {
   `;
 }
 
+function renderConnectorChart() {
+  const letters = DB.alphabet || [];
+  const both = letters.filter((l) => l.connectsLeft);
+  const rightOnly = letters.filter((l) => !l.connectsLeft);
+  return `
+    <details class="panel panel-details" style="margin-top:16px">
+      <summary class="details-summary">Letter joining chart (both sides vs. previous only)</summary>
+      <div class="conn-chart">
+        <div class="conn-group">
+          <div class="conn-head">
+            <span class="tag ok">Join on both sides (${both.length})</span>
+            <span class="tr" style="font-size:12.5px">Connect to the letter before and after.</span>
+          </div>
+          <div class="conn-grid" dir="rtl">
+            ${both.map((l) => `<span class="conn-tile" title="${esc(l.name)}"><span class="fa" lang="fa">${esc(l.char)}</span></span>`).join('')}
+          </div>
+        </div>
+        <div class="conn-group">
+          <div class="conn-head">
+            <span class="tag spoken">Previous letter only (${rightOnly.length})</span>
+            <span class="tr" style="font-size:12.5px">7 non-connectors plus ${richText('آ')} (variant of ${richText('ا')}). Never join to the next letter.</span>
+          </div>
+          <div class="conn-grid" dir="rtl">
+            ${rightOnly.map((l) => `<span class="conn-tile non-conn" title="${esc(l.name)}"><span class="fa" lang="fa">${esc(l.char)}</span></span>`).join('')}
+          </div>
+        </div>
+      </div>
+    </details>
+  `;
+}
+
 function renderJoinExercise() {
   const list = DB.ref?.letterJoining || [];
   if (!list.length) return '';
-  if (!joinOpts.length) setupJoinRound(joinIdx);
-  const item = list[joinIdx];
+  if (!joinQueue.length) startJoinSet(joinSetIdx);
+
+  const totalSets = Math.ceil(list.length / JOIN_SET_SIZE);
+  const setStart = joinSetIdx * JOIN_SET_SIZE + 1;
+  const setEnd = Math.min(list.length, (joinSetIdx + 1) * JOIN_SET_SIZE);
+  const difficulty = (len) => (len <= 2 ? 'Easy · 2 letters' : len === 3 ? 'Medium · 3 letters' : `${len} letters`);
+
+  if (joinDone) {
+    const missed = joinWrongSet.size;
+    const baseCount = setEnd - setStart + 1;
+    const acc = Math.max(0, Math.round(((baseCount - missed) / Math.max(1, baseCount)) * 100));
+    return `
+      <section class="panel" style="text-align:center">
+        <div class="tag ok" style="margin-bottom:8px">Set ${joinSetIdx + 1} of ${totalSets} complete</div>
+        <h3>Nice work!</h3>
+        <p class="panel-desc">Words ${setStart}–${setEnd} of ${list.length} · ${acc}% first-try accuracy${missed ? ` · ${missed} repeated` : ''}</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+          <button class="btn outline" data-act="join-set" data-set="${joinSetIdx}">${ICONS.rotate} Replay set</button>
+          <button class="btn" data-act="join-set" data-set="${(joinSetIdx + 1) % totalSets}">Next set ${ICONS.arrowRight}</button>
+        </div>
+      </section>
+      ${renderConnectorChart()}
+    `;
+  }
+
+  const item = list[joinQueue[joinPos]];
   const isRight = joinPicked === item.word;
+  const pct = Math.round((joinPos / Math.max(1, joinQueue.length)) * 100);
+  const isRetry = joinPos >= (setEnd - setStart + 1);
 
   return `
     <section class="panel">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
         <div>
           <h3>Join the Letters</h3>
-          <p class="panel-desc" style="margin-bottom:0">Read right to left and choose the connected word.</p>
+          <p class="panel-desc" style="margin-bottom:0">Set ${joinSetIdx + 1}/${totalSets} · ${esc(difficulty(item.parts.length))}${isRetry ? ' · Retry' : ''}</p>
         </div>
-        <span class="tag accent">${joinIdx + 1}/${list.length}</span>
+        <span class="tag accent">${joinPos + 1}/${joinQueue.length}</span>
       </div>
+      <div class="progress-track" style="margin-bottom:14px"><div class="progress-fill" style="width:${pct}%"></div></div>
 
       <div class="join-stage" dir="rtl" aria-label="Isolated letters to connect">
         ${item.parts.map((ch, idx) => `
@@ -337,7 +450,7 @@ function renderJoinExercise() {
         <div class="example-bar" style="margin-top:16px">
           <div style="min-width:0">
             <div style="font-weight:700;color:${isRight ? 'var(--ok)' : 'var(--bad)'};margin-bottom:2px">
-              ${isRight ? 'Correct' : 'Look at the joining gaps:'}
+              ${isRight ? 'Correct' : 'Missed — we will repeat this word shortly:'}
             </div>
             <div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap">
               ${faSpan(item.word, '')}
@@ -351,9 +464,16 @@ function renderJoinExercise() {
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px">
         <button class="btn outline" data-act="join-prev">${ICONS.arrowLeft} Previous</button>
-        <button class="btn" data-act="join-next">Next ${ICONS.arrowRight}</button>
+        <button class="btn" data-act="join-next" ${joinPicked ? '' : ''}>${joinPos + 1 >= joinQueue.length ? 'Finish set' : 'Next'} ${ICONS.arrowRight}</button>
+      </div>
+
+      <div class="join-set-strip" aria-label="Choose word set">
+        ${Array.from({ length: totalSets }, (_, s) => `
+          <button class="chip sm-chip ${s === joinSetIdx ? 'active' : ''}" data-act="join-set" data-set="${s}">${s + 1}</button>
+        `).join('')}
       </div>
     </section>
+    ${renderConnectorChart()}
   `;
 }
 

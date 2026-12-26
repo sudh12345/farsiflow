@@ -12,6 +12,7 @@ import {
   $, ICONS, esc, faSpan, richText, registerTag, shuffle,
   openSheet, closeSheet, celebratePetals, playToneOk, playToneBad
 } from '../ui.js';
+import { vocabArtSvg, completeArtSvg } from '../art.js';
 
 const FA_KB_ROWS = [
   ['ض', 'ص', 'ث', 'ق', 'ف', 'غ', 'ع', 'ه', 'خ', 'ح', 'ج', 'چ'],
@@ -106,9 +107,12 @@ function showWarmup() {
           <div class="teach-row">
             <button class="audio-btn" data-act="say-text" data-fa="${esc(it.fa)}" aria-label="Listen">${ICONS.volume}</button>
             <button class="audio-btn slow" data-act="say-text" data-fa="${esc(it.fa)}" data-slow="1" title="Slow playback">0.7×</button>
-            <div class="teach-fa">
-              ${faSpan(it.fa, L.type === 's' ? '' : 'ex-fa-lg')}
-              <div class="tr">${esc(it.tr)} ${registerTag(it.register)}</div>
+            <div class="teach-fa" style="display:flex;align-items:center;gap:10px">
+              ${vocabArtSvg(it.fa, 30) || ''}
+              <div>
+                ${faSpan(it.fa, L.type === 's' ? '' : 'ex-fa-lg')}
+                <div class="tr">${esc(it.tr)} ${registerTag(it.register)}</div>
+              </div>
             </div>
             <div class="teach-en">${esc(it.en)}${it.note ? `<div class="tr" style="font-size:12px">${richText(it.note)}</div>` : ''}</div>
           </div>
@@ -471,6 +475,7 @@ function finishSession() {
   renderHead();
   $('#lesson-body').innerHTML = `
     <div class="summary-wrap enter">
+      <div style="margin-bottom:10px">${completeArtSvg(88)}</div>
       <div class="tag ok" style="margin-bottom:12px">Session Complete</div>
       <h2 class="summary-title">${session.practice ? 'Practice Complete' : 'Lesson Complete'}</h2>
       <p class="tr" style="font-size:15px">${richText(session.practice ? session.lesson.title : `${DB.units[session.lesson.ui].title} · ${session.lesson.t}`)}</p>

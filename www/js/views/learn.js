@@ -9,6 +9,7 @@
 import { DB } from '../data.js';
 import { state, todayCount } from '../state.js';
 import { ICONS, esc, faSpan, richText, openSheet, progressRing } from '../ui.js';
+import { levelMotifSvg, historyEraSvg } from '../art.js';
 
 let selectedLevel = null; // null = auto (next incomplete lesson's level)
 let expandedUnits = new Set();
@@ -84,7 +85,7 @@ export function renderLearn() {
           </div>
         </div>
         <div class="hero-fa" aria-hidden="true">
-          <span class="fa" lang="fa" dir="rtl">${esc(nextUnit.icon)}</span>
+          <span class="glyph-text fa" lang="fa" dir="rtl">${esc(nextUnit.icon)}</span>
         </div>
       </section>
 
@@ -98,9 +99,12 @@ export function renderLearn() {
 
       <section aria-label="${esc(lv.code)} ${esc(lv.name)} units">
         <div class="level-banner" style="--c:${lv.accent}">
-          <div>
-            <h2>${esc(lv.code)} · ${esc(lv.name)}</h2>
-            <p>${esc(lv.desc)}</p>
+          <div style="display:flex;align-items:center;gap:12px;min-width:0">
+            <div class="level-motif" aria-hidden="true">${levelMotifSvg(activeLvl, 38)}</div>
+            <div style="min-width:0">
+              <h2>${esc(lv.code)} · ${esc(lv.name)}</h2>
+              <p>${esc(lv.desc)}</p>
+            </div>
           </div>
           <div class="level-meta">
             <span>${st.done}/${st.total}</span>
@@ -117,7 +121,7 @@ export function renderLearn() {
             return `
               <article class="unit-row ${isOpen ? 'open' : ''} ${allDone ? 'complete' : ''}" style="--c:${lv.accent}">
                 <button class="unit-row-head" data-act="toggle-unit" data-unit="${u.index}" aria-expanded="${isOpen}">
-                  <span class="unit-row-glyph fa" lang="fa" dir="rtl" aria-hidden="true">${esc(u.icon)}</span>
+                  <span class="unit-row-glyph" aria-hidden="true"><span class="glyph-text fa" lang="fa" dir="rtl">${esc(u.icon)}</span></span>
                   <span class="unit-row-meta">
                     <span class="unit-row-title">${displayNums[u.index]}. ${richText(u.title)}</span>
                     <span class="unit-row-sub">${uDone}/${uTotal} lessons${u.kind === 'letters' ? ' · Script' : ''}</span>
@@ -150,6 +154,7 @@ export function renderLearn() {
       </section>
 
       <footer class="journey-foot">
+        <button class="text-link" data-act="show-poets">${ICONS.sparkles} Poets</button>
         <button class="text-link" data-act="show-history">${ICONS.book} History of Persian</button>
       </footer>
     </div>
@@ -218,14 +223,19 @@ export function showHistorySheet() {
   openSheet(`
     <h3>History of Persian</h3>
     <div class="history-list">
-      ${items.map((h) => `
+      ${items.map((h, i) => `
         <div class="history-item">
-          <div class="history-head">
-            <strong>${esc(h.era)}</strong>
-            <span class="tag accent">${esc(h.period)}</span>
+          <div style="display:flex;align-items:flex-start;gap:12px">
+            <div style="flex:none">${historyEraSvg(i, 36)}</div>
+            <div style="flex:1;min-width:0">
+              <div class="history-head">
+                <strong>${esc(h.era)}</strong>
+                <span class="tag accent">${esc(h.period)}</span>
+              </div>
+              <div class="tr" style="font-size:12.5px;margin-bottom:4px">Script: ${richText(h.script)}</div>
+              <p style="font-size:13.5px;color:var(--ink-secondary);line-height:1.5">${richText(h.summary)}</p>
+            </div>
           </div>
-          <div class="tr" style="font-size:12.5px;margin-bottom:4px">Script: ${richText(h.script)}</div>
-          <p style="font-size:13.5px;color:var(--ink-secondary);line-height:1.5">${richText(h.summary)}</p>
         </div>
       `).join('')}
     </div>

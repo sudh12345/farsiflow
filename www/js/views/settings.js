@@ -105,6 +105,7 @@ export function renderSettings() {
         ${hasPacks ? `
           ${packRow('script', 'Script Lab')}
           ${DB.levels.map((lv, i) => packRow(String(i), `${lv.code} · ${lv.name}`)).join('')}
+          ${packRow('poets', 'Classical Poets')}
         ` : `
           <p class="tr" style="font-size:13.5px">Audio downloads become available on the live site and mobile app.</p>
         `}

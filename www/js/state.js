@@ -161,6 +161,12 @@ export function resetState() {
   applyTheme();
 }
 
+export function isDarkThemeActive() {
+  if (state.set.theme === 'dark') return true;
+  if (state.set.theme === 'light') return false;
+  return typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+}
+
 export function applyTheme() {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
@@ -169,6 +175,32 @@ export function applyTheme() {
   } else {
     root.setAttribute('data-theme', state.set.theme);
   }
+  const dark = isDarkThemeActive();
+  const bgColor = dark ? '#0f181d' : '#f6f1e7';
+
+  // Keep browser chrome / PWA status bar matched to the active app background
+  const metas = document.querySelectorAll('meta[name="theme-color"]');
+  if (metas.length) {
+    if (state.set.theme === 'auto' && metas.length >= 2) {
+      metas[0].setAttribute('media', '(prefers-color-scheme: light)');
+      metas[0].setAttribute('content', '#f6f1e7');
+      metas[1].setAttribute('media', '(prefers-color-scheme: dark)');
+      metas[1].setAttribute('content', '#0f181d');
+    } else {
+      metas.forEach((m) => {
+        m.removeAttribute('media');
+        m.setAttribute('content', bgColor);
+      });
+    }
+  }
+
+  // Sync Android status bar & navigation bar via Capacitor native bridge
+  try {
+    const sysTheme = window.Capacitor?.Plugins?.SystemTheme;
+    if (sysTheme?.setTheme) {
+      sysTheme.setTheme({ isDark: dark, bgColor });
+    }
+  } catch { /* web environment */ }
 }
 
 export function currentStreak() {

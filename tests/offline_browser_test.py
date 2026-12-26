@@ -65,7 +65,7 @@ def collect_expected_shell_urls(www_dir: Path) -> list[str]:
     rels: list[str] = []
     for root, dirs, files in os.walk(www_dir):
         root_path = Path(root)
-        dirs[:] = sorted(d for d in dirs if not d.startswith(".") and not (root_path == www_dir and d == "audio"))
+        dirs[:] = sorted(d for d in dirs if not d.startswith(".") and not (root_path == www_dir and d in ("audio", "dict")))
         for fname in sorted(files):
             if fname.startswith("."):
                 continue
@@ -128,6 +128,7 @@ MIME = {
     ".svg": "image/svg+xml",
     ".png": "image/png",
     ".jpg": "image/jpeg",
+    ".webp": "image/webp",
     ".mp3": "audio/mpeg",
     ".wav": "audio/wav",
     ".woff2": "font/woff2",

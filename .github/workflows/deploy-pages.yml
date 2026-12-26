@@ -48,7 +48,7 @@ jobs:
           path: |
             .cache/piper
             .cache/audio
-          key: farsiflow-pages-piper-v3-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'www/data/reference.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
+          key: farsiflow-pages-piper-v3-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'www/data/reference.json', 'www/data/poets.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
           restore-keys: |
             farsiflow-pages-piper-v3-
 
@@ -63,11 +63,12 @@ jobs:
       - name: Stamp service worker cache version & precache list
         run: node scripts/stamp-sw.mjs
 
-      - name: Run offline & SW update browser tests
+      - name: Run offline, SW update & UI browser tests
         run: |
           python3 -m pip install playwright
           python3 -m playwright install --with-deps chromium
           python3 tests/offline_browser_test.py
+          python3 tests/ui_launch_test.py
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5

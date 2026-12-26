@@ -102,6 +102,16 @@ function loadItems() {
       for (const ex of g.examples || []) add(ex.fa, 'sentence', '2');
     }
   }
+  const poetsPath = path.join(ROOT, 'www/data/poets.json');
+  if (fs.existsSync(poetsPath)) {
+    packs.poets = new Set();
+    const poets = JSON.parse(fs.readFileSync(poetsPath, 'utf8'));
+    for (const p of poets) {
+      for (const c of p.couplets || []) {
+        add(c.fa, 'sentence', 'poets');
+      }
+    }
+  }
 
   let list = [...map.values()];
   if (LIMIT > 0) list = list.slice(0, LIMIT);

@@ -18,7 +18,7 @@ const SW_PATH = path.join(WWW, 'sw.js');
 function collectFiles(dir, out = []) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (ent.name.startsWith('.')) continue;
-    if (dir === WWW && (ent.name === 'sw.js' || ent.name === 'audio')) continue;
+    if (dir === WWW && (ent.name === 'sw.js' || ent.name === 'audio' || ent.name === 'dict')) continue;
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) collectFiles(full, out);
     else if (ent.isFile()) out.push(full);

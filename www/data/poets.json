@@ -1,0 +1,361 @@
+[
+  {
+    "id": "rudaki",
+    "name": "Rudaki",
+    "faName": "رودکی",
+    "fullName": "Abu Abd-Allah Ja'far ibn Muhammad Rudaki Samarqandi",
+    "dates": "c. 858–941 CE",
+    "datesNote": "Birth year approximate; Encyclopaedia Iranica gives ca. 243/858 – 329/941.",
+    "era": "Samanid era · Khorasan / Transoxiana",
+    "tagline": "Often called the father of New Persian verse",
+    "bio": "Born in the village of Banoj near Samarkand and Bukhara, Rudaki served at the Samanid court in Bukhara as a poet and musician. Only a small fraction of his vast output survives today, including fragments of his verse rendering of Kalila wa Demna. Later biographers wrote that he was blind and memorized the Qur'an as a child, though scholars note early life details are scarce and mixed with tradition.",
+    "facts": [
+      "Celebrated as the earliest major master of New Persian lyric and court poetry under the Samanids.",
+      "Played the chang (Persian harp) and set his own poems to music.",
+      "Legend says his poem 'The Scent of the Muliyan River' moved the Samanid emir to return immediately to Bukhara without even putting on his riding boots (traditional anecdote recorded later).",
+      "Only a small part of his reported output survives — notably his lost verse Kalila wa Demna survives only in scattered lines."
+    ],
+    "works": [
+      "Divan (surviving odes, fragments, and short poems)",
+      "Kalila wa Demna (verse adaptation — mostly lost)",
+      "Sindbad-nama (attributed — lost)"
+    ],
+    "artwork": {
+      "src": "assets/poets/rudaki.webp",
+      "credit": "Folio from Chahar Maqale (Nizami Aruzi), Herat, 1431 — Turkish and Islamic Arts Museum (TIEM 1954), via Wikimedia Commons",
+      "license": "Public domain",
+      "note": "Artistic depiction from a 15th-century manuscript — not a contemporary portrait."
+    },
+    "sourceUrl": "https://www.iranicaonline.org/articles/rudaki/",
+    "couplets": [
+      {
+        "fa": "بویِ جویِ مولیان آیَد هَمی / یادِ یارِ مهربان آیَد هَمی",
+        "tr": "Buy-e juy-e muliyān āyad hami / Yād-e yār-e mehrabān āyad hami",
+        "en": "The scent of the Muliyan stream comes to me now; the memory of a kind friend comes to me now.",
+        "poemTitle": "Qasideh 121 (Buy-e Juy-e Muliyan)",
+        "sourceUrl": "https://ganjoor.net/roodaki/baghimande/sh121"
+      },
+      {
+        "fa": "به روزِ نیکِ کسان گفت: تا، تو غم نخوری! / بسا کسا که به روزِ تو آرزومند است",
+        "tr": "Be ruz-e nik-e kasān goft tā to gham nakhori / Basā kasā ke be ruz-e to ārezumand ast",
+        "en": "Time told me: do not grieve over the good fortune of others — many people wish for a day like yours.",
+        "poemTitle": "Fragment 18 (Zamaneh)",
+        "sourceUrl": "https://ganjoor.net/roodaki/baghimande/sh18"
+      }
+    ]
+  },
+  {
+    "id": "ferdowsi",
+    "name": "Ferdowsi",
+    "faName": "فردوسی",
+    "fullName": "Abu'l-Qasem Ferdowsi Tusi",
+    "dates": "c. 940–1019 or 1025 CE",
+    "datesNote": "Exact death year disputed: Encyclopaedia Iranica lists 410 or 416 AH (1019 or 1025 CE).",
+    "era": "Samanid / Ghaznavid era · Tus",
+    "tagline": "Author of the Shahnameh, the Persian national epic",
+    "bio": "Born into a landowning family near Tus in Khorasan, Ferdowsi spent decades turning ancient Iranian myths, legends, and royal chronicles into the monumental Shahnameh ('Book of Kings'), completed around 1010 CE. Written largely in pure Persian with very few Arabic loanwords, the epic preserved Iran's pre-Islamic memory for future generations. Later stories about a bitter clash with Sultan Mahmud of Ghazni and a satirical poem (Hajw-nama) include legendary elements debated by historians.",
+    "facts": [
+      "Completed the Shahnameh around 1010 CE — roughly 50,000 rhyming couplets spanning mythical, heroic, and historical kings.",
+      "Built on earlier New Persian prose retellings, notably a version completed in 957 CE in Tus.",
+      "Helped cement New Persian as a durable literary language after the Arab conquest.",
+      "Later tales claiming Sultan Mahmud underpaid him in silver instead of gold are widely circulated in tradition, though exact details are disputed."
+    ],
+    "works": [
+      "Shahnameh (The Book of Kings, c. 1010 CE)"
+    ],
+    "artwork": {
+      "src": "assets/poets/ferdowsi.webp",
+      "credit": "Folio from Khavarannama (ibn Husam al-Din), 1476–1486, via Wikimedia Commons",
+      "license": "Public domain",
+      "note": "Artistic depiction from a 15th-century manuscript — not a contemporary portrait."
+    },
+    "sourceUrl": "https://www.iranicaonline.org/articles/ferdowsi/",
+    "couplets": [
+      {
+        "fa": "به نام خداوندِ جان و خرد / کز این برتر، اندیشه، بر نگذرد",
+        "tr": "Be nām-e khodāvand-e jān o kherad / Kaz in bartar andishe bar nagzarad",
+        "en": "In the name of the Lord of life and wisdom, beyond whom thought cannot pass.",
+        "poemTitle": "Shahnameh — Opening",
+        "sourceUrl": "https://ganjoor.net/ferdousi/shahname/aghaz/sh1"
+      },
+      {
+        "fa": "توانا بُوَد هر که دانا بُوَد / ز دانش، دل پیر، بُرنا بود",
+        "tr": "Tavānā bovad har ke dānā bovad / Ze dānesh del-e pir bornā bovad",
+        "en": "Whoever is wise is strong; through knowledge, even an old heart stays young.",
+        "poemTitle": "Shahnameh — In Praise of Wisdom",
+        "sourceUrl": "https://ganjoor.net/ferdousi/shahname/aghaz/sh1"
+      }
+    ]
+  },
+  {
+    "id": "khayyam",
+    "name": "Omar Khayyam",
+    "faName": "خیام",
+    "fullName": "Abu'l-Fath Omar ibn Ibrahim Khayyam Nishapuri",
+    "dates": "c. 1048–1123 or 1131 CE",
+    "datesNote": "Both birth and death dates are disputed in historical sources (Iranica gives ca. 439/1048 – ca. 517/1123; some chronicles give 1131/1132).",
+    "era": "Seljuk era · Nishapur",
+    "tagline": "Mathematician, astronomer, and master of the ruba'i",
+    "bio": "During his own lifetime, Omar Khayyam of Nishapur was best known as a brilliant mathematician, philosopher, and astronomer who solved cubic equations geometrically and helped reform the Jalali solar calendar for the Seljuk court. The Persian quatrains (robāʿiyāt) made famous globally by Edward FitzGerald in 1859 only begin appearing in surviving manuscripts nearly a century after his death, and scholars agree many attributed quatrains were written by other hands.",
+    "facts": [
+      "Solved fourteen classes of cubic equations using intersecting conic sections in his treatise on algebra.",
+      "Contributed to the Seljuk Jalali calendar, one of the most accurate solar calendars of the medieval world.",
+      "Only a small core of quatrains can be securely traced to him; hundreds more were attributed to him over later centuries.",
+      "The famous legend of the 'three schoolfriends' (Khayyam, Nizam al-Molk, and Hasan Sabbah) is chronologically implausible and considered a myth by historians."
+    ],
+    "works": [
+      "Treatise on Demonstration of Problems of Algebra",
+      "Commentary on Euclid's Elements (1077 CE)",
+      "Robāʿiyāt (attributed Persian quatrains)"
+    ],
+    "artwork": {
+      "src": "assets/poets/khayyam.webp",
+      "credit": "Illuminated manuscript page of the Rubaiyat by William Morris & Edward Burne-Jones, 1870s, via Wikimedia Commons",
+      "license": "Public domain",
+      "note": "Artistic illustration from a 19th-century manuscript — not a portrait of Khayyam."
+    },
+    "sourceUrl": "https://www.iranicaonline.org/articles/khayyam-omar/",
+    "couplets": [
+      {
+        "fa": "چون عهده نمی‌شود کسی فردا را / حالی خوش دار این دلِ پر سودا را",
+        "tr": "Chun ohde nemishavad kasi fardā rā / Hāli khosh dār in del-e por-sowdā rā",
+        "en": "Since no one can promise tomorrow, keep this longing heart glad right now.",
+        "poemTitle": "Ruba'i 2 (attributed)",
+        "sourceUrl": "https://ganjoor.net/khayyam/robaee/sh2"
+      },
+      {
+        "fa": "ضایع مکن این دم ار دلت شیدا نیست / کاین باقی عمر را بها پیدا نیست",
+        "tr": "Zāye‘ makon in dam ar delat sheydā nist / K-in bāqi-ye omr rā bahā peydā nist",
+        "en": "Do not waste this breath even if your heart is restless, for the rest of life has no price you can buy back.",
+        "poemTitle": "Ruba'i 10 (attributed)",
+        "sourceUrl": "https://ganjoor.net/khayyam/robaee/sh10"
+      }
+    ]
+  },
+  {
+    "id": "nizami",
+    "name": "Nizami Ganjavi",
+    "faName": "نظامی",
+    "fullName": "Jamal al-Din Abu Muhammad Ilyas ibn Yusuf Nizami",
+    "dates": "c. 1141–1209 CE",
+    "datesNote": "Exact birth and death dates are approximate; Encyclopaedia Iranica cites 1141–1209.",
+    "era": "12th century · Ganja",
+    "tagline": "Master of Persian romantic narrative poetry",
+    "bio": "Living almost his entire life in Ganja (in modern-day Azerbaijan), Nizami elevated Persian narrative romance into high psychological art. Rather than seeking fame at distant courts, he wrote richly layered stories of love, wisdom, and royal justice. His five long poems, collected as the Khamsa ('Quintet'), became the single most emulated literary template from Iran to India and inspired centuries of miniature painting.",
+    "facts": [
+      "Composed the Khamsa (five linked narrative masnavis), including Khosrow and Shirin and Leyli and Majnun.",
+      "Rarely traveled far from his hometown of Ganja, dedicating works to regional rulers from home.",
+      "His stories became favorite subjects for Persian miniature painters alongside the Shahnameh.",
+      "Later masters such as Amir Khosrow Dehlavi, Jami, and Ali-Shir Nava'i wrote full poetic 'replies' modeled on his Khamsa."
+    ],
+    "works": [
+      "Makhzan al-Asrar (Treasury of Mysteries)",
+      "Khosrow o Shirin",
+      "Leyli o Majnun",
+      "Haft Peykar (Seven Beauties)",
+      "Eskandar-nama (Book of Alexander)"
+    ],
+    "artwork": {
+      "src": "assets/poets/nizami.webp",
+      "credit": "Attributed to Kamal al-Din Behzad, Leyli and Majnun folio, 1482, via Wikimedia Commons",
+      "license": "Public domain",
+      "note": "Artistic depiction from a 15th-century manuscript — not a contemporary portrait."
+    },
+    "sourceUrl": "https://www.iranicaonline.org/articles/kamsa-of-nezami/",
+    "couplets": [
+      {
+        "fa": "بسم‌الله الرحمن الرحیم / هست کلید در گنج حکیم",
+        "tr": "Bismillāh ir-rahmān ir-rahim / Hast kelid-e dar-e ganj-e hakim",
+        "en": "In the name of God, the Merciful, the Compassionate — this is the key to the treasure of the Wise.",
+        "poemTitle": "Makhzan al-Asrar — Opening",
+        "sourceUrl": "https://ganjoor.net/nezami/5ganj/makhzanolasrar/sh1"
+      },
+      {
+        "fa": "خداوندا درِ توفیق بگشای / نظامی را رهِ تحقیق بنمای",
+        "tr": "Khodāvandā dar-e towfiq bogshāy / Nezāmi rā rah-e tahqiq benmāy",
+        "en": "O Lord, open the door of grace, and show Nizami the path of truth.",
+        "poemTitle": "Khosrow o Shirin — Opening",
+        "sourceUrl": "https://ganjoor.net/nezami/5ganj/khosro-shirin/sh1"
+      }
+    ]
+  },
+  {
+    "id": "attar",
+    "name": "Attar of Nishapur",
+    "faName": "عطار",
+    "fullName": "Farid al-Din Abu Hamid Muhammad ibn Abi Bakr Ibrahim Attar",
+    "dates": "c. 1145–1221 CE",
+    "datesNote": "Encyclopaedia Iranica gives born ca. 540/1145–46, died 618/1221 in Nishapur.",
+    "era": "12th–13th century · Nishapur",
+    "tagline": "Pharmacist and Sufi storyteller of the soul's journey",
+    "bio": "Reliable historical details about Attar's life are scarce — only two contemporaries mention him, though his pen name means 'apothecary' or 'perfumer.' Living in Nishapur, he wove memorable teaching fables into long mystical poems. His masterpiece, Mantiq al-Tayr ('The Conference of the Birds'), follows birds searching for their king, the Simorgh. Traditional accounts say he was killed during the Mongol sack of Nishapur in 1221; the dramatic story of his meeting a young Rumi is regarded as a later legend.",
+    "facts": [
+      "Reliable biographical facts are rare; many later works (such as the Pand-nama) are considered apocryphal by scholars.",
+      "In Mantiq al-Tayr, 'si morgh' (thirty birds) play on the word Simorgh, discovering truth within themselves.",
+      "Wrote Tadhkirat al-Awliya, a classic Persian prose collection of biographies of early Sufi saints.",
+      "The famous story that Attar blessed a young boy named Rumi in Nishapur is a traditional hagiographical legend."
+    ],
+    "works": [
+      "Mantiq al-Tayr (The Conference of the Birds)",
+      "Elahi-nama (Book of God)",
+      "Mosibat-nama (Book of Affliction)",
+      "Tadhkirat al-Awliya (Memorial of the Saints)"
+    ],
+    "artwork": {
+      "src": "assets/poets/attar.webp",
+      "credit": "The Concourse of the Birds, folio from Mantiq al-tair, 1487 — The Metropolitan Museum of Art (CC0)",
+      "license": "CC0",
+      "note": "Artistic illustration from a 15th-century manuscript of Attar's poem — not a portrait."
+    },
+    "sourceUrl": "https://www.iranicaonline.org/articles/attar-farid-al-din-poet/",
+    "couplets": [
+      {
+        "fa": "مرحبا ای هدهدِ هادی شده! / در حقیقت پیکِ هر وادی شده",
+        "tr": "Marhabā ey hodhod-e hādi shode / Dar haqiqat peyk-e har vādi shode",
+        "en": "Welcome, O hoopoe who has become the guide — truly the messenger of every valley!",
+        "poemTitle": "Mantiq al-Tayr — Gathering of the Birds",
+        "sourceUrl": "https://ganjoor.net/attar/manteghotteyr/aghazm/sh1"
+      },
+      {
+        "fa": "در میان چین فتاد از وی پری / لاجرم پُرشور شد هر کشوری",
+        "tr": "Dar miyān-e Chin fetād az vey pari / Lājaram por-shur shod har keshvari",
+        "en": "A single feather of the Simorgh fell in China, and every land stirred with wonder.",
+        "poemTitle": "Mantiq al-Tayr — Story of the Simorgh",
+        "sourceUrl": "https://ganjoor.net/attar/manteghotteyr/30morgh/sh1"
+      }
+    ]
+  },
+  {
+    "id": "rumi",
+    "name": "Rumi (Mawlana)",
+    "faName": "مولانا",
+    "fullName": "Jalal al-Din Muhammad Balkhi (Rumi)",
+    "dates": "1207–1273 CE",
+    "datesNote": "Traditional birth date 30 September 1207 (either Balkh or Wakhsh); died 17 December 1273 in Konya.",
+    "era": "13th century · Balkh / Konya",
+    "tagline": "Poet of the Masnavi and mystic of love and longing",
+    "bio": "Born to a family of Persian scholars in Greater Khorasan (Balkh or Wakhsh), Rumi's family moved westward ahead of the Mongol invasions and settled in Konya in Anatolia. Initially a respected jurist and teacher, Rumi was transformed in 1244 after meeting the wandering dervish Shams-e Tabrizi. Out of that friendship and grief came thousands of ecstatic lyrics and the six-book Masnavi-ye Ma'navi. After his death, his son and followers founded the Mevlevi order, famed for the Sama ceremony.",
+    "facts": [
+      "Known as Mawlana ('our master') in Persian and Turkey, and Balkhi in Afghanistan and Tajikistan.",
+      "His six-book Masnavi-ye Ma'navi contains around 25,000 couplets blending humor, fables, and deep reflection.",
+      "Dictated the Divan-e Shams — over 3,000 lyric poems celebrating his teacher and friend Shams-e Tabrizi.",
+      "Stories of him spontaneously whirling to a goldsmith's hammer come from later hagiographies and mix history with legend."
+    ],
+    "works": [
+      "Masnavi-ye Ma'navi (Six Books of Spiritual Couplets)",
+      "Divan-e Shams-e Tabrizi (Lyric Poems)",
+      "Fihi Ma Fihi (Discourses)"
+    ],
+    "artwork": {
+      "src": "assets/poets/rumi.webp",
+      "credit": "Jami' al-Siyar of Muhammed Tahir, 16th century — Topkapi Palace Museum Library (H. 1230, fol. 121a), via Wikimedia Commons",
+      "license": "Public domain",
+      "note": "Artistic depiction from a 16th-century manuscript — not a contemporary portrait."
+    },
+    "sourceUrl": "https://www.britannica.com/biography/Rumi",
+    "couplets": [
+      {
+        "fa": "بشنو این نی چون شکایت می‌کند / از جدایی‌ها حکایت می‌کند",
+        "tr": "Beshnow in ney chun shekāyat mikonad / Az jodāyi-hā hekāyat mikonad",
+        "en": "Listen to this reed flute as it complains, telling stories of separation.",
+        "poemTitle": "Masnavi, Book 1 — Song of the Reed",
+        "sourceUrl": "https://ganjoor.net/moulavi/masnavi/daftar1/sh1"
+      },
+      {
+        "fa": "کز نِیِستان تا مرا بُبْریده‌اند / در نَفیرم مرد و زن نالیده‌اند",
+        "tr": "Kaz neyestān tā marā bobride-and / Dar nafiram mard o zan nālide-and",
+        "en": "Ever since they cut me from the reed bed, men and women have wept at my cry.",
+        "poemTitle": "Masnavi, Book 1 — Song of the Reed",
+        "sourceUrl": "https://ganjoor.net/moulavi/masnavi/daftar1/sh1"
+      }
+    ]
+  },
+  {
+    "id": "saadi",
+    "name": "Saadi Shirazi",
+    "faName": "سعدی",
+    "fullName": "Abu Muhammad Musharrif al-Din Muslih ibn Abd-Allah Shirazi",
+    "dates": "c. 1210–1291 or 1292 CE",
+    "datesNote": "Birth year approximate; Encyclopaedia Iranica lists ca. 1210 – 1291 or 1292 CE in Shiraz.",
+    "era": "13th century · Shiraz",
+    "tagline": "Master of clear prose, ethics, and humane wisdom",
+    "bio": "Born in Shiraz, Saadi studied in Baghdad and likely traveled widely across the Middle East during a turbulent century of Mongol conquests. Returning to Shiraz, he completed his two most enduring masterpieces within a single year: the verse Bustan (1257) and the prose-and-verse Golestan (1258). Scholars caution that many first-person travel tales in Saadi's books may be fictionalized for teaching effect rather than strict autobiography.",
+    "facts": [
+      "The two most certain dates in Saadi's life are the completions of the Bustan (1257) and Golestan (1258).",
+      "Famous for crisp, balanced, everyday Persian (sahl-o-momtane‘ — 'simple yet impossible to imitate').",
+      "His verses 'Bani Adam' (Children of Adam) express shared human empathy and grace a hall of the United Nations.",
+      "Many colorful adventures told in first person in the Golestan are treated by historians as literary framing rather than proven memoir."
+    ],
+    "works": [
+      "Golestan (The Rose Garden, 1258 CE)",
+      "Bustan (The Orchard, 1257 CE)",
+      "Ghazaliyat (Lyric Poems)"
+    ],
+    "artwork": {
+      "src": "assets/poets/saadi.webp",
+      "credit": "Prince Baysunghur's Gulistan, Herat, 1427, via Wikimedia Commons",
+      "license": "Public domain",
+      "note": "Artistic depiction from a 15th-century manuscript — not a contemporary portrait."
+    },
+    "sourceUrl": "https://www.iranicaonline.org/articles/sadi-sirazi/",
+    "couplets": [
+      {
+        "fa": "بنی آدم اعضایِ یکدیگرند / که در آفرینش ز یک گوهرند",
+        "tr": "Bani Ādam a‘zā-ye yekdigarand / Ke dar āfarinesh ze yek gowharand",
+        "en": "Human beings are limbs of one body, created from the very same essence.",
+        "poemTitle": "Golestan, Book 1, Story 10",
+        "sourceUrl": "https://ganjoor.net/saadi/golestan/gbab1/sh10"
+      },
+      {
+        "fa": "چو عضوی به درد آورد روزگار / دگر عضوها را نماند قرار",
+        "tr": "Chu ozvi be dard āvarad ruzgār / Degar ozv-hā rā namānad qarār",
+        "en": "When time brings pain to one limb, the other limbs cannot stay at peace.",
+        "poemTitle": "Golestan, Book 1, Story 10",
+        "sourceUrl": "https://ganjoor.net/saadi/golestan/gbab1/sh10"
+      }
+    ]
+  },
+  {
+    "id": "hafez",
+    "name": "Hafez Shirazi",
+    "faName": "حافظ",
+    "fullName": "Khwaja Shams al-Din Muhammad Hafez Shirazi",
+    "dates": "c. 1315–1390 CE",
+    "datesNote": "Exact dates uncertain; Encyclopaedia Iranica lists ca. 715/1315 – ca. 792/1390 in Shiraz.",
+    "era": "14th century · Shiraz",
+    "tagline": "Beloved lyric master of the Persian ghazal",
+    "bio": "Spending almost his entire life in Shiraz, Hafez perfected the ghazal — short, jewel-like poems blending earthly love, wit, spiritual longing, and gentle irony against hypocrisy. Although his Divan sits in countless Persian-speaking homes today (often opened for poetic guidance called Fal-e Hafez), reliable details about his personal life are remarkably scarce, and many later anecdotes about him are considered legends.",
+    "facts": [
+      "His pen name 'Hafez' means one who has memorized the Qur'an.",
+      "Perfected the multi-layered ghazal, where lines can be read as romantic, joyful, ironic, or deeply spiritual all at once.",
+      "His tomb (Hafeziyeh) in Shiraz remains one of Iran's most visited cultural gardens.",
+      "Historical records of his life are sketchy; famous stories such as his witty meeting with Timur are treated as probable legend by scholars."
+    ],
+    "works": [
+      "Divan-e Hafez (roughly 500 ghazals, compiled after his death)"
+    ],
+    "artwork": {
+      "src": "assets/poets/hafez.webp",
+      "credit": "Divan of Hafez, Shiraz, 1570 — Bibliothèque nationale de France (Suppl. persan 1477), via Wikimedia Commons",
+      "license": "Public domain",
+      "note": "Artistic depiction from a 16th-century manuscript — not a contemporary portrait."
+    },
+    "sourceUrl": "https://www.iranicaonline.org/articles/hafez-ii/",
+    "couplets": [
+      {
+        "fa": "اَلا یا اَیُّهَا السّاقی! اَدِرْ کَأسَاً و ناوِلْها! / که عشق، آسان نمود اوّل ولی افتاد مشکل‌ها",
+        "tr": "Alā yā ayyohā-s-sāqi ader ka'san va nāvelhā / Ke eshq āsān nemud avval vali oftād moshkel-hā",
+        "en": "O cupbearer, pass the cup around — for love seemed easy at first, yet hardships soon appeared.",
+        "poemTitle": "Ghazal 1 (Opening couplet)",
+        "sourceUrl": "https://ganjoor.net/hafez/ghazal/sh1"
+      },
+      {
+        "fa": "اگر آن تُرکِ شیرازی به‌‌ دست‌ آرَد دلِ ما را / به خال هِندویَش بَخشَم سَمَرقند و بُخارا را",
+        "tr": "Agar ān tork-e shirāzi be dast ārad del-e mā rā / Be khāl-e henduyash bakhsham Samarqand o Bokhārā rā",
+        "en": "If that beloved of Shiraz takes my heart into hand, for a single beauty mark I would give away Samarkand and Bukhara.",
+        "poemTitle": "Ghazal 3 (Opening couplet)",
+        "sourceUrl": "https://ganjoor.net/hafez/ghazal/sh3"
+      }
+    ]
+  }
+]

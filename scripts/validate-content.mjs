@@ -95,6 +95,13 @@ if (fs.existsSync(refPath)) {
     for (const ex of g.examples || []) if (ex.fa) uniqueFa.add(ex.fa.trim());
   }
 }
+const poetsPath = path.join(ROOT, 'www/data/poets.json');
+if (fs.existsSync(poetsPath)) {
+  const poets = JSON.parse(fs.readFileSync(poetsPath, 'utf8'));
+  for (const p of poets) {
+    for (const c of p.couplets || []) if (c.fa) uniqueFa.add(c.fa.trim());
+  }
+}
 
 if (checkAudio) {
   const manifestPath = path.join(ROOT, 'www/audio/manifest.json');
