@@ -29,9 +29,8 @@ import { renderStudio, isDeckOpen, startDeck, closeDeck, flipDeckCard, rateDeckC
 import {
   renderLexicon, drawLexiconResults, getLexTab, setLexTab,
   setLexQuery, showMoreLex, showLexFilterSheet, showLexDetailSheet,
-  runDictSearch, drawDictBanner, setDictDownloadState
+  runDictSearch, drawDictBanner
 } from './views/lexicon.js';
-import { downloadDictionary, removeDictionary } from './dict.js';
 import {
   isLessonOpen, getActiveLesson, startLessonSession, startPracticeSession,
   beginExercises, selectOption, pickTile, removeTile, tapMatch,
@@ -400,31 +399,6 @@ function bindEvents() {
         showMoreLex();
         drawLexiconResults();
         break;
-      case 'dict-download': {
-        setDictDownloadState(true, 0, 1);
-        drawDictBanner();
-        try {
-          const res = await downloadDictionary((done, total) => {
-            setDictDownloadState(true, done, total);
-            drawDictBanner();
-          });
-          setDictDownloadState(false, 0, 0);
-          drawDictBanner();
-          toast(res.failed === 0
-            ? 'Dictionary saved offline.'
-            : `Saved ${res.downloaded}/${res.total} files. Try again when online.`);
-        } catch (err) {
-          setDictDownloadState(false, 0, 0);
-          drawDictBanner();
-          toast(err.message || 'Could not save dictionary right now.');
-        }
-        break;
-      }
-      case 'dict-remove':
-        await removeDictionary();
-        drawDictBanner();
-        toast('Offline dictionary removed.');
-        break;
       case 'toggle-star': {
         const id = el.getAttribute('data-id');
         if (state.stars[id]) delete state.stars[id];
@@ -477,8 +451,16 @@ function bindEvents() {
         break;
       }
       case 'export-backup':
-        exportBackup();
-        toast('Backup saved.');
+        try {
+          const res = await exportBackup();
+          if (res?.ok) {
+            toast(res.mode === 'share' ? 'Backup exported.' : 'Backup download started.');
+          } else if (res?.canceled) {
+            toast('Export canceled.');
+          }
+        } catch {
+          toast("Couldn't export your backup. Please try again.");
+        }
         break;
       case 'import-backup':
         $('#backup-file')?.click();
@@ -553,8 +535,10 @@ function bindEvents() {
         await importBackup(e.target.files[0]);
         toast('Backup restored.');
         switchTab('learn');
-      } catch {
-        toast("Couldn't read that backup file.");
+      } catch (err) {
+        toast(err?.message === 'Unsupported backup format'
+          ? 'That file is not a FarsiFlow backup.'
+          : "Couldn't read that backup file.");
       } finally {
         e.target.value = '';
       }

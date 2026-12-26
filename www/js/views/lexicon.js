@@ -9,8 +9,7 @@ import { state, masteryLevel } from '../state.js';
 import { ICONS, esc, faSpan, richText, registerTag, openSheet } from '../ui.js';
 import { vocabArtSvg, emptyStateSvg } from '../art.js';
 import {
-  loadDictManifest, getDictMeta, searchDictionary,
-  isDictDownloaded, formatBytes
+  loadDictManifest, getDictMeta, searchDictionary, formatBytes
 } from '../dict.js';
 
 const PAGE_SIZE = 40;
@@ -19,8 +18,6 @@ let lexTab = 'words'; // words | dict | stems | grammar
 let query = '';
 let dictQuery = '';
 let dictState = { loading: false, error: '', results: [], total: 0, mode: 'empty', searched: false };
-let dictDownloadBusy = false;
-let dictDownloadProgress = { done: 0, total: 0 };
 let levelFilter = -1;
 let registerFilter = 'all'; // all | formal | spoken | literary | starred
 let visibleLimit = PAGE_SIZE;
@@ -29,10 +26,6 @@ export function getLexTab() { return lexTab; }
 export function setLexTab(t) { lexTab = ['words', 'dict', 'stems', 'grammar'].includes(t) ? t : 'words'; visibleLimit = PAGE_SIZE; }
 export function setLexQuery(q) { query = q; visibleLimit = PAGE_SIZE; }
 export function setDictQuery(q) { dictQuery = q; }
-export function setDictDownloadState(busy, done = 0, total = 0) {
-  dictDownloadBusy = busy;
-  dictDownloadProgress = { done, total };
-}
 export function setLexLevel(l) { levelFilter = Number(l); visibleLimit = PAGE_SIZE; }
 export function setLexRegister(r) { registerFilter = r; visibleLimit = PAGE_SIZE; }
 export function showMoreLex() { visibleLimit += PAGE_SIZE; }
@@ -162,7 +155,7 @@ export function showLexDetailSheet(itemId) {
       </button>
       <button class="btn" data-act="close-sheet">Close</button>
     </div>
-  `, { ariaLabel: `${it.en} details` });
+  `, { title: it.en, ariaLabel: `${it.en} details` });
 }
 
 export async function runDictSearch(rawQuery) {
@@ -190,7 +183,6 @@ export function drawDictBanner() {
   const el = document.getElementById('dict-offline-bar');
   if (!el) return;
   const meta = getDictMeta();
-  const saved = isDictDownloaded();
   const countText = meta ? `${meta.entryCount.toLocaleString()} entries` : 'Persian–English';
   const sizeText = meta ? formatBytes(meta.totalBytes) : '';
   if (!meta) {
@@ -200,17 +192,9 @@ export function drawDictBanner() {
   el.innerHTML = `
     <div class="dict-bar-meta">
       <strong>${esc(countText)}${sizeText ? ` · ${esc(sizeText)}` : ''}</strong>
-      <div class="tr" style="font-size:12px">
-        ${dictDownloadBusy
-          ? `Saving offline (${dictDownloadProgress.done}/${dictDownloadProgress.total})…`
-          : saved
-            ? 'Saved offline on this device. Separate from lessons & audio.'
-            : `Optional offline download (${sizeText}). Loads in small pieces online.`}
-      </div>
+      <div class="tr" style="font-size:12px">Available offline · No audio · Separate from lessons</div>
     </div>
-    ${saved
-      ? `<button class="btn ghost sm" data-act="dict-remove">${ICONS.trash} Remove</button>`
-      : `<button class="btn outline sm" data-act="dict-download" ${dictDownloadBusy ? 'disabled' : ''}>${ICONS.download} ${dictDownloadBusy ? 'Saving…' : `Save (${sizeText})`}</button>`}
+    <span class="tag ok">Offline ready</span>
   `;
 }
 

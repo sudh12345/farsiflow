@@ -246,12 +246,12 @@ def main() -> None:
             assert "Previous letter only" in page.locator(".conn-chart").inner_text()
             print("[PASS] Join quiz plays in sets of 10 and renders connector chart")
 
-            # Dictionary tab (NO audio/TTS!)
+            # Dictionary tab (built-in offline, NO audio/TTS!)
             page.locator('#bottom-nav [data-tab="lexicon"]').click()
             page.locator('[data-act="lex-tab"][data-tab="dict"]').click()
-            page.locator("#dict-offline-bar .btn").wait_for(state="visible", timeout=5000)
+            page.locator("#dict-offline-bar .tag").wait_for(state="visible", timeout=5000)
             banner_txt = page.locator("#dict-offline-bar").inner_text()
-            assert "MB" in banner_txt, f"Expected size shown before download, got: {banner_txt}"
+            assert "MB" in banner_txt and "Offline ready" in banner_txt, f"Unexpected dict banner: {banner_txt}"
 
             page.fill("#dict-search", "كتاب")  # Arabic kaf!
             page.wait_for_selector(".dict-entry", timeout=5000)
@@ -264,7 +264,177 @@ def main() -> None:
             assert "آب" in page.locator("#dict-results").inner_text()
             assert page.locator('#main .audio-btn, #main [data-act="say-text"]').count() == 0
             assert not errors, f"Page errors: {errors}"
-            print("[PASS] Dictionary searches Persian (Arabic ك/ي normalized) and English with ZERO audio buttons")
+            print("[PASS] Dictionary is built-in offline and searches Persian/English with ZERO audio buttons")
+
+            ctx.close()
+
+            # 5. Sheet bounds & internal scroll verification at 360x640 with safe areas + 1.35x font scaling
+            import os
+            shot_dir = os.environ.get("FF_SHOT_DIR", "")
+            safe_t, safe_b = 28, 32
+
+            def check_active_sheet(pg, name: str, expect_close: bool = True, expect_scroll: bool = False, shot_name: str = "") -> None:
+                pg.wait_for_selector("#active-sheet .sheet", state="visible", timeout=5000)
+                pg.wait_for_timeout(120)
+
+                def measure():
+                    return pg.evaluate("""() => {
+                      const sh = document.querySelector('#active-sheet .sheet');
+                      const head = sh.querySelector('.sheet-head');
+                      const title = sh.querySelector('.sheet-title');
+                      const close = sh.querySelector('.sheet-close');
+                      const body = sh.querySelector('.sheet-body');
+                      const foot = sh.querySelector('.sheet-foot');
+                      const stage = document.querySelector('.stage');
+                      const rect = (el) => {
+                        if (!el) return null;
+                        const r = el.getBoundingClientRect();
+                        return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height };
+                      };
+                      return {
+                        vh: window.innerHeight,
+                        vw: window.innerWidth,
+                        sheet: rect(sh),
+                        head: rect(head),
+                        title: rect(title),
+                        close: rect(close),
+                        foot: rect(foot),
+                        bodyScrollTop: body ? body.scrollTop : -1,
+                        bodyScrollHeight: body ? body.scrollHeight : 0,
+                        bodyClientHeight: body ? body.clientHeight : 0,
+                        stageScrollTop: stage ? stage.scrollTop : 0,
+                        stageOverflow: stage ? getComputedStyle(stage).overflowY : '',
+                        bodyLocked: document.body.classList.contains('sheet-open'),
+                      };
+                    }""")
+
+                m0 = measure()
+                assert m0["bodyLocked"], f"{name}: expected body.sheet-open lock"
+                assert m0["sheet"]["top"] >= safe_t - 0.5, f"{name}: sheet top {m0['sheet']['top']:.1f} < safeTop {safe_t}"
+                assert m0["sheet"]["bottom"] <= m0["vh"] - safe_b + 0.5, f"{name}: sheet bottom {m0['sheet']['bottom']:.1f} > vh-safeBottom {m0['vh'] - safe_b}"
+                assert m0["title"] and m0["title"]["top"] >= safe_t - 0.5 and m0["title"]["bottom"] <= m0["vh"] - safe_b + 0.5, f"{name}: title off-screen: {m0['title']}"
+                if expect_close:
+                    assert m0["close"], f"{name}: missing pinned Close button"
+                    assert m0["close"]["top"] >= safe_t - 0.5 and m0["close"]["bottom"] <= m0["vh"] - safe_b + 0.5, f"{name}: Close button off-screen: {m0['close']}"
+                    assert m0["close"]["left"] >= 0 and m0["close"]["right"] <= m0["vw"] + 0.5, f"{name}: Close button horizontally off-screen: {m0['close']}"
+                if m0["foot"]:
+                    assert m0["foot"]["bottom"] <= m0["vh"] - safe_b + 0.5, f"{name}: footer off-screen: {m0['foot']}"
+                assert m0["bodyScrollTop"] == 0, f"{name}: sheet did not open at top (scrollTop={m0['bodyScrollTop']})"
+                assert m0["stageOverflow"] == "hidden", f"{name}: background .stage not scroll-locked ({m0['stageOverflow']})"
+
+                if shot_name and shot_dir:
+                    Path(shot_dir).mkdir(parents=True, exist_ok=True)
+                    pg.screenshot(path=str(Path(shot_dir) / shot_name))
+
+                # Scroll inside .sheet-body and verify header/Close stay pinned & background doesn't scroll
+                if expect_scroll or m0["bodyScrollHeight"] > m0["bodyClientHeight"] + 4:
+                    assert m0["bodyScrollHeight"] > m0["bodyClientHeight"], f"{name}: expected scrollable body ({m0['bodyScrollHeight']} <= {m0['bodyClientHeight']})"
+                    stage_before = m0["stageScrollTop"]
+                    scrolled = pg.evaluate("""() => {
+                      const body = document.querySelector('#active-sheet .sheet-body');
+                      body.scrollTop = body.scrollHeight;
+                      return body.scrollTop;
+                    }""")
+                    assert scrolled > 0, f"{name}: .sheet-body failed to scroll"
+                    m1 = measure()
+                    assert m1["title"]["top"] >= safe_t - 0.5 and m1["title"]["bottom"] <= m1["vh"] - safe_b + 0.5, f"{name}: title moved off-screen after scroll: {m1['title']}"
+                    if expect_close:
+                        assert m1["close"]["top"] >= safe_t - 0.5 and m1["close"]["bottom"] <= m1["vh"] - safe_b + 0.5, f"{name}: Close moved off-screen after scroll: {m1['close']}"
+                    assert m1["stageScrollTop"] == stage_before, f"{name}: background .stage scrolled ({stage_before} -> {m1['stageScrollTop']})"
+
+            ctx = browser.new_context(viewport={"width": 360, "height": 640})
+            page = ctx.new_page()
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(base_url, wait_until="networkidle")
+            page.wait_for_selector("#app-splash", state="detached", timeout=8000)
+            # Simulate Android status/nav bar safe-area insets + 1.35x large font size
+            page.evaluate(f"""() => {{
+              const st = document.createElement('style');
+              st.textContent = `
+                :root {{ --safe-area-inset-top: {safe_t}px; --safe-area-inset-bottom: {safe_b}px; }}
+                .sheet-body {{ font-size: 135%; }}
+                .sheet-body p, .poet-bio, .poet-bullets {{ font-size: 18px; }}
+              `;
+              document.head.appendChild(st);
+            }}""")
+            page.wait_for_timeout(120)
+
+            # Onboarding sheet (360x640, large text)
+            check_active_sheet(page, "Onboarding", expect_close=False)
+            page.locator('[data-act="onboard-skip"]').click()
+            page.wait_for_timeout(80)
+
+            # Poets list
+            page.locator('[data-act="show-poets"]').click()
+            check_active_sheet(page, "Poets list", expect_scroll=True, shot_name="poets-list-360.png")
+
+            # Poet details: Nizami, Hafez, Rumi
+            page.locator('[data-act="poet-detail"][data-poet="nizami"]').click()
+            check_active_sheet(page, "Poet Nizami", expect_scroll=True, shot_name="poet-nizami-360.png")
+            page.locator('#active-sheet [data-act="show-poets"]').click()
+            page.locator('[data-act="poet-detail"][data-poet="hafez"]').click()
+            check_active_sheet(page, "Poet Hafez", expect_scroll=True, shot_name="poet-hafez-360.png")
+            page.locator('#active-sheet [data-act="show-poets"]').click()
+            page.locator('[data-act="poet-detail"][data-poet="rumi"]').click()
+            check_active_sheet(page, "Poet Rumi", expect_scroll=True)
+            page.locator('.sheet-close').click()
+
+            # History of Persian
+            page.locator('[data-act="show-history"]').click()
+            check_active_sheet(page, "History of Persian", expect_scroll=True, shot_name="history-360.png")
+            page.locator('.sheet-close').click()
+
+            # Unit grammar note & Dialogue
+            page.locator('.unit-row-head').first.click()
+            page.locator('[data-act="unit-note"]').first.click()
+            check_active_sheet(page, "Grammar note")
+            page.locator('.sheet-close').click()
+
+            # Find first level/unit with a Dialogue button
+            found_dialogue = False
+            for lvl in range(6):
+                page.locator(f'.level-tab[data-lvl="{lvl}"]').click()
+                page.wait_for_timeout(60)
+                heads = page.locator('.unit-row-head')
+                for idx in range(heads.count()):
+                    heads.nth(idx).click()
+                    dlg = page.locator('[data-act="unit-dialogue"]')
+                    if dlg.count() > 0:
+                        dlg.first.click()
+                        check_active_sheet(page, "Unit dialogue", expect_scroll=True, shot_name="dialogue-360.png")
+                        page.locator('.sheet-close').click()
+                        found_dialogue = True
+                        break
+                if found_dialogue:
+                    break
+            assert found_dialogue, "Could not find a unit dialogue button to test"
+
+            # Lexicon word details & filters
+            page.locator('#bottom-nav [data-tab="lexicon"]').click()
+            page.locator('[data-act="lex-tab"][data-tab="words"]').click()
+            page.locator('.lex-row-tap').first.click()
+            check_active_sheet(page, "Word details")
+            page.locator('.sheet-close').click()
+            page.locator('[data-act="lex-filters"]').click()
+            check_active_sheet(page, "Lexicon filters")
+            page.locator('.sheet-close').click()
+
+            # Script Lab mobile letter sheet
+            page.locator('#bottom-nav [data-tab="script"]').click()
+            page.locator('[data-act="script-mode"][data-mode="alphabet"]').click()
+            page.locator('[data-act="pick-char"]').first.click()
+            check_active_sheet(page, "Letter sheet")
+            page.locator('.sheet-close').click()
+
+            # Settings reset confirmation
+            page.locator('#bottom-nav [data-tab="settings"]').click()
+            page.locator('[data-act="confirm-reset"]').click()
+            check_active_sheet(page, "Reset confirm")
+            page.locator('.sheet-close').click()
+
+            assert not errors, f"Page errors during sheet tests: {errors}"
+            print("[PASS] All 12 sheets stay inside 360x640 + safe areas at 1.35x text scale with pinned title/Close and internal scroll")
 
             ctx.close()
             browser.close()

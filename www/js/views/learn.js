@@ -169,7 +169,6 @@ export function showUnitNoteSheet(unitIndex) {
   const displayNum = getUnitDisplayNumbers()[u.index];
   openSheet(`
     <div class="tag cefr" style="--c:${lv.accent};align-self:flex-start">${esc(lv.code)} · Unit ${displayNum}</div>
-    <h3>${richText(u.title)}</h3>
     <div class="note-callout">${richText(u.grammarNote || u.summary)}</div>
     ${sample ? `
       <div class="example-bar">
@@ -184,7 +183,7 @@ export function showUnitNoteSheet(unitIndex) {
       <button class="btn" data-act="start-lesson" data-idx="${u.lessons[0].index}">Start unit</button>
       <button class="btn outline" data-act="close-sheet">Close</button>
     </div>
-  `, { ariaLabel: `${u.title} grammar note` });
+  `, { title: u.title, ariaLabel: `${u.title} grammar note` });
 }
 
 export function showUnitDialogueSheet(unitIndex) {
@@ -194,7 +193,6 @@ export function showUnitDialogueSheet(unitIndex) {
   const displayNum = getUnitDisplayNumbers()[u.index];
   openSheet(`
     <div class="tag cefr" style="--c:${lv.accent};align-self:flex-start">${esc(lv.code)} · Unit ${displayNum}</div>
-    <h3>${richText(u.title)} — Dialogue</h3>
     <div class="dialogue-list">
       ${u.dialogue.map((line, i) => `
         <div class="dialogue-line ${i % 2 === 1 ? 'alt' : ''}">
@@ -214,14 +212,13 @@ export function showUnitDialogueSheet(unitIndex) {
     <div class="sheet-actions">
       <button class="btn outline" data-act="close-sheet">Close</button>
     </div>
-  `, { ariaLabel: `${u.title} dialogue` });
+  `, { title: `${u.title} — Dialogue`, ariaLabel: `${u.title} dialogue` });
 }
 
 export function showHistorySheet() {
   const items = DB.ref?.history || [];
   if (!items.length) return;
   openSheet(`
-    <h3>History of Persian</h3>
     <div class="history-list">
       ${items.map((h, i) => `
         <div class="history-item">
@@ -242,7 +239,7 @@ export function showHistorySheet() {
     <div class="sheet-actions">
       <button class="btn outline" data-act="close-sheet">Close</button>
     </div>
-  `, { ariaLabel: 'History of Persian' });
+  `, { title: 'History of Persian', ariaLabel: 'History of Persian' });
 }
 
 export function showOnboardingSheet() {
@@ -253,7 +250,6 @@ export function showOnboardingSheet() {
     openSheet(`
       <div class="onboard-wrap">
         <div class="onboard-mark fa" lang="fa" dir="rtl" aria-hidden="true">سلام</div>
-        <h2>Welcome to FarsiFlow</h2>
         <p class="tr" style="font-size:14px">Two quick questions so we start in the right place.</p>
 
         <div class="onboard-group">
@@ -273,12 +269,12 @@ export function showOnboardingSheet() {
           </div>
         </div>
 
-        <div class="sheet-actions" style="margin-top:18px">
+        <div class="sheet-actions">
           <button class="btn lg" id="onb-start" data-act="onboard-finish" data-read="${canRead ? '1' : '0'}" data-goal="${goal}">Start learning</button>
           <button class="btn ghost" data-act="onboard-skip">Skip</button>
         </div>
       </div>
-    `, { dismissible: false, ariaLabel: 'Welcome setup' });
+    `, { dismissible: false, title: 'Welcome to FarsiFlow', ariaLabel: 'Welcome setup' });
 
     const root = document.getElementById('active-sheet');
     if (!root) return;

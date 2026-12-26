@@ -112,3 +112,78 @@ test('loadState scrubs legacy Gemini keys stored in farsiflow_v2', () => {
   const persisted = JSON.parse(store.get('farsiflow_v2'));
   assert.equal('geminiKey' in persisted.set, false);
 });
+
+test('exportBackup on native Capacitor writes UTF-8 JSON and only reports ok after Share succeeds', async () => {
+  resetState();
+  mod.state.xp = 77;
+  let written = null;
+  let shared = null;
+  globalThis.Capacitor = {
+    isNativePlatform: () => true,
+    Plugins: {
+      Filesystem: {
+        writeFile: async (opts) => {
+          written = opts;
+          return { uri: `file:///data/user/0/com.farsiflow.app/cache/${opts.path}` };
+        }
+      },
+      Share: {
+        share: async (opts) => {
+          shared = opts;
+          return { activityType: 'com.google.android.apps.docs' };
+        }
+      }
+    }
+  };
+  try {
+    const res = await mod.exportBackup();
+    assert.equal(res.ok, true);
+    assert.equal(res.canceled, false);
+    assert.equal(res.mode, 'share');
+    assert.equal(written.directory, 'CACHE');
+    assert.equal(written.encoding, 'utf8');
+    const parsed = JSON.parse(written.data);
+    assert.equal(parsed.app, 'FarsiFlow');
+    assert.equal(parsed.progress.xp, 77);
+    assert.deepEqual(shared.files, [`file:///data/user/0/com.farsiflow.app/cache/${written.path}`]);
+
+    // Canceled share must NOT report ok: true
+    globalThis.Capacitor.Plugins.Share.share = async () => {
+      throw new Error('Share canceled');
+    };
+    const canceledRes = await mod.exportBackup();
+    assert.equal(canceledRes.ok, false);
+    assert.equal(canceledRes.canceled, true);
+
+    // Filesystem write failure must reject
+    globalThis.Capacitor.Plugins.Filesystem.writeFile = async () => {
+      throw new Error('Disk full');
+    };
+    await assert.rejects(() => mod.exportBackup(), /Disk full/);
+  } finally {
+    delete globalThis.Capacitor;
+  }
+});
+
+test('importBackup handles both file.text() and FileReader fallback', async () => {
+  resetState();
+  const payload = buildBackupPayload();
+  payload.progress.xp = 91;
+  const json = JSON.stringify(payload);
+  await mod.importBackup({ text: async () => json });
+  assert.equal(mod.state.xp, 91);
+
+  resetState();
+  globalThis.FileReader = class {
+    readAsText() {
+      this.result = json;
+      this.onload();
+    }
+  };
+  try {
+    await mod.importBackup({});
+    assert.equal(mod.state.xp, 91);
+  } finally {
+    delete globalThis.FileReader;
+  }
+});
