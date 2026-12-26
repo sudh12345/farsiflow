@@ -233,9 +233,7 @@
 /* Mobile bottom navigation */
 .bottom-nav {
   display: flex;
-  background: var(--bg-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: var(--bg);
   border-top: 1px solid var(--border);
   padding: 6px 6px calc(6px + var(--safe-b));
   z-index: 5;
