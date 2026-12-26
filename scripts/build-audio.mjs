@@ -2,17 +2,13 @@
 /**
  * FarsiFlow Audio Builder — Piper Neural Persian TTS (fa_IR)
  *
- * Reads structured datasets from:
- *   - www/data/curriculum.json
- *   - www/data/alphabet.json
- *   - www/data/reference.json
- *
- * Caches synthesized MP3s in .cache/audio/ so unchanged phrases are never re-synthesized.
+ * Encodes the voice/model slug inside every MP3 filename so voice upgrades
+ * never collide with stale cached clips on user devices.
  * Exits non-zero if any item fails to synthesize (no robotic espeak fallback).
  *
  * Outputs:
- *   - www/audio/<sha1>.mp3
- *   - www/audio/manifest.json  (v2 format with per-level audio pack lists for offline download)
+ *   - www/audio/<voiceSlug>-<sha1_12>.mp3
+ *   - www/audio/manifest.json (v2 with modelVersion and per-level offline packs)
  */
 
 import fs from 'node:fs';
@@ -36,6 +32,7 @@ const flagVal = (name, def) => {
 };
 
 const PIPER_VOICE = flagVal('piper-voice', process.env.PIPER_VOICE || 'fa_IR-ganji_adabi-medium');
+const VOICE_TAG = PIPER_VOICE.replace(/^fa_IR-/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
 const LIMIT = Number(flagVal('limit', '0')) || 0;
 const MP3_BITRATE = flagVal('bitrate', '48k');
 const SAMPLE_RATE = flagVal('sample-rate', '24000');
@@ -67,8 +64,8 @@ function loadItems() {
     if (!clean) return;
     if (!map.has(clean)) {
       const spoken = LETTER_NAMES[clean] || clean.replace(/\s*\/\s*/g, ' ، ');
-      const hash = crypto.createHash('sha1').update(clean).digest('hex').slice(0, 12);
-      map.set(clean, { text: clean, spoken, kind, hash, file: `${hash}.mp3` });
+      const hash = crypto.createHash('sha1').update(`${PIPER_VOICE}\0${clean}`).digest('hex').slice(0, 12);
+      map.set(clean, { text: clean, spoken, kind, hash, file: `${VOICE_TAG}-${hash}.mp3` });
     }
     if (packKey !== undefined && packs[packKey]) packs[packKey].add(map.get(clean).file);
   };
@@ -133,9 +130,9 @@ async function wavToMp3(wavPath, mp3Path) {
   ]);
 }
 
-function readCacheMeta(hash) {
-  const metaPath = path.join(CACHE_DIR, `${hash}.json`);
-  const mp3Path = path.join(CACHE_DIR, `${hash}.mp3`);
+function readCacheMeta(cacheKey) {
+  const metaPath = path.join(CACHE_DIR, `${cacheKey}.json`);
+  const mp3Path = path.join(CACHE_DIR, `${cacheKey}.mp3`);
   if (!fs.existsSync(mp3Path) || fs.statSync(mp3Path).size < 120) return null;
   if (fs.existsSync(metaPath)) {
     try {
@@ -147,13 +144,13 @@ function readCacheMeta(hash) {
   return null;
 }
 
-function writeCacheEntry(hash, mp3Path, voice) {
-  const cachedMp3 = path.join(CACHE_DIR, `${hash}.mp3`);
+function writeCacheEntry(cacheKey, mp3Path, voice) {
+  const cachedMp3 = path.join(CACHE_DIR, `${cacheKey}.mp3`);
   if (path.resolve(mp3Path) !== path.resolve(cachedMp3)) {
     fs.copyFileSync(mp3Path, cachedMp3);
   }
   fs.writeFileSync(
-    path.join(CACHE_DIR, `${hash}.json`),
+    path.join(CACHE_DIR, `${cacheKey}.json`),
     JSON.stringify({ engine: 'piper', voice, updatedAt: new Date().toISOString() })
   );
 }
@@ -166,7 +163,7 @@ async function runPiper(items) {
   const jobs = items.map((it) => ({
     text: it.text,
     spoken: it.spoken,
-    wav: path.join(TMP_DIR, `${it.hash}-piper.wav`)
+    wav: path.join(TMP_DIR, `${VOICE_TAG}-${it.hash}.wav`)
   }));
   fs.writeFileSync(jobsPath, JSON.stringify(jobs));
 
@@ -187,12 +184,13 @@ async function runPiper(items) {
   let ok = 0;
   const remaining = [];
   for (const item of items) {
-    const wavPath = path.join(TMP_DIR, `${item.hash}-piper.wav`);
-    const mp3Path = path.join(CACHE_DIR, `${item.hash}.mp3`);
+    const cacheKey = `${VOICE_TAG}-${item.hash}`;
+    const wavPath = path.join(TMP_DIR, `${cacheKey}.wav`);
+    const mp3Path = path.join(CACHE_DIR, `${cacheKey}.mp3`);
     if (fs.existsSync(wavPath) && fs.statSync(wavPath).size > 120) {
       try {
         await wavToMp3(wavPath, mp3Path);
-        writeCacheEntry(item.hash, mp3Path, PIPER_VOICE);
+        writeCacheEntry(cacheKey, mp3Path, PIPER_VOICE);
         ok++;
       } catch (err) {
         console.error(`[piper] ffmpeg failed for "${item.text}": ${err.message}`);
@@ -213,13 +211,14 @@ async function main() {
   }
 
   const { items, packs } = loadItems();
-  console.log(`Found ${items.length} unique Persian audio items (voice=${PIPER_VOICE}).`);
+  console.log(`Found ${items.length} unique Persian audio items (voice=${PIPER_VOICE}, tag=${VOICE_TAG}).`);
 
   const needSynth = [];
   let cachedCount = 0;
 
   for (const item of items) {
-    const cached = readCacheMeta(item.hash);
+    const cacheKey = `${VOICE_TAG}-${item.hash}`;
+    const cached = readCacheMeta(cacheKey);
     if (cached && cached.engine === 'piper' && cached.voice === PIPER_VOICE) {
       cachedCount++;
     } else {
@@ -237,20 +236,29 @@ async function main() {
     }
   }
 
-  // Materialize www/audio/ from cache and write manifest v2 with per-level packs
+  // Clean stale files out of www/audio/ before materializing the current voice version
+  const validFiles = new Set(items.map((it) => it.file));
+  for (const name of fs.readdirSync(OUT_DIR)) {
+    if (name.endsWith('.mp3') && !validFiles.has(name)) {
+      fs.unlinkSync(path.join(OUT_DIR, name));
+    }
+  }
+
   const manifestItems = {};
   for (const item of items) {
-    const src = path.join(CACHE_DIR, `${item.hash}.mp3`);
+    const cacheKey = `${VOICE_TAG}-${item.hash}`;
+    const src = path.join(CACHE_DIR, `${cacheKey}.mp3`);
     if (!fs.existsSync(src) || fs.statSync(src).size < 120) {
       throw new Error(`Missing synthesized audio for "${item.text}" (${item.file})`);
     }
     fs.copyFileSync(src, path.join(OUT_DIR, item.file));
-    manifestItems[item.text] = { file: item.file, engine: 'piper' };
+    manifestItems[item.text] = { file: item.file, engine: 'piper', voice: PIPER_VOICE };
   }
 
   const count = Object.keys(manifestItems).length;
   const manifest = {
     version: 2,
+    audioVersion: VOICE_TAG,
     generatedAt: new Date().toISOString(),
     total: items.length,
     bundled: count,

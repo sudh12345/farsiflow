@@ -44,11 +44,45 @@ export function purgeLegacyAudioCache() {
   }
 }
 
+const AUDIO_VERSION_KEY = 'farsiflow_audio_version_v1';
+
+export async function pruneStaleAudioCache(validManifest = manifest) {
+  const items = validManifest?.items || {};
+  const validFiles = new Set(Object.values(items).map((v) => v?.file).filter(Boolean));
+  if (!validFiles.size) return 0;
+
+  // Reset downloaded pack markers if the voice/model version changed
+  try {
+    const curVer = String(validManifest.audioVersion || validManifest.models?.piper || '');
+    const prevVer = localStorage.getItem(AUDIO_VERSION_KEY) || '';
+    if (curVer && prevVer && prevVer !== curVer) {
+      saveDownloadedPacks([]);
+    }
+    if (curVer) localStorage.setItem(AUDIO_VERSION_KEY, curVer);
+  } catch { /* ignore */ }
+
+  if (typeof caches === 'undefined') return 0;
+  let removed = 0;
+  try {
+    const cache = await caches.open(AUDIO_CACHE_NAME);
+    const keys = await cache.keys();
+    await Promise.all(keys.map(async (req) => {
+      const url = new URL(req.url);
+      const name = url.pathname.split('/').pop();
+      if (name && name.endsWith('.mp3') && !validFiles.has(name)) {
+        await cache.delete(req);
+        removed++;
+      }
+    }));
+  } catch { /* ignore */ }
+  return removed;
+}
+
 export function loadAudioManifest() {
   if (manifestReady) return manifestReady;
-  manifestReady = fetch('audio/manifest.json')
+  manifestReady = fetch('audio/manifest.json', { cache: 'no-cache' })
     .then((r) => (r.ok ? r.json() : null))
-    .then((data) => {
+    .then(async (data) => {
       if (!data) return manifest;
       if (data.version === 2 && data.items) {
         manifest = { ...data, packs: data.packs || {} };
@@ -67,6 +101,7 @@ export function loadAudioManifest() {
           items
         };
       }
+      await pruneStaleAudioCache(manifest);
       return manifest;
     })
     .catch(() => manifest);

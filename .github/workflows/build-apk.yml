@@ -36,11 +36,11 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Setup Java 17
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
 
       - name: Install Node dependencies
         run: npm install
@@ -62,9 +62,9 @@ jobs:
           path: |
             .cache/piper
             .cache/audio
-          key: farsiflow-tts-v2-${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'www/data/reference.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
+          key: farsiflow-tts-v3-${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'www/data/reference.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
           restore-keys: |
-            farsiflow-tts-v2-${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}-
+            farsiflow-tts-v3-${{ inputs.piper_voice || 'fa_IR-ganji_adabi-medium' }}-
 
       - name: Build offline Piper Persian audio pack (strict, no espeak)
         env:
@@ -73,6 +73,9 @@ jobs:
 
       - name: Verify complete audio coverage
         run: node scripts/validate-content.mjs --check-audio
+
+      - name: Stamp service worker cache version
+        run: node scripts/stamp-sw.mjs
 
       - name: Generate icons, splashes & social preview
         run: node scripts/build-assets.mjs

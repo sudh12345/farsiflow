@@ -21,11 +21,17 @@
     <section class="panel" style="display:grid;gap:12px;line-height:1.6">
       <p>FarsiFlow is a calm, manuscript-inspired studio for learning Persian (Farsi) from A1 to C2 — free of hearts, timers, and cluttered streaks.</p>
 
-      <h3>Open-Source Credits</h3>
-      <ul style="margin:0;padding-left:20px;display:grid;gap:6px">
+      <h3>Voice &amp; Open-Source Credits</h3>
+      <ul style="margin:0;padding-left:20px;display:grid;gap:8px">
+        <li>
+          <strong>Persian Voice Audio:</strong> Bundled offline speech is synthesized with
+          <a class="text-link" href="https://github.com/rhasspy/piper" target="_blank" rel="noopener noreferrer">Piper TTS</a>
+          using the <code>fa_IR-ganji_adabi-medium</code> voice from
+          <a class="text-link" href="https://huggingface.co/rhasspy/piper-voices" target="_blank" rel="noopener noreferrer">rhasspy/piper-voices</a>.
+          Per its model card, the dataset (<code>tts.datacula.com</code>) is dedicated under <strong>CC0 (Public Domain)</strong>; the model is fine-tuned from <code>fa_IR-ganji-medium</code> (CC0) and <code>fa_IR-amir-medium</code> (CC0).
+        </li>
         <li><strong>Typography:</strong> Fraunces, Plus Jakarta Sans, and Vazirmatn (self-hosted under the SIL Open Font License).</li>
-        <li><strong>Voice Audio:</strong> Offline neural Persian audio generated with <a class="text-link" href="https://github.com/rhasspy/piper" target="_blank" rel="noopener noreferrer">Piper TTS</a> and voices from <code>rhasspy/piper-voices</code> (retaining their respective model card licenses).</li>
-        <li><strong>App Packaging:</strong> Capacitor for Android.</li>
+        <li><strong>App Packaging:</strong> Capacitor 8 for Android.</li>
         <li><strong>App Code:</strong> Released under the MIT License.</li>
       </ul>
 

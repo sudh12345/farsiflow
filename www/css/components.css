@@ -954,6 +954,8 @@
   flex-direction: column;
   padding-top: var(--safe-t);
   padding-bottom: var(--safe-b);
+  padding-left: var(--safe-l);
+  padding-right: var(--safe-r);
 }
 
 .lesson-head {

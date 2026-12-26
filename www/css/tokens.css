@@ -63,11 +63,13 @@
   --shadow-md: 0 12px 32px rgba(30, 36, 33, 0.09), 0 2px 6px rgba(30, 36, 33, 0.05);
   --shadow-lg: 0 20px 56px rgba(14, 30, 28, 0.16);
 
-  /* Layout */
+  /* Layout (Capacitor 8 SystemBars injects --safe-area-inset-*, falling back to env()) */
   --rail-w: 256px;
   --content-max: 960px;
-  --safe-t: env(safe-area-inset-top, 0px);
-  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-b: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  --safe-l: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+  --safe-r: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
 
   /* Subtle tactile paper grain */
   --grain-opacity: 0.028;

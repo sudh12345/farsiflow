@@ -48,9 +48,9 @@ jobs:
           path: |
             .cache/piper
             .cache/audio
-          key: farsiflow-pages-piper-v2-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'www/data/reference.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
+          key: farsiflow-pages-piper-v3-${{ hashFiles('www/data/curriculum.json', 'www/data/alphabet.json', 'www/data/reference.json', 'scripts/build-audio.mjs', 'scripts/piper-batch.py') }}
           restore-keys: |
-            farsiflow-pages-piper-v2-
+            farsiflow-pages-piper-v3-
 
       - name: Build Piper neural Persian audio pack (strict)
         env:
@@ -59,6 +59,9 @@ jobs:
 
       - name: Verify complete audio coverage
         run: node scripts/validate-content.mjs --check-audio
+
+      - name: Stamp service worker cache version
+        run: node scripts/stamp-sw.mjs
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5

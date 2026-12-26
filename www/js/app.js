@@ -14,6 +14,7 @@ import {
   downloadAudioPack, removeAudioPack
 } from './audio.js';
 import { unlockAudio, playTap, playTab, haptic } from './feedback.js';
+import { routeBackAction } from './back.js';
 import { ICONS, $, esc, toast, openSheet, closeSheet, isSheetOpen, progressRing } from './ui.js';
 import {
   renderLearn, setSelectedLevel, toggleUnitExpanded,
@@ -175,24 +176,16 @@ function switchTab(tab, { push = true } = {}) {
 }
 
 function handleBackNavigation() {
-  if (isSheetOpen()) {
-    closeSheet();
-    return true;
-  }
-  if (isLessonOpen()) {
-    requestQuitLesson();
-    return true;
-  }
-  if (activeTab === 'studio' && isDeckOpen()) {
-    closeDeck();
-    render();
-    return true;
-  }
-  if (activeTab !== 'learn') {
-    switchTab('learn', { push: false });
-    return true;
-  }
-  return false;
+  return routeBackAction({
+    sheetOpen: isSheetOpen(),
+    lessonOpen: isLessonOpen(),
+    deckOpen: activeTab === 'studio' && isDeckOpen(),
+    activeTab,
+    closeSheet,
+    requestQuitLesson,
+    closeDeck: () => { closeDeck(); render(); },
+    goLearn: () => switchTab('learn', { push: false })
+  });
 }
 
 // Actions that speak Persian or play their own specialized sound (never double-fire a tap!)
@@ -214,12 +207,8 @@ function bindEvents() {
   document.addEventListener('touchstart', unlockOnce, { passive: true });
 
   window.addEventListener('popstate', () => {
-    if (isSheetOpen()) {
-      closeSheet();
-      return;
-    }
-    if (isLessonOpen()) {
-      requestQuitLesson();
+    if (isSheetOpen() || isLessonOpen()) {
+      handleBackNavigation();
       return;
     }
     parseRoute();
