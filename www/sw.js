@@ -1,6 +1,6 @@
 /* FarsiFlow Service Worker — atomic versioned app shell + persistent audio cache */
 
-const SHELL_CACHE = 'farsiflow-shell-31af0ba29b';
+const SHELL_CACHE = 'farsiflow-shell-c84148c411';
 const AUDIO_CACHE = 'farsiflow-audio-v1';
 const DICT_CACHE = 'farsiflow-dict-v1';
 const AUDIO_MANIFEST_URL = new URL('./audio/manifest.json', self.location.href).href;

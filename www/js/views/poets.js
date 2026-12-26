@@ -20,7 +20,7 @@ export function showPoetsSheet() {
     <div class="poet-list">
       ${poets.map((p) => `
         <button class="poet-row" data-act="poet-detail" data-poet="${esc(p.id)}">
-          <img class="poet-thumb" src="${esc(p.artwork.src)}" alt="Artistic depiction of ${esc(p.name)}" width="52" height="52" loading="lazy">
+          <img class="poet-thumb" src="${esc(p.artwork.src)}" alt="Artistic depiction of ${esc(p.name)}" width="52" height="52">
           <span class="poet-row-meta">
             <span class="poet-row-top">
               <strong>${esc(p.name)}</strong>

@@ -217,7 +217,14 @@ def main() -> None:
             page.locator('[data-act="show-poets"]').click()
             page.locator(".poet-row").first.wait_for(state="visible", timeout=5000)
             assert page.locator(".poet-row").count() == 8
-            loaded_imgs = page.evaluate("""() => [...document.querySelectorAll('.poet-thumb')].every(i => i.complete && i.naturalWidth > 0)""")
+            loaded_imgs = page.evaluate("""async () => {
+              const imgs = [...document.querySelectorAll('.poet-thumb')];
+              await Promise.all(imgs.map((img) => img.complete ? Promise.resolve() : new Promise((r) => {
+                img.addEventListener('load', r, { once: true });
+                img.addEventListener('error', r, { once: true });
+              })));
+              return imgs.length === 8 && imgs.every((i) => i.complete && i.naturalWidth > 0);
+            }""")
             assert loaded_imgs, "Some poet thumbnail failed to load"
             page.locator('[data-act="poet-detail"][data-poet="hafez"]').click()
             page.locator(".couplet-card").first.wait_for(state="visible", timeout=5000)
