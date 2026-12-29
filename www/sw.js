@@ -1,6 +1,6 @@
 /* FarsiFlow Service Worker — atomic versioned app shell + persistent audio cache */
 
-const SHELL_CACHE = 'farsiflow-shell-043a0823a9';
+const SHELL_CACHE = 'farsiflow-shell-e51aa022fa';
 const AUDIO_CACHE = 'farsiflow-audio-v1';
 const AUDIO_MANIFEST_URL = new URL('./audio/manifest.json', self.location.href).href;
 
@@ -103,6 +103,7 @@ const PRECACHE_URLS = [
   './js/services/audio.js',
   './js/services/curriculum.js',
   './js/services/dictionary.js',
+  './js/services/gdrive-backup.js',
   './js/services/storage.js',
   './js/state.js',
   './js/theme-init.js',

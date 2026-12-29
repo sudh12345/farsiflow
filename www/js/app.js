@@ -6,12 +6,16 @@
 import { DB, loadData } from './services/curriculum.js';
 import {
   state, saveState, applyTheme, resetState,
-  currentStreak, todayCount, masteryLevel, exportBackup, importBackup
+  currentStreak, todayCount, masteryLevel, exportBackup, importBackup, applyRestoredState
 } from './state.js';
 import {
   loadAudioManifest, purgeLegacyAudioCache, speak,
   downloadAudioPack, removeAudioPack
 } from './services/audio.js';
+import {
+  initGDriveBackup, connectGoogleDrive, backupToDrive,
+  restoreFromDrive, disconnectGoogleDrive, setAutoBackupEnabled
+} from './services/gdrive-backup.js';
 import { unlockAudio, playTap, playTab, haptic } from './ui/feedback.js';
 import { routeBackAction } from './core/router.js';
 import { handleTablistKeydown } from './core/events.js';
@@ -43,7 +47,7 @@ import {
   checkAnswer, skipTyping, continueLesson, requestQuitLesson, closeLesson,
   insertFaKey, backspaceFaKey, toggleFaKeyboard
 } from './views/lesson.js';
-import { renderSettings, setPackDownloadState, refreshOfflineDiagnostics } from './views/settings.js';
+import { renderSettings, setPackDownloadState, refreshOfflineDiagnostics, updateGDriveCard } from './views/settings.js';
 
 const NAV_ITEMS = [
   { id: 'learn', label: 'Journey', fa: 'مسیر', icon: ICONS.compass },
@@ -483,6 +487,46 @@ function bindEvents() {
         toast('Offline audio removed.');
         break;
       }
+      case 'gdrive-connect':
+        try {
+          await connectGoogleDrive();
+          updateGDriveCard();
+          toast('Connected to Google Drive.');
+        } catch (err) {
+          updateGDriveCard();
+          toast(err?.message || 'Could not connect to Google Drive.');
+        }
+        break;
+      case 'gdrive-backup':
+        try {
+          const res = await backupToDrive({ auto: false });
+          updateGDriveCard();
+          if (res?.ok) toast('Backup saved to Google Drive.');
+        } catch (err) {
+          updateGDriveCard();
+          toast(err?.message || 'Could not save backup to Google Drive.');
+        }
+        break;
+      case 'gdrive-restore':
+        try {
+          const res = await restoreFromDrive();
+          updateGDriveCard();
+          if (res?.ok) {
+            toast('Backup restored from Google Drive.');
+            render({ preserveScroll: true });
+          } else if (res?.reason === 'not_found') {
+            toast('No Google Drive backup found yet.');
+          }
+        } catch (err) {
+          updateGDriveCard();
+          toast(err?.message || 'Could not restore from Google Drive.');
+        }
+        break;
+      case 'gdrive-disconnect':
+        disconnectGoogleDrive();
+        updateGDriveCard();
+        toast('Disconnected from Google Drive.');
+        break;
       case 'export-backup':
         try {
           const res = await exportBackup();
@@ -563,6 +607,9 @@ function bindEvents() {
       state.daily.goal = Number(e.target.value) || 20;
       saveState();
       renderNav();
+    } else if (e.target.id === 'gdrive-auto-backup') {
+      const on = setAutoBackupEnabled(e.target.checked);
+      toast(on ? 'Auto-backup enabled.' : 'Auto-backup paused.');
     } else if (e.target.id === 'backup-file' && e.target.files?.[0]) {
       try {
         await importBackup(e.target.files[0]);
@@ -668,6 +715,14 @@ async function init() {
   purgeLegacyAudioCache();
   parseRoute();
   bindEvents();
+  initGDriveBackup({
+    onRestore: (nextState) => {
+      applyRestoredState(nextState);
+    },
+    onStatusChange: (gd) => {
+      if (activeTab === 'settings') updateGDriveCard(gd);
+    }
+  });
   setUpdateNoticeHandler(showUpdateBanner);
   registerServiceWorker();
 
