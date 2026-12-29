@@ -1,15 +1,16 @@
 /**
- * Journey view — calm, decluttered Persian learning path:
- *   1. Single focused "Continue" hero card with one primary CTA
- *   2. One CEFR level visible at a time (defaults to the learner's active level)
- *   3. Compact expandable unit rows (no wall of cards & pills)
- *   4. Subtle link to History of Persian (plus onboarding helper)
+ * Journey view — calm, decluttered Persian learning dashboard:
+ *   1. Focused "Continue" hero card with daily goal ring and quick practice
+ *   2. Compact summary strip (streak, due review cards, level, weekly activity)
+ *   3. One CEFR level visible at a time with expandable unit rows
+ *   4. Subtle links to Poets & History of Persian (plus focus-preserving onboarding)
  */
 
-import { DB } from '../data.js';
-import { state, todayCount } from '../state.js';
-import { ICONS, esc, faSpan, richText, openSheet, progressRing } from '../ui.js';
-import { levelMotifSvg, historyEraSvg } from '../art.js';
+import { DB } from '../services/curriculum.js';
+import { state, todayCount, currentStreak, dueItemIds, weeklyActivity } from '../state.js';
+import { ICONS, esc, faSpan, richText, progressRing } from '../ui/helpers.js';
+import { openSheet } from '../ui/dialogs.js';
+import { levelMotifSvg, historyEraSvg } from '../ui/art.js';
 
 let selectedLevel = null; // null = auto (next incomplete lesson's level)
 let expandedUnits = new Set();
@@ -63,13 +64,17 @@ export function renderLearn() {
   const displayNums = getUnitDisplayNumbers();
   const units = DB.units.filter((u) => u.level === activeLvl);
 
-  // Auto-expand the unit of the next lesson on first visit
   if (expandedUnits.size === 0 && nextUnit && nextUnit.level === activeLvl) {
     expandedUnits.add(nextUnit.index);
   }
 
   const today = todayCount();
   const goal = state.daily.goal || 20;
+  const goalPct = Math.min(100, Math.round((today / Math.max(1, goal)) * 100));
+  const streak = currentStreak();
+  const dueCount = dueItemIds(Object.keys(state.learned)).length;
+  const week = weeklyActivity();
+  const maxDay = Math.max(goal, ...week.days.map((d) => d.count), 1);
 
   return `
     <div class="stage-inner enter">
@@ -79,8 +84,11 @@ export function renderLearn() {
           <h1 class="hero-title">${richText(nextUnit.title)}</h1>
           <p class="hero-desc">${esc(next.t)} · ${next.items.length} items · ${today}/${goal} today</p>
           <div class="hero-actions">
-            <button class="btn lg" data-act="start-lesson" data-idx="${next.index}">
+            <button type="button" class="btn lg" data-act="start-lesson" data-idx="${next.index}">
               ${doneCount === 0 ? 'Start first lesson' : 'Continue lesson'} ${ICONS.arrowRight}
+            </button>
+            <button type="button" class="btn soft sm" data-act="tab" data-tab="studio">
+              ${ICONS.layers} ${dueCount ? `Review ${dueCount}` : 'Quick practice'}
             </button>
           </div>
         </div>
@@ -89,9 +97,38 @@ export function renderLearn() {
         </div>
       </section>
 
+      <section class="home-pulse" aria-label="Daily overview">
+        <div class="pulse-card">
+          <div class="pulse-ring-wrap">
+            ${progressRing(goalPct, 40, 4)}
+            <div>
+              <div class="pulse-val">${today}/${goal}</div>
+              <div class="pulse-lbl">Today&rsquo;s goal</div>
+            </div>
+          </div>
+        </div>
+        <div class="pulse-card">
+          <div class="pulse-val">${streak} ${streak === 1 ? 'day' : 'days'}</div>
+          <div class="pulse-lbl">Streak · ${esc(nextLv.code)}</div>
+        </div>
+        <button type="button" class="pulse-card pulse-btn" data-act="tab" data-tab="studio">
+          <div class="pulse-val">${dueCount}</div>
+          <div class="pulse-lbl">Due to review</div>
+        </button>
+        <div class="pulse-card pulse-week" aria-label="Weekly activity: ${week.total} items in 7 days">
+          <div class="mini-bars" aria-hidden="true">
+            ${week.days.map((d) => {
+              const h = d.count > 0 ? Math.max(18, Math.round((d.count / maxDay) * 100)) : 8;
+              return `<span class="mini-bar ${d.count > 0 ? 'active' : ''} ${d.isToday ? 'today' : ''}" style="height:${h}%" title="${esc(d.label)}: ${d.count}"></span>`;
+            }).join('')}
+          </div>
+          <div class="pulse-lbl">${week.total} this week</div>
+        </div>
+      </section>
+
       <div class="level-tabs" role="tablist" aria-label="Choose CEFR level">
         ${DB.levels.map((l, i) => `
-          <button class="level-tab ${activeLvl === i ? 'active' : ''}" role="tab" aria-selected="${activeLvl === i}" style="--c:${l.accent}" data-act="learn-level" data-lvl="${i}">
+          <button type="button" class="level-tab ${activeLvl === i ? 'active' : ''}" role="tab" aria-selected="${activeLvl === i}" tabindex="${activeLvl === i ? '0' : '-1'}" style="--c:${l.accent}" data-act="learn-level" data-lvl="${i}">
             ${esc(l.code)}
           </button>
         `).join('')}
@@ -120,7 +157,7 @@ export function renderLearn() {
             const isOpen = expandedUnits.has(u.index);
             return `
               <article class="unit-row ${isOpen ? 'open' : ''} ${allDone ? 'complete' : ''}" style="--c:${lv.accent}">
-                <button class="unit-row-head" data-act="toggle-unit" data-unit="${u.index}" aria-expanded="${isOpen}">
+                <button type="button" class="unit-row-head" data-act="toggle-unit" data-unit="${u.index}" aria-expanded="${isOpen}">
                   <span class="unit-row-glyph" aria-hidden="true"><span class="glyph-text fa" lang="fa" dir="rtl">${esc(u.icon)}</span></span>
                   <span class="unit-row-meta">
                     <span class="unit-row-title">${displayNums[u.index]}. ${richText(u.title)}</span>
@@ -135,15 +172,15 @@ export function renderLearn() {
                       ${u.lessons.map((l) => {
                         const isDone = !!state.done[l.id];
                         const isNext = l.index === next.index;
-                        return `<button class="lesson-pill ${isDone ? 'done' : isNext ? 'next' : ''}" data-act="start-lesson" data-idx="${l.index}">
+                        return `<button type="button" class="lesson-pill ${isDone ? 'done' : isNext ? 'next' : ''}" data-act="start-lesson" data-idx="${l.index}">
                           ${isDone ? ICONS.check : ''} ${esc(l.t)}
                         </button>`;
                       }).join('')}
                     </div>
                     <div class="unit-row-links">
-                      <button class="text-link" data-act="unit-note" data-unit="${u.index}">${ICONS.note} Grammar note</button>
-                      ${u.kind === 'letters' ? `<button class="text-link" data-act="open-script-mode" data-mode="join">${ICONS.pen} Join letters</button>` : ''}
-                      ${(u.dialogue || []).length ? `<button class="text-link" data-act="unit-dialogue" data-unit="${u.index}">${ICONS.headphones} Dialogue</button>` : ''}
+                      <button type="button" class="text-link" data-act="unit-note" data-unit="${u.index}">${ICONS.note} Grammar note</button>
+                      ${u.kind === 'letters' ? `<button type="button" class="text-link" data-act="open-script-mode" data-mode="join">${ICONS.pen} Join letters</button>` : ''}
+                      ${(u.dialogue || []).length ? `<button type="button" class="text-link" data-act="unit-dialogue" data-unit="${u.index}">${ICONS.headphones} Dialogue</button>` : ''}
                     </div>
                   </div>
                 ` : ''}
@@ -154,8 +191,8 @@ export function renderLearn() {
       </section>
 
       <footer class="journey-foot">
-        <button class="text-link" data-act="show-poets">${ICONS.sparkles} Poets</button>
-        <button class="text-link" data-act="show-history">${ICONS.book} History of Persian</button>
+        <button type="button" class="text-link" data-act="show-poets">${ICONS.sparkles} Poets</button>
+        <button type="button" class="text-link" data-act="show-history">${ICONS.book} History of Persian</button>
       </footer>
     </div>
   `;
@@ -176,12 +213,12 @@ export function showUnitNoteSheet(unitIndex) {
           ${faSpan(sample.fa, '')}
           <div class="tr">${esc(sample.tr)} — ${esc(sample.en)}</div>
         </div>
-        <button class="audio-btn" data-act="say-text" data-fa="${esc(sample.fa)}" aria-label="Play example">${ICONS.volume}</button>
+        <button type="button" class="audio-btn" data-act="say-text" data-fa="${esc(sample.fa)}" aria-label="Play example">${ICONS.volume}</button>
       </div>
     ` : ''}
     <div class="sheet-actions">
-      <button class="btn" data-act="start-lesson" data-idx="${u.lessons[0].index}">Start unit</button>
-      <button class="btn outline" data-act="close-sheet">Close</button>
+      <button type="button" class="btn" data-act="start-lesson" data-idx="${u.lessons[0].index}">Start unit</button>
+      <button type="button" class="btn outline" data-act="close-sheet">Close</button>
     </div>
   `, { title: u.title, ariaLabel: `${u.title} grammar note` });
 }
@@ -199,8 +236,8 @@ export function showUnitDialogueSheet(unitIndex) {
           <div class="dialogue-head">
             <span class="tag">${esc(line.speaker)}</span>
             <div style="display:flex;gap:6px">
-              <button class="audio-btn sm-btn" data-act="say-text" data-fa="${esc(line.fa)}" aria-label="Play line">${ICONS.volume}</button>
-              <button class="audio-btn slow sm-btn" data-act="say-text" data-fa="${esc(line.fa)}" data-slow="1" aria-label="Play line slowly">0.7×</button>
+              <button type="button" class="audio-btn sm-btn" data-act="say-text" data-fa="${esc(line.fa)}" aria-label="Play line">${ICONS.volume}</button>
+              <button type="button" class="audio-btn slow sm-btn" data-act="say-text" data-fa="${esc(line.fa)}" data-slow="1" aria-label="Play line slowly">0.7×</button>
             </div>
           </div>
           ${faSpan(line.fa, 'dialogue-fa')}
@@ -210,7 +247,7 @@ export function showUnitDialogueSheet(unitIndex) {
       `).join('')}
     </div>
     <div class="sheet-actions">
-      <button class="btn outline" data-act="close-sheet">Close</button>
+      <button type="button" class="btn outline" data-act="close-sheet">Close</button>
     </div>
   `, { title: `${u.title} — Dialogue`, ariaLabel: `${u.title} dialogue` });
 }
@@ -237,7 +274,7 @@ export function showHistorySheet() {
       `).join('')}
     </div>
     <div class="sheet-actions">
-      <button class="btn outline" data-act="close-sheet">Close</button>
+      <button type="button" class="btn outline" data-act="close-sheet">Close</button>
     </div>
   `, { title: 'History of Persian', ariaLabel: 'History of Persian' });
 }
@@ -246,50 +283,64 @@ export function showOnboardingSheet() {
   let canRead = false;
   let goal = state.daily.goal || 20;
 
-  const draw = () => {
-    openSheet(`
-      <div class="onboard-wrap">
-        <div class="onboard-mark fa" lang="fa" dir="rtl" aria-hidden="true">سلام</div>
-        <p class="tr" style="font-size:14px">Two quick questions so we start in the right place.</p>
+  openSheet(`
+    <div class="onboard-wrap">
+      <div class="onboard-mark fa" lang="fa" dir="rtl" aria-hidden="true">سلام</div>
+      <p class="tr" style="font-size:14px">Two quick questions so we start in the right place.</p>
 
-        <div class="onboard-group">
-          <div class="onboard-q">Can you read the Persian script?</div>
-          <div class="onboard-opts">
-            <button class="opt ${!canRead ? 'sel' : ''}" data-onb-read="0">I'm brand new</button>
-            <button class="opt ${canRead ? 'sel' : ''}" data-onb-read="1">I can read it</button>
-          </div>
-        </div>
-
-        <div class="onboard-group">
-          <div class="onboard-q">Daily study goal</div>
-          <div class="onboard-goals">
-            ${[10, 20, 30, 50].map((n) => `
-              <button class="chip ${goal === n ? 'active' : ''}" data-onb-goal="${n}">${n}</button>
-            `).join('')}
-          </div>
-        </div>
-
-        <div class="sheet-actions">
-          <button class="btn lg" id="onb-start" data-act="onboard-finish" data-read="${canRead ? '1' : '0'}" data-goal="${goal}">Start learning</button>
-          <button class="btn ghost" data-act="onboard-skip">Skip</button>
+      <div class="onboard-group">
+        <div class="onboard-q">Can you read the Persian script?</div>
+        <div class="onboard-opts">
+          <button type="button" class="opt sel" data-onb-read="0" aria-pressed="true">I&rsquo;m brand new</button>
+          <button type="button" class="opt" data-onb-read="1" aria-pressed="false">I can read it</button>
         </div>
       </div>
-    `, { dismissible: false, title: 'Welcome to FarsiFlow', ariaLabel: 'Welcome setup' });
 
-    const root = document.getElementById('active-sheet');
-    if (!root) return;
+      <div class="onboard-group">
+        <div class="onboard-q">Daily study goal</div>
+        <div class="onboard-goals">
+          ${[10, 20, 30, 50].map((n) => `
+            <button type="button" class="chip ${goal === n ? 'active' : ''}" data-onb-goal="${n}" aria-pressed="${goal === n}">${n}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="sheet-actions">
+        <button type="button" class="btn lg" id="onb-start" data-act="onboard-finish" data-read="0" data-goal="${goal}">Start learning</button>
+        <button type="button" class="btn ghost" data-act="onboard-skip">Skip</button>
+      </div>
+    </div>
+  `, { dismissible: false, title: 'Welcome to FarsiFlow', ariaLabel: 'Welcome setup' });
+
+  const root = document.getElementById('active-sheet');
+  if (!root) return;
+  const syncUi = () => {
     root.querySelectorAll('[data-onb-read]').forEach((b) => {
-      b.addEventListener('click', () => {
-        canRead = b.getAttribute('data-onb-read') === '1';
-        draw();
-      });
+      const sel = (b.getAttribute('data-onb-read') === '1') === canRead;
+      b.classList.toggle('sel', sel);
+      b.setAttribute('aria-pressed', String(sel));
     });
     root.querySelectorAll('[data-onb-goal]').forEach((b) => {
-      b.addEventListener('click', () => {
-        goal = Number(b.getAttribute('data-onb-goal'));
-        draw();
-      });
+      const active = Number(b.getAttribute('data-onb-goal')) === goal;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', String(active));
     });
+    const startBtn = root.querySelector('#onb-start');
+    if (startBtn) {
+      startBtn.setAttribute('data-read', canRead ? '1' : '0');
+      startBtn.setAttribute('data-goal', String(goal));
+    }
   };
-  draw();
+  root.querySelectorAll('[data-onb-read]').forEach((b) => {
+    b.addEventListener('click', () => {
+      canRead = b.getAttribute('data-onb-read') === '1';
+      syncUi();
+    });
+  });
+  root.querySelectorAll('[data-onb-goal]').forEach((b) => {
+    b.addEventListener('click', () => {
+      goal = Number(b.getAttribute('data-onb-goal'));
+      syncUi();
+    });
+  });
 }

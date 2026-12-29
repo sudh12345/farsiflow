@@ -1,6 +1,6 @@
 /* FarsiFlow Service Worker — atomic versioned app shell + persistent audio cache */
 
-const SHELL_CACHE = 'farsiflow-shell-b67292d892';
+const SHELL_CACHE = 'farsiflow-shell-043a0823a9';
 const AUDIO_CACHE = 'farsiflow-audio-v1';
 const AUDIO_MANIFEST_URL = new URL('./audio/manifest.json', self.location.href).href;
 
@@ -24,6 +24,7 @@ const PRECACHE_URLS = [
   './css/tokens.css',
   './data/alphabet.json',
   './data/curriculum.json',
+  './data/id-migration.json',
   './data/poets.json',
   './data/reference.json',
   './dict/en-a.json',
@@ -85,12 +86,31 @@ const PRECACHE_URLS = [
   './js/art.js',
   './js/audio.js',
   './js/back.js',
+  './js/core/events.js',
+  './js/core/lifecycle.js',
+  './js/core/navigation.js',
+  './js/core/router.js',
   './js/data.js',
   './js/dict.js',
+  './js/domain/exercises.js',
+  './js/domain/grading.js',
+  './js/domain/persian-text.js',
+  './js/domain/progress.js',
+  './js/domain/spaced-repetition.js',
   './js/exercises.js',
   './js/feedback.js',
+  './js/persian-text.js',
+  './js/services/audio.js',
+  './js/services/curriculum.js',
+  './js/services/dictionary.js',
+  './js/services/storage.js',
   './js/state.js',
+  './js/theme-init.js',
   './js/ui.js',
+  './js/ui/art.js',
+  './js/ui/dialogs.js',
+  './js/ui/feedback.js',
+  './js/ui/helpers.js',
   './js/views/learn.js',
   './js/views/lesson.js',
   './js/views/lexicon.js',
@@ -124,12 +144,19 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
+      const deletedOldShell = keys.some((k) => k.startsWith('farsiflow-shell-') && k !== SHELL_CACHE);
       await Promise.all(
         keys
           .filter((k) => k !== SHELL_CACHE && k !== AUDIO_CACHE)
           .map((k) => caches.delete(k))
       );
       await self.clients.claim();
+      if (deletedOldShell) {
+        const clients = await self.clients.matchAll({ type: 'window' });
+        for (const client of clients) {
+          client.postMessage({ type: 'SW_UPDATED', cacheVersion: SHELL_CACHE });
+        }
+      }
     })()
   );
 });

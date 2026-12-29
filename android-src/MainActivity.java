@@ -34,4 +34,10 @@ public class MainActivity extends BridgeActivity {
             syncSystemBars();
         }
     }
+
+    @Override
+    public void onConfigurationChanged(android.content.res.Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        syncSystemBars();
+    }
 }

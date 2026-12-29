@@ -5,9 +5,10 @@
  * Portraits are verified pre-1900 public-domain / CC0 manuscript artworks.
  */
 
-import { DB } from '../data.js';
+import { DB } from '../services/curriculum.js';
 import { state } from '../state.js';
-import { ICONS, esc, faSpan, openSheet } from '../ui.js';
+import { ICONS, esc, safeExternalUrl } from '../ui/helpers.js';
+import { openSheet } from '../ui/dialogs.js';
 
 export function showPoetsSheet() {
   const poets = DB.poets || [];
@@ -16,7 +17,7 @@ export function showPoetsSheet() {
     <p class="tr" style="font-size:13.5px">Eight voices that shaped Persian literature. Tap any poet to read verses and listen.</p>
     <div class="poet-list">
       ${poets.map((p) => `
-        <button class="poet-row" data-act="poet-detail" data-poet="${esc(p.id)}">
+        <button type="button" class="poet-row" data-act="poet-detail" data-poet="${esc(p.id)}">
           <img class="poet-thumb" src="${esc(p.artwork.src)}" alt="Artistic depiction of ${esc(p.name)}" width="52" height="52">
           <span class="poet-row-meta">
             <span class="poet-row-top">
@@ -30,7 +31,7 @@ export function showPoetsSheet() {
       `).join('')}
     </div>
     <div class="sheet-actions">
-      <button class="btn outline" data-act="close-sheet">Close</button>
+      <button type="button" class="btn outline" data-act="close-sheet">Close</button>
     </div>
   `, { title: 'Classical Poets', ariaLabel: 'Classical Persian poets' });
 }
@@ -38,6 +39,7 @@ export function showPoetsSheet() {
 export function showPoetDetailSheet(poetId) {
   const p = (DB.poets || []).find((x) => x.id === poetId);
   if (!p) return;
+  const bioUrl = safeExternalUrl(p.sourceUrl);
   openSheet(`
     <div class="poet-hero">
       <img class="poet-portrait" src="${esc(p.artwork.src)}" alt="Artistic depiction of ${esc(p.name)}" width="88" height="88">
@@ -58,29 +60,29 @@ export function showPoetDetailSheet(poetId) {
     <p class="poet-bio">${esc(p.bio)}</p>
 
     <div class="poet-sec">
-      <h4>Key facts</h4>
+      <h3>Key facts</h3>
       <ul class="poet-bullets">
         ${(p.facts || []).map((f) => `<li>${esc(f)}</li>`).join('')}
       </ul>
     </div>
 
     <div class="poet-sec">
-      <h4>Main works</h4>
+      <h3>Main works</h3>
       <div class="poet-works">
         ${(p.works || []).map((w) => `<span class="tag">${esc(w)}</span>`).join('')}
       </div>
     </div>
 
     <div class="poet-sec">
-      <h4>Famous verses</h4>
+      <h3>Famous verses</h3>
       <div class="poet-couplets">
         ${(p.couplets || []).map((c) => `
           <div class="couplet-card">
             <div class="couplet-top">
               <span class="tr" style="font-size:12px">${esc(c.poemTitle)}</span>
               <div style="display:flex;gap:6px">
-                <button class="audio-btn sm-btn" data-act="say-text" data-fa="${esc(c.fa)}" aria-label="Listen to verse">${ICONS.volume}</button>
-                <button class="audio-btn slow sm-btn" data-act="say-text" data-fa="${esc(c.fa)}" data-slow="1" aria-label="Listen slowly">0.7×</button>
+                <button type="button" class="audio-btn sm-btn" data-act="say-text" data-fa="${esc(c.fa)}" aria-label="Listen to verse">${ICONS.volume}</button>
+                <button type="button" class="audio-btn slow sm-btn" data-act="say-text" data-fa="${esc(c.fa)}" data-slow="1" aria-label="Listen slowly">0.7×</button>
               </div>
             </div>
             <div class="couplet-fa" lang="fa" dir="rtl">
@@ -88,19 +90,19 @@ export function showPoetDetailSheet(poetId) {
             </div>
             ${state.set.tr ? `<div class="tr" style="font-size:12.5px;margin-top:6px">${esc(c.tr)}</div>` : ''}
             <div class="couplet-en">${esc(c.en)}</div>
-            <a class="poet-source-link" href="${esc(c.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source: ganjoor.net</a>
+            <a class="poet-source-link" href="${esc(safeExternalUrl(c.sourceUrl))}" target="_blank" rel="noopener noreferrer">Source: ganjoor.net</a>
           </div>
         `).join('')}
       </div>
     </div>
 
     <div class="poet-meta-link">
-      <a class="poet-source-link" href="${esc(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">Historical reference: ${esc(p.sourceUrl.includes('iranica') ? 'Encyclopaedia Iranica' : 'Encyclopaedia Britannica')}</a>
+      <a class="poet-source-link" href="${esc(bioUrl)}" target="_blank" rel="noopener noreferrer">Historical reference: ${esc(bioUrl.includes('iranica') ? 'Encyclopaedia Iranica' : 'Encyclopaedia Britannica')}</a>
     </div>
 
     <div class="sheet-actions">
-      <button class="btn outline" data-act="show-poets">${ICONS.arrowLeft} All poets</button>
-      <button class="btn" data-act="close-sheet">Close</button>
+      <button type="button" class="btn outline" data-act="show-poets">${ICONS.arrowLeft} All poets</button>
+      <button type="button" class="btn" data-act="close-sheet">Close</button>
     </div>
   `, { title: p.name, ariaLabel: `${p.name} biography and verses` });
 }
