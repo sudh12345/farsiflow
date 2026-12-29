@@ -13,10 +13,7 @@ export function showPoetsSheet() {
   const poets = DB.poets || [];
   if (!poets.length) return;
   openSheet(`
-    <div class="poets-head">
-      <h3>Classical Poets</h3>
-      <p class="tr" style="font-size:13.5px;margin-top:2px">Eight voices that shaped Persian literature. Tap any poet to read verses and listen.</p>
-    </div>
+    <p class="tr" style="font-size:13.5px">Eight voices that shaped Persian literature. Tap any poet to read verses and listen.</p>
     <div class="poet-list">
       ${poets.map((p) => `
         <button class="poet-row" data-act="poet-detail" data-poet="${esc(p.id)}">
@@ -35,7 +32,7 @@ export function showPoetsSheet() {
     <div class="sheet-actions">
       <button class="btn outline" data-act="close-sheet">Close</button>
     </div>
-  `, { ariaLabel: 'Classical Persian poets' });
+  `, { title: 'Classical Poets', ariaLabel: 'Classical Persian poets' });
 }
 
 export function showPoetDetailSheet(poetId) {
@@ -46,8 +43,7 @@ export function showPoetDetailSheet(poetId) {
       <img class="poet-portrait" src="${esc(p.artwork.src)}" alt="Artistic depiction of ${esc(p.name)}" width="88" height="88">
       <div style="min-width:0;flex:1">
         <div class="poet-name-row">
-          <h3 style="margin:0">${esc(p.name)}</h3>
-          <span class="fa" lang="fa" dir="rtl" style="font-size:20px;color:var(--accent)">${esc(p.faName)}</span>
+          <span class="fa" lang="fa" dir="rtl" style="font-size:22px;color:var(--accent);font-weight:600">${esc(p.faName)}</span>
         </div>
         <div class="tr" style="font-size:13px;margin-top:2px">${esc(p.dates)} · ${esc(p.era)}</div>
         <div class="tr" style="font-size:11.5px;margin-top:4px;opacity:0.9">${esc(p.datesNote)}</div>
@@ -106,5 +102,5 @@ export function showPoetDetailSheet(poetId) {
       <button class="btn outline" data-act="show-poets">${ICONS.arrowLeft} All poets</button>
       <button class="btn" data-act="close-sheet">Close</button>
     </div>
-  `, { ariaLabel: `${p.name} biography and verses` });
+  `, { title: p.name, ariaLabel: `${p.name} biography and verses` });
 }

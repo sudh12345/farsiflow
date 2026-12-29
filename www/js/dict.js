@@ -1,13 +1,10 @@
 /**
- * Optional Persian-English & English-Persian Dictionary (Wiktionary via kaikki.org, CC BY-SA 4.0).
+ * Built-in Persian-English & English-Persian Dictionary (Wiktionary via kaikki.org, CC BY-SA 4.0).
  *
- * Completely separate from lessons, progress, and audio packs.
+ * Bundled offline with the app and completely separate from lessons, progress, and audio packs.
  * NO audio buttons and NO TTS anywhere in this module.
  * Loads sharded chunks lazily on search so app startup stays instant.
  */
-
-export const DICT_CACHE_NAME = 'farsiflow-dict-v1';
-const DICT_SAVED_KEY = 'farsiflow_dict_offline_v1';
 
 let manifest = null;
 let manifestPromise = null;
@@ -42,51 +39,17 @@ export function formatBytes(bytes) {
   return `${n} B`;
 }
 
-export function isDictDownloaded() {
-  try {
-    return localStorage.getItem(DICT_SAVED_KEY) === '1';
-  } catch {
-    return false;
-  }
-}
-
-function setDictDownloaded(flag) {
-  try {
-    if (flag) localStorage.setItem(DICT_SAVED_KEY, '1');
-    else localStorage.removeItem(DICT_SAVED_KEY);
-  } catch { /* ignore */ }
-}
-
 export async function loadDictManifest() {
   if (manifest) return manifest;
   if (manifestPromise) return manifestPromise;
   manifestPromise = (async () => {
-    const url = 'dict/manifest.json';
     try {
-      const res = await fetch(url);
+      const res = await fetch('dict/manifest.json');
       if (res.ok) {
-        const clone = res.clone();
-        const data = await res.json();
-        if (typeof caches !== 'undefined' && typeof document !== 'undefined') {
-          try {
-            const c = await caches.open(DICT_CACHE_NAME);
-            await c.put(new URL(url, document.baseURI).href, clone);
-          } catch { /* ignore */ }
-        }
-        manifest = data;
-        return data;
+        manifest = await res.json();
+        return manifest;
       }
-    } catch { /* try cache */ }
-    if (typeof caches !== 'undefined') {
-      try {
-        const c = await caches.open(DICT_CACHE_NAME);
-        const hit = await c.match(new URL(url, document.baseURI).href);
-        if (hit) {
-          manifest = await hit.json();
-          return manifest;
-        }
-      } catch { /* ignore */ }
-    }
+    } catch { /* fall through */ }
     manifestPromise = null;
     return null;
   })();
@@ -99,20 +62,9 @@ export function getDictMeta() {
 
 async function fetchShard(fileName) {
   if (shardCache.has(fileName)) return shardCache.get(fileName);
-  const url = `dict/${fileName}`;
-  let data = null;
-  if (typeof caches !== 'undefined') {
-    try {
-      const c = await caches.open(DICT_CACHE_NAME);
-      const hit = await c.match(url);
-      if (hit) data = await hit.json();
-    } catch { /* ignore */ }
-  }
-  if (!data) {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error('Dictionary chunk unavailable offline.');
-    data = await res.json();
-  }
+  const res = await fetch(`dict/${fileName}`);
+  if (!res.ok) throw new Error('Dictionary entry file is unavailable.');
+  const data = await res.json();
   // Keep in-memory LRU small (max 8 shards) so mobile memory stays lean
   if (shardCache.size >= 8) {
     const oldest = shardCache.keys().next().value;
@@ -202,48 +154,4 @@ export async function searchDictionary(rawQuery, limit = 40) {
 
   const results = [...hits.values()];
   return { mode: 'en', total: results.length, results };
-}
-
-export async function downloadDictionary(onProgress = null) {
-  const m = await loadDictManifest();
-  if (!m || !Array.isArray(m.files) || !m.files.length) {
-    throw new Error('Dictionary files are unavailable right now.');
-  }
-  if (typeof caches === 'undefined') {
-    throw new Error('Offline storage is not supported in this browser.');
-  }
-  const cache = await caches.open(DICT_CACHE_NAME);
-  const files = ['manifest.json', ...m.files];
-  let done = 0;
-  let failed = 0;
-  const BATCH = 6;
-  for (let i = 0; i < files.length; i += BATCH) {
-    const slice = files.slice(i, i + BATCH);
-    await Promise.all(slice.map(async (f) => {
-      const url = `dict/${f}`;
-      try {
-        const hit = await cache.match(url);
-        if (!hit) {
-          const res = await fetch(url);
-          if (!res.ok) throw new Error('fetch failed');
-          await cache.put(url, res);
-        }
-      } catch {
-        failed++;
-      } finally {
-        done++;
-        if (onProgress) onProgress(done, files.length);
-      }
-    }));
-  }
-  if (failed === 0) setDictDownloaded(true);
-  return { total: files.length, downloaded: done - failed, failed };
-}
-
-export async function removeDictionary() {
-  if (typeof caches !== 'undefined') {
-    try { await caches.delete(DICT_CACHE_NAME); } catch { /* ignore */ }
-  }
-  shardCache.clear();
-  setDictDownloaded(false);
 }

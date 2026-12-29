@@ -196,9 +196,12 @@ export function applyTheme() {
 
   // Sync Android status bar & navigation bar via Capacitor native bridge
   try {
-    const sysTheme = window.Capacitor?.Plugins?.SystemTheme;
-    if (sysTheme?.setTheme) {
-      sysTheme.setTheme({ isDark: dark, bgColor });
+    const plugins = window.Capacitor?.Plugins;
+    if (plugins?.SystemTheme?.setTheme) {
+      plugins.SystemTheme.setTheme({ isDark: dark, bgColor });
+    }
+    if (plugins?.SystemBars?.setStyle) {
+      plugins.SystemBars.setStyle({ style: dark ? 'DARK' : 'LIGHT' });
     }
   } catch { /* web environment */ }
 }
@@ -285,17 +288,58 @@ export function buildBackupPayload() {
   };
 }
 
-export function exportBackup() {
+function isUserCanceledError(err) {
+  const msg = String(err?.message || err || '').toLowerCase();
+  return msg.includes('cancel') || msg.includes('dismiss');
+}
+
+export async function exportBackup() {
   const payload = buildBackupPayload();
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const json = JSON.stringify(payload, null, 2);
+  const fileName = `farsiflow-backup-${dayKey()}.json`;
+
+  const cap = typeof window !== 'undefined' ? window.Capacitor : globalThis.Capacitor;
+  const isNative = Boolean(cap?.isNativePlatform?.());
+  if (isNative) {
+    const Filesystem = cap?.Plugins?.Filesystem;
+    const Share = cap?.Plugins?.Share;
+    if (!Filesystem?.writeFile || !Share?.share) {
+      throw new Error('File export is unavailable on this device.');
+    }
+    const writeRes = await Filesystem.writeFile({
+      path: fileName,
+      data: json,
+      directory: 'CACHE',
+      encoding: 'utf8'
+    });
+    if (!writeRes?.uri) {
+      throw new Error('Could not write backup file.');
+    }
+    try {
+      await Share.share({
+        title: 'FarsiFlow Backup',
+        files: [writeRes.uri],
+        dialogTitle: 'Save or share backup'
+      });
+      return { ok: true, canceled: false, mode: 'share', fileName };
+    } catch (err) {
+      if (isUserCanceledError(err)) {
+        return { ok: false, canceled: true, mode: 'share', fileName };
+      }
+      throw err;
+    }
+  }
+
+  const blob = new Blob([json], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `farsiflow-backup-${dayKey()}.json`;
+  a.download = fileName;
   document.body.appendChild(a);
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return { ok: true, canceled: false, mode: 'download', fileName };
 }
 
 export function applyBackupData(raw) {
@@ -309,8 +353,18 @@ export function applyBackupData(raw) {
   return state;
 }
 
+function readFileText(file) {
+  if (typeof file?.text === 'function') return file.text();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(reader.error || new Error('Could not read file'));
+    reader.readAsText(file, 'utf-8');
+  });
+}
+
 export async function importBackup(file) {
-  const text = await file.text();
+  const text = await readFileText(file);
   const raw = JSON.parse(text);
   return applyBackupData(raw);
 }

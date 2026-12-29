@@ -3,8 +3,8 @@
  * Stamps www/sw.js with:
  *   1. A deterministic per-build SHELL_CACHE version hash over all app-shell files.
  *   2. A complete PRECACHE_URLS array generated from the files in www/ (excluding
- *      sw.js, audio/, and dotfiles) so no script, style, font, icon, or data file
- *      can ever be missed.
+ *      sw.js, audio/, and dotfiles) so no script, style, font, icon, dictionary
+ *      shard, or data file can ever be missed.
  */
 
 import fs from 'node:fs';
@@ -18,7 +18,7 @@ const SW_PATH = path.join(WWW, 'sw.js');
 function collectFiles(dir, out = []) {
   for (const ent of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
     if (ent.name.startsWith('.')) continue;
-    if (dir === WWW && (ent.name === 'sw.js' || ent.name === 'audio' || ent.name === 'dict')) continue;
+    if (dir === WWW && (ent.name === 'sw.js' || ent.name === 'audio')) continue;
     const full = path.join(dir, ent.name);
     if (ent.isDirectory()) collectFiles(full, out);
     else if (ent.isFile()) out.push(full);

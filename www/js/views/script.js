@@ -169,7 +169,7 @@ export function showLetterSheet(ch) {
     <div class="sheet-actions">
       <button class="btn outline" data-act="close-sheet">Close</button>
     </div>
-  `, { ariaLabel: `Letter ${current.en}` });
+  `, { title: `${current.en} (${current.char})`, ariaLabel: `Letter ${current.en}` });
 }
 
 function renderTabs() {

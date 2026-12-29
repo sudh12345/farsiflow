@@ -91,26 +91,92 @@ export function isSheetOpen() {
   return Boolean($('#active-sheet'));
 }
 
-export function openSheet(html, { dismissible = true, ariaLabel = 'Details', onClose = null } = {}) {
+export function openSheet(html, { dismissible = true, ariaLabel = 'Details', title = null, onClose = null } = {}) {
   closeSheet({ silent: true });
   onSheetCloseCb = onClose;
+
   const backdrop = document.createElement('div');
   backdrop.className = 'sheet-backdrop';
   backdrop.id = 'active-sheet';
-  backdrop.innerHTML = `<div class="sheet enter" role="dialog" aria-modal="true" aria-label="${esc(ariaLabel)}">${html}</div>`;
+
+  const dialog = document.createElement('div');
+  dialog.className = 'sheet enter';
+  dialog.setAttribute('role', 'dialog');
+  dialog.setAttribute('aria-modal', 'true');
+  dialog.setAttribute('aria-label', ariaLabel);
+
+  const body = document.createElement('div');
+  body.className = 'sheet-body';
+  body.innerHTML = html;
+
+  // Determine pinned header title without duplicating the top heading inside body
+  let headerTitleHtml = '';
+  if (title != null) {
+    headerTitleHtml = richText(title);
+  } else {
+    const first = body.firstElementChild;
+    if (first && first.tagName === 'H3') {
+      headerTitleHtml = first.innerHTML;
+      first.remove();
+    } else if (ariaLabel) {
+      headerTitleHtml = esc(ariaLabel);
+    }
+  }
+
+  // Always show a pinned header when we have a title or a dismiss button
+  if (headerTitleHtml || dismissible) {
+    const head = document.createElement('div');
+    head.className = 'sheet-head';
+    head.innerHTML = `
+      <h3 class="sheet-title">${headerTitleHtml || ''}</h3>
+      ${dismissible ? `<button type="button" class="sheet-close" data-act="close-sheet" aria-label="Close">${ICONS.x}</button>` : ''}
+    `;
+    dialog.appendChild(head);
+  }
+
+  // Pin .sheet-actions into a sticky footer so Close/Done/action buttons stay reachable
+  let foot = null;
+  const actionsEl = body.querySelector(':scope > .sheet-actions') || body.querySelector('.sheet-actions');
+  if (actionsEl) {
+    actionsEl.removeAttribute('style');
+    foot = document.createElement('div');
+    foot.className = 'sheet-foot';
+    foot.appendChild(actionsEl);
+  }
+
+  dialog.appendChild(body);
+  if (foot) dialog.appendChild(foot);
+  backdrop.appendChild(dialog);
+
+  // Prevent background scrolling when dragging backdrop outside the scrollable sheet body
+  backdrop.addEventListener('touchmove', (e) => {
+    if (!body.contains(e.target)) e.preventDefault();
+  }, { passive: false });
+
   if (dismissible) {
     backdrop.addEventListener('click', (e) => {
       if (e.target === backdrop) closeSheet();
     });
   }
+
+  document.body.classList.add('sheet-open');
   $('#sheet-root').appendChild(backdrop);
-  const firstBtn = backdrop.querySelector('button, input, select');
-  if (firstBtn) setTimeout(() => firstBtn.focus({ preventScroll: true }), 40);
+
+  // Guarantee every sheet opens at the very top
+  body.scrollTop = 0;
+  requestAnimationFrame(() => {
+    body.scrollTop = 0;
+  });
+
+  // Focus inside the header/body without scrolling the body downward
+  const focusTarget = dialog.querySelector('.sheet-close') || dialog.querySelector('button, input, select');
+  if (focusTarget) setTimeout(() => focusTarget.focus({ preventScroll: true }), 40);
 }
 
 export function closeSheet({ silent = false } = {}) {
   const el = $('#sheet-root');
   if (el) el.innerHTML = '';
+  document.body.classList.remove('sheet-open');
   const cb = onSheetCloseCb;
   onSheetCloseCb = null;
   if (!silent && typeof cb === 'function') cb();

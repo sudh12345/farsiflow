@@ -157,7 +157,7 @@ export function renderSettings() {
           <button class="btn outline" data-act="export-backup">${ICONS.download} Export</button>
           <button class="btn outline" data-act="import-backup">${ICONS.upload} Import</button>
           <button class="btn danger sm" style="margin-left:auto" data-act="confirm-reset">Reset</button>
-          <input id="backup-file" type="file" accept="application/json,.json" hidden>
+          <input id="backup-file" type="file" accept="application/json,.json,*/*" hidden>
         </div>
       </section>
 

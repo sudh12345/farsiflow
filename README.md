@@ -61,4 +61,4 @@ Without signing secrets (for example, on pull requests), the workflow builds an 
 
 ## License
 
-MIT License — see [`LICENSE`](LICENSE). Voice models from `rhasspy/piper-voices` retain their respective model card licenses. Self-hosted fonts are licensed under the SIL Open Font License.
+MIT License — see [`LICENSE`](LICENSE). Voice models from `rhasspy/piper-voices` retain their respective model card licenses. Built-in dictionary data from Wiktionary via `kaikki.org` is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Self-hosted fonts are licensed under the SIL Open Font License.
