@@ -1,21 +1,23 @@
 /**
- * Script Lab — interactive Persian alphabet studio.
- * Fixes mobile horizontal overflow and opens letter details in a bottom sheet on phones.
+ * Script Lab — interactive Persian alphabet studio with contextual letter forms,
+ * optional stroke-tracing writing practice pad, minimal-pair listening, and
+ * graded letter-joining quizzes.
  */
 
-import { DB } from '../data.js';
-import { ICONS, esc, faSpan, richText, openSheet, shuffle } from '../ui.js';
+import { DB } from '../services/curriculum.js';
+import { ICONS, esc, faSpan, richText, shuffle } from '../ui/helpers.js';
+import { openSheet } from '../ui/dialogs.js';
 
 const JOIN_SET_SIZE = 10;
 
 let activeChar = 'آ';
 let scriptMode = 'alphabet'; // alphabet | vowels | special | join
 let joinSetIdx = 0;
-let joinQueue = []; // array of indices into DB.ref.letterJoining
+let joinQueue = [];
 let joinPos = 0;
 let joinPicked = null;
 let joinOpts = [];
-let joinWrongSet = new Set(); // words missed in current set
+let joinWrongSet = new Set();
 let joinDone = false;
 let specialQuiz = null;
 
@@ -70,7 +72,6 @@ export function pickJoinAnswer(word) {
   joinPicked = word;
   if (word !== item.word) {
     joinWrongSet.add(item.word);
-    // Repeat missed words later in the same set so the learner masters them
     joinQueue.push(joinQueue[joinPos]);
   }
 }
@@ -119,6 +120,61 @@ export function resetSpecialQuiz() {
   setupSpecialQuiz();
 }
 
+/**
+ * Attach lightweight touch/pointer drawing onto any .trace-canvas inside `root`.
+ */
+export function bindTraceCanvas(root = document) {
+  const canvases = root?.querySelectorAll?.('.trace-canvas') || [];
+  canvases.forEach((canvas) => {
+    if (canvas.dataset.bound === '1') return;
+    canvas.dataset.bound = '1';
+    const ctx = canvas.getContext?.('2d');
+    if (!ctx) return;
+
+    let drawing = false;
+    const pos = (e) => {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: ((e.clientX - r.left) / Math.max(1, r.width)) * canvas.width,
+        y: ((e.clientY - r.top) / Math.max(1, r.height)) * canvas.height
+      };
+    };
+
+    const start = (e) => {
+      drawing = true;
+      canvas.setPointerCapture?.(e.pointerId);
+      const p = pos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#0e7c7b';
+    };
+    const move = (e) => {
+      if (!drawing) return;
+      const p = pos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    };
+    const end = () => {
+      drawing = false;
+    };
+
+    canvas.addEventListener('pointerdown', start);
+    canvas.addEventListener('pointermove', move);
+    canvas.addEventListener('pointerup', end);
+    canvas.addEventListener('pointercancel', end);
+  });
+}
+
+export function clearTraceCanvas(btn) {
+  const wrap = btn?.closest?.('.trace-box');
+  const canvas = wrap?.querySelector('.trace-canvas');
+  const ctx = canvas?.getContext?.('2d');
+  if (canvas && ctx) ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
 function letterDetailMarkup(current) {
   return `
     <div class="inspector-hero">
@@ -131,8 +187,8 @@ function letterDetailMarkup(current) {
         <div class="tr">${richText(current.name)} · <code>${esc(current.ipa)}</code></div>
       </div>
       <div style="display:flex;flex-direction:column;gap:8px">
-        <button class="audio-btn" data-act="say-text" data-fa="${esc(current.char)}" aria-label="Listen to ${esc(current.tr)}">${ICONS.volume}</button>
-        <button class="audio-btn slow" data-act="say-text" data-fa="${esc(current.char)}" data-slow="1" aria-label="Listen slowly">${ICONS.turtle}</button>
+        <button type="button" class="audio-btn" data-act="say-text" data-fa="${esc(current.char)}" aria-label="Listen to ${esc(current.tr)}">${ICONS.volume}</button>
+        <button type="button" class="audio-btn slow" data-act="say-text" data-fa="${esc(current.char)}" data-slow="1" aria-label="Listen slowly">${ICONS.turtle}</button>
       </div>
     </div>
 
@@ -141,6 +197,17 @@ function letterDetailMarkup(current) {
       <div class="form-box"><span class="fa" lang="fa" dir="rtl">${esc(current.forms.ini)}</span><span>Initial</span></div>
       <div class="form-box"><span class="fa" lang="fa" dir="rtl">${esc(current.forms.med)}</span><span>Medial</span></div>
       <div class="form-box"><span class="fa" lang="fa" dir="rtl">${esc(current.forms.fin)}</span><span>Final</span></div>
+    </div>
+
+    <div class="trace-box">
+      <div class="trace-head">
+        <span class="kicker-sm" style="margin:0">Trace practice</span>
+        <button type="button" class="btn ghost sm" data-act="trace-clear">${ICONS.rotate} Clear</button>
+      </div>
+      <div class="trace-stage">
+        <span class="trace-guide fa" lang="fa" dir="rtl" aria-hidden="true">${esc(current.char)}</span>
+        <canvas class="trace-canvas" width="280" height="120" aria-label="Drawing pad to practice tracing ${esc(current.en)}"></canvas>
+      </div>
     </div>
 
     <div class="note-callout">${richText(current.tip)}</div>
@@ -154,8 +221,8 @@ function letterDetailMarkup(current) {
         </div>
       </div>
       <div style="display:flex;gap:6px">
-        <button class="audio-btn" data-act="say-text" data-fa="${esc(current.example.fa)}" aria-label="Listen to example">${ICONS.volume}</button>
-        <button class="audio-btn slow" data-act="say-text" data-fa="${esc(current.example.fa)}" data-slow="1" aria-label="Listen to example slowly">0.7×</button>
+        <button type="button" class="audio-btn" data-act="say-text" data-fa="${esc(current.example.fa)}" aria-label="Listen to example">${ICONS.volume}</button>
+        <button type="button" class="audio-btn slow" data-act="say-text" data-fa="${esc(current.example.fa)}" data-slow="1" aria-label="Listen to example slowly">0.7×</button>
       </div>
     </div>
   `;
@@ -167,9 +234,11 @@ export function showLetterSheet(ch) {
   openSheet(`
     ${letterDetailMarkup(current)}
     <div class="sheet-actions">
-      <button class="btn outline" data-act="close-sheet">Close</button>
+      <button type="button" class="btn outline" data-act="close-sheet">Close</button>
     </div>
   `, { title: `${current.en} (${current.char})`, ariaLabel: `Letter ${current.en}` });
+  const root = document.getElementById('active-sheet');
+  if (root) bindTraceCanvas(root);
 }
 
 function renderTabs() {
@@ -182,7 +251,7 @@ function renderTabs() {
   return `
     <div class="seg-tabs" role="tablist" aria-label="Script Lab sections">
       ${tabs.map(([id, label]) => `
-        <button class="seg-tab ${scriptMode === id ? 'active' : ''}" role="tab" aria-selected="${scriptMode === id}" data-act="script-mode" data-mode="${id}">
+        <button type="button" class="seg-tab ${scriptMode === id ? 'active' : ''}" role="tab" aria-selected="${scriptMode === id}" tabindex="${scriptMode === id ? '0' : '-1'}" data-act="script-mode" data-mode="${id}">
           ${esc(label)}
         </button>
       `).join('')}
@@ -214,7 +283,7 @@ function renderAlphabet() {
 
   return `
     <p class="tr" style="margin-bottom:14px;font-size:13.5px">
-      ${richText('Amber tiles are the 7 non-connectors (ا، د، ذ، ر، ز، ژ، و) plus آ, the madd variant of ا (8 total). Tap any letter to hear and inspect it.')}
+      ${richText('Amber tiles are the 7 non-connectors (ا، د، ذ، ر، ز، ژ، و) plus آ, the madd variant of ا (8 total). Tap any letter to hear, inspect, and trace it.')}
     </p>
     <div class="script-layout">
       <div class="panel script-grid-panel">
@@ -222,8 +291,9 @@ function renderAlphabet() {
           <div class="script-group-title">${esc(g.name)}</div>
           <div class="letter-grid">
             ${g.items.map((l) => `
-              <button class="letter-tile ${l.char === current.char ? 'active' : ''} ${!l.connectsLeft ? 'non-conn' : ''}"
+              <button type="button" class="letter-tile ${l.char === current.char ? 'active' : ''} ${!l.connectsLeft ? 'non-conn' : ''}"
                       data-act="pick-char" data-ch="${esc(l.char)}"
+                      aria-pressed="${l.char === current.char}"
                       aria-label="${esc(l.name)}">
                 <span class="fa" lang="fa" dir="rtl">${esc(l.char)}</span>
                 <small>${esc(tileLabel(l))}</small>
@@ -263,7 +333,7 @@ function renderVowelGroup(title, subtitle, items) {
                   <span class="tag">${esc(ex.pos)}</span>
                   ${faSpan(ex.fa, 'vowel-ex-fa')}
                   <span class="tr" style="flex:1;min-width:0"><strong>${esc(ex.tr)}</strong> · ${esc(ex.en)}</span>
-                  <button class="audio-btn sm-btn" data-act="say-text" data-fa="${esc(ex.plain || ex.fa)}" aria-label="Listen to ${esc(ex.tr)}">${ICONS.volume}</button>
+                  <button type="button" class="audio-btn sm-btn" data-act="say-text" data-fa="${esc(ex.plain || ex.fa)}" aria-label="Listen to ${esc(ex.tr)}">${ICONS.volume}</button>
                 </div>
               `).join('')}
             </div>
@@ -296,9 +366,9 @@ function renderSpecialLetters() {
           <p class="panel-desc" style="margin-bottom:0">Listen and choose the word you hear.</p>
         </div>
         <div style="display:flex;gap:8px;align-items:center">
-          <button class="audio-btn" data-act="say-text" data-fa="${esc(specialQuiz.target.fa)}" aria-label="Play word">${ICONS.volume}</button>
-          <button class="audio-btn slow" data-act="say-text" data-fa="${esc(specialQuiz.target.fa)}" data-slow="1" aria-label="Play word slowly">0.7×</button>
-          <button class="btn soft sm" data-act="special-next">${ICONS.rotate} New</button>
+          <button type="button" class="audio-btn" data-act="say-text" data-fa="${esc(specialQuiz.target.fa)}" aria-label="Play word">${ICONS.volume}</button>
+          <button type="button" class="audio-btn slow" data-act="say-text" data-fa="${esc(specialQuiz.target.fa)}" data-slow="1" aria-label="Play word slowly">0.7×</button>
+          <button type="button" class="btn soft sm" data-act="special-next">${ICONS.rotate} New</button>
         </div>
       </div>
       <div class="opts">
@@ -307,7 +377,7 @@ function renderSpecialLetters() {
           const isTarget = opt.fa === specialQuiz.target.fa;
           const cls = specialQuiz.picked ? (isTarget ? 'good' : isPicked ? 'bad' : '') : '';
           return `
-            <button class="opt ${cls}" data-act="special-pick" data-fa="${esc(opt.fa)}" ${specialQuiz.picked ? 'disabled' : ''}>
+            <button type="button" class="opt ${cls}" data-act="special-pick" data-fa="${esc(opt.fa)}" ${specialQuiz.picked ? 'disabled' : ''}>
               ${faSpan(opt.fa)}
               ${specialQuiz.picked ? `<span class="tr" style="font-size:12px">${esc(opt.tr)} · ${esc(opt.en)}</span>` : ''}
             </button>
@@ -315,7 +385,7 @@ function renderSpecialLetters() {
         }).join('')}
       </div>
       ${specialQuiz.picked ? `
-        <div class="note-callout" style="margin-top:12px">
+        <div class="note-callout" role="status" style="margin-top:12px">
           ${specialQuiz.picked === specialQuiz.target.fa ? '<strong>Correct.</strong> ' : '<strong>Answer:</strong> '}
           ${richText(`${specialQuiz.target.fa} (${specialQuiz.target.tr} — ${specialQuiz.target.en}) · ${specialQuiz.target.char}`)}
         </div>
@@ -334,7 +404,7 @@ function renderSpecialLetters() {
               <h3 style="font-size:17px">${esc(s.name)}</h3>
               <div class="tr"><code>${esc(s.ipa)}</code></div>
             </div>
-            <button class="audio-btn" data-act="say-text" data-fa="${esc(s.char)}" aria-label="Listen to ${esc(s.name)}">${ICONS.volume}</button>
+            <button type="button" class="audio-btn" data-act="say-text" data-fa="${esc(s.char)}" aria-label="Listen to ${esc(s.name)}">${ICONS.volume}</button>
           </div>
           <p class="tr" style="font-size:13px;margin-bottom:10px">${richText(s.tip)} ${richText(s.contrast)}.</p>
           <div class="vowel-examples">
@@ -342,7 +412,7 @@ function renderSpecialLetters() {
               <div class="vowel-ex-row">
                 ${faSpan(p.fa, 'vowel-ex-fa')}
                 <span class="tr" style="flex:1;min-width:0"><strong>${esc(p.tr)}</strong> · ${esc(p.en)}</span>
-                <button class="audio-btn sm-btn" data-act="say-text" data-fa="${esc(p.fa)}" aria-label="Listen to ${esc(p.tr)}">${ICONS.volume}</button>
+                <button type="button" class="audio-btn sm-btn" data-act="say-text" data-fa="${esc(p.fa)}" aria-label="Listen to ${esc(p.tr)}">${ICONS.volume}</button>
               </div>
             `).join('')}
           </div>
@@ -403,8 +473,8 @@ function renderJoinExercise() {
         <h3>Nice work!</h3>
         <p class="panel-desc">Words ${setStart}–${setEnd} of ${list.length} · ${acc}% first-try accuracy${missed ? ` · ${missed} repeated` : ''}</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
-          <button class="btn outline" data-act="join-set" data-set="${joinSetIdx}">${ICONS.rotate} Replay set</button>
-          <button class="btn" data-act="join-set" data-set="${(joinSetIdx + 1) % totalSets}">Next set ${ICONS.arrowRight}</button>
+          <button type="button" class="btn outline" data-act="join-set" data-set="${joinSetIdx}">${ICONS.rotate} Replay set</button>
+          <button type="button" class="btn" data-act="join-set" data-set="${(joinSetIdx + 1) % totalSets}">Next set ${ICONS.arrowRight}</button>
         </div>
       </section>
       ${renderConnectorChart()}
@@ -439,7 +509,7 @@ function renderJoinExercise() {
         ${joinOpts.map((w) => {
           const cls = joinPicked ? (w === item.word ? 'good' : w === joinPicked ? 'bad' : '') : '';
           return `
-            <button class="opt ${cls}" style="justify-content:center;font-size:24px" data-act="join-pick" data-word="${esc(w)}" ${joinPicked ? 'disabled' : ''}>
+            <button type="button" class="opt ${cls}" style="justify-content:center;font-size:24px" data-act="join-pick" data-word="${esc(w)}" ${joinPicked ? 'disabled' : ''}>
               ${faSpan(w, '')}
             </button>
           `;
@@ -447,7 +517,7 @@ function renderJoinExercise() {
       </div>
 
       ${joinPicked ? `
-        <div class="example-bar" style="margin-top:16px">
+        <div class="example-bar" role="status" style="margin-top:16px">
           <div style="min-width:0">
             <div style="font-weight:700;color:${isRight ? 'var(--ok)' : 'var(--bad)'};margin-bottom:2px">
               ${isRight ? 'Correct' : 'Missed — we will repeat this word shortly:'}
@@ -458,18 +528,18 @@ function renderJoinExercise() {
             </div>
             <div class="tr" style="font-size:12.5px;margin-top:4px">${richText(item.tip)}</div>
           </div>
-          <button class="audio-btn" data-act="say-text" data-fa="${esc(item.word)}" aria-label="Listen">${ICONS.volume}</button>
+          <button type="button" class="audio-btn" data-act="say-text" data-fa="${esc(item.word)}" aria-label="Listen">${ICONS.volume}</button>
         </div>
       ` : ''}
 
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:10px">
-        <button class="btn outline" data-act="join-prev">${ICONS.arrowLeft} Previous</button>
-        <button class="btn" data-act="join-next" ${joinPicked ? '' : ''}>${joinPos + 1 >= joinQueue.length ? 'Finish set' : 'Next'} ${ICONS.arrowRight}</button>
+        <button type="button" class="btn outline" data-act="join-prev">${ICONS.arrowLeft} Previous</button>
+        <button type="button" class="btn" data-act="join-next">${joinPos + 1 >= joinQueue.length ? 'Finish set' : 'Next'} ${ICONS.arrowRight}</button>
       </div>
 
       <div class="join-set-strip" aria-label="Choose word set">
         ${Array.from({ length: totalSets }, (_, s) => `
-          <button class="chip sm-chip ${s === joinSetIdx ? 'active' : ''}" data-act="join-set" data-set="${s}">${s + 1}</button>
+          <button type="button" class="chip sm-chip ${s === joinSetIdx ? 'active' : ''}" data-act="join-set" data-set="${s}">${s + 1}</button>
         `).join('')}
       </div>
     </section>

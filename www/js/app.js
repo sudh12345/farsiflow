@@ -1,10 +1,9 @@
 /**
- * FarsiFlow Application Entrypoint
- * Handles hash routing (refresh + browser/Android back), scroll preservation,
- * Web Audio first-tap unlock, offline service worker, onboarding, and events.
+ * FarsiFlow Application Entrypoint (lightweight orchestrator).
+ * Connects core routing/lifecycle/events, services, UI dialogs, and views.
  */
 
-import { DB, loadData } from './data.js';
+import { DB, loadData } from './services/curriculum.js';
 import {
   state, saveState, applyTheme, resetState,
   currentStreak, todayCount, masteryLevel, exportBackup, importBackup
@@ -12,10 +11,16 @@ import {
 import {
   loadAudioManifest, purgeLegacyAudioCache, speak,
   downloadAudioPack, removeAudioPack
-} from './audio.js';
-import { unlockAudio, playTap, playTab, haptic } from './feedback.js';
-import { routeBackAction } from './back.js';
-import { ICONS, $, esc, toast, openSheet, closeSheet, isSheetOpen, progressRing, fitUnitGlyphs } from './ui.js';
+} from './services/audio.js';
+import { unlockAudio, playTap, playTab, haptic } from './ui/feedback.js';
+import { routeBackAction } from './core/router.js';
+import { handleTablistKeydown } from './core/events.js';
+import { parseHashRoute, buildHash, syncHash, updateDocumentTitle } from './core/navigation.js';
+import {
+  registerServiceWorker, setUpdateNoticeHandler, checkForAppUpdate
+} from './core/lifecycle.js';
+import { ICONS, $, esc, toast, progressRing, fitUnitGlyphs } from './ui/helpers.js';
+import { openSheet, closeSheet, isSheetOpen } from './ui/dialogs.js';
 import {
   renderLearn, setSelectedLevel, toggleUnitExpanded,
   showUnitNoteSheet, showUnitDialogueSheet, showHistorySheet, showOnboardingSheet
@@ -23,13 +28,14 @@ import {
 import { showPoetsSheet, showPoetDetailSheet } from './views/poets.js';
 import {
   renderScript, getScriptMode, setActiveChar, setScriptMode, showLetterSheet,
-  pickJoinAnswer, nextJoinRound, startJoinSet, pickSpecialQuiz, resetSpecialQuiz
+  pickJoinAnswer, nextJoinRound, startJoinSet, pickSpecialQuiz, resetSpecialQuiz,
+  bindTraceCanvas, clearTraceCanvas
 } from './views/script.js';
 import { renderStudio, isDeckOpen, startDeck, closeDeck, flipDeckCard, rateDeckCard, autoPlayDeckFront } from './views/studio.js';
 import {
   renderLexicon, drawLexiconResults, getLexTab, setLexTab,
   setLexQuery, showMoreLex, showLexFilterSheet, showLexDetailSheet,
-  runDictSearch, drawDictBanner
+  runDictSearch, getDictQuery
 } from './views/lexicon.js';
 import {
   isLessonOpen, getActiveLesson, startLessonSession, startPracticeSession,
@@ -37,7 +43,7 @@ import {
   checkAnswer, skipTyping, continueLesson, requestQuitLesson, closeLesson,
   insertFaKey, backspaceFaKey, toggleFaKeyboard
 } from './views/lesson.js';
-import { renderSettings, setPackDownloadState } from './views/settings.js';
+import { renderSettings, setPackDownloadState, refreshOfflineDiagnostics } from './views/settings.js';
 
 const NAV_ITEMS = [
   { id: 'learn', label: 'Journey', fa: 'مسیر', icon: ICONS.compass },
@@ -52,32 +58,18 @@ let activeTab = 'learn';
 const tabScroll = Object.create(null);
 
 function parseRoute() {
-  const raw = (location.hash || '').replace(/^#\/?/, '').trim();
-  const [tab, sub] = raw.split('/');
-  if (VALID_TABS.has(tab)) {
-    activeTab = tab;
-    if (tab === 'script' && sub) setScriptMode(sub);
-    if (tab === 'lexicon' && sub) setLexTab(sub);
-  } else {
-    activeTab = 'learn';
-  }
+  const { tab, sub } = parseHashRoute(location.hash, VALID_TABS);
+  activeTab = tab;
+  if (tab === 'script' && sub) setScriptMode(sub);
+  if (tab === 'lexicon' && sub) setLexTab(sub);
 }
 
-function buildHash() {
-  if (activeTab === 'script') return `#script/${getScriptMode()}`;
-  if (activeTab === 'lexicon') return `#lexicon/${getLexTab()}`;
-  return `#${activeTab}`;
-}
-
-function syncHash({ push = false } = {}) {
-  const target = buildHash();
-  if (location.hash === target) return;
-  try {
-    if (push) history.pushState({ tab: activeTab }, '', target);
-    else history.replaceState({ tab: activeTab }, '', target);
-  } catch {
-    location.hash = target;
-  }
+function syncCurrentHash({ push = false } = {}) {
+  const target = buildHash(activeTab, {
+    scriptMode: getScriptMode(),
+    lexTab: getLexTab()
+  });
+  syncHash(target, { push });
 }
 
 function renderNav() {
@@ -86,7 +78,7 @@ function renderNav() {
 
   if (railNav) {
     railNav.innerHTML = NAV_ITEMS.map((item) => `
-      <button class="nav-item ${activeTab === item.id ? 'active' : ''}" data-act="tab" data-tab="${item.id}" aria-current="${activeTab === item.id ? 'page' : 'false'}">
+      <button type="button" class="nav-item ${activeTab === item.id ? 'active' : ''}" data-act="tab" data-tab="${item.id}" aria-current="${activeTab === item.id ? 'page' : 'false'}">
         ${item.icon}
         <span>${item.label}</span>
         <span class="nav-fa" lang="fa" dir="rtl" aria-hidden="true">${item.fa}</span>
@@ -96,7 +88,7 @@ function renderNav() {
 
   if (bottomNav) {
     bottomNav.innerHTML = NAV_ITEMS.map((item) => `
-      <button class="bnav-item ${activeTab === item.id ? 'active' : ''}" data-act="tab" data-tab="${item.id}" aria-current="${activeTab === item.id ? 'page' : 'false'}">
+      <button type="button" class="bnav-item ${activeTab === item.id ? 'active' : ''}" data-act="tab" data-tab="${item.id}" aria-current="${activeTab === item.id ? 'page' : 'false'}">
         ${item.icon}
         <span>${item.label}</span>
       </button>
@@ -129,7 +121,9 @@ function renderTopbar() {
   const mastered = Object.keys(state.learned).filter((id) => masteryLevel(id) === 'mastered').length;
   const streak = currentStreak();
   const themeLabel = state.set.theme === 'dark' ? 'Dark' : state.set.theme === 'light' ? 'Light' : 'Auto';
-  $('#topbar').innerHTML = `
+  const topbar = $('#topbar');
+  if (!topbar) return;
+  topbar.innerHTML = `
     <div class="topbar-brand">
       <span>FarsiFlow</span>
       <span class="fa" lang="fa" dir="rtl" aria-hidden="true">فارسی</span>
@@ -137,22 +131,25 @@ function renderTopbar() {
     <div class="topbar-stats">
       <div class="stat-pill streak" aria-label="${streak} day streak">${ICONS.flame} ${streak}</div>
       <div class="stat-pill mastered" aria-label="${mastered} mastered items">${ICONS.sparkles} ${mastered}</div>
-      <button class="stat-pill theme-btn" data-act="quick-theme" aria-label="Switch theme (currently ${themeLabel})">${ICONS.sun}<span class="hide-xs">${themeLabel}</span></button>
+      <button type="button" class="stat-pill theme-btn" data-act="quick-theme" aria-label="Switch theme (currently ${themeLabel})">${ICONS.sun}<span class="hide-xs">${themeLabel}</span></button>
     </div>
   `;
 }
 
 function render({ preserveScroll = true } = {}) {
   const main = $('#main');
-  const prevScroll = preserveScroll && main ? main.scrollTop : 0;
+  if (!main) return;
+  const prevScroll = preserveScroll ? main.scrollTop : 0;
 
   renderNav();
   renderTopbar();
+  updateDocumentTitle(activeTab);
 
   if (activeTab === 'learn') {
     main.innerHTML = renderLearn();
   } else if (activeTab === 'script') {
     main.innerHTML = renderScript();
+    bindTraceCanvas(main);
   } else if (activeTab === 'studio') {
     main.innerHTML = renderStudio();
   } else if (activeTab === 'lexicon') {
@@ -160,13 +157,15 @@ function render({ preserveScroll = true } = {}) {
     drawLexiconResults();
   } else {
     main.innerHTML = renderSettings();
+    const diag = $('#diag-details');
+    if (diag) {
+      diag.addEventListener('toggle', () => {
+        if (diag.open) refreshOfflineDiagnostics();
+      });
+    }
   }
 
-  if (preserveScroll) {
-    main.scrollTop = prevScroll;
-  } else {
-    main.scrollTop = tabScroll[activeTab] || 0;
-  }
+  main.scrollTop = preserveScroll ? prevScroll : (tabScroll[activeTab] || 0);
   fitUnitGlyphs(main);
 }
 
@@ -174,7 +173,7 @@ function switchTab(tab, { push = true } = {}) {
   const main = $('#main');
   if (main) tabScroll[activeTab] = main.scrollTop;
   activeTab = VALID_TABS.has(tab) ? tab : 'learn';
-  syncHash({ push });
+  syncCurrentHash({ push });
   render({ preserveScroll: false });
 }
 
@@ -191,7 +190,19 @@ function handleBackNavigation() {
   });
 }
 
-// Actions that speak Persian or play their own specialized sound (never double-fire a tap!)
+function showUpdateBanner(cacheVersion) {
+  const root = $('#update-banner');
+  if (!root || isLessonOpen()) return;
+  root.hidden = false;
+  root.innerHTML = `
+    <div class="update-banner-inner" role="status">
+      <span>New version ready offline${cacheVersion ? ` (${esc(cacheVersion.replace('farsiflow-shell-', ''))})` : ''}.</span>
+      <button type="button" class="btn sm" data-act="reload-app">Refresh</button>
+      <button type="button" class="btn ghost sm" data-act="dismiss-update" aria-label="Dismiss update notification">${ICONS.x}</button>
+    </div>
+  `;
+}
+
 const SILENT_TAP_ACTS = new Set([
   'say-text', 'pick-char', 'lex-detail',
   'lesson-tile', 'lesson-untile', 'lesson-ml', 'lesson-mr',
@@ -200,7 +211,6 @@ const SILENT_TAP_ACTS = new Set([
 const TAB_ACTS = new Set(['tab', 'learn-level', 'script-mode', 'lex-tab']);
 
 function bindEvents() {
-  // Unlock Web Audio synchronously on very first gesture for instant playback
   const unlockOnce = () => {
     unlockAudio();
     document.removeEventListener('pointerdown', unlockOnce);
@@ -240,6 +250,23 @@ function bindEvents() {
     else if (!SILENT_TAP_ACTS.has(act)) playTap();
 
     switch (act) {
+      case 'reload-app':
+        location.reload();
+        break;
+      case 'dismiss-update': {
+        const b = $('#update-banner');
+        if (b) { b.hidden = true; b.innerHTML = ''; }
+        break;
+      }
+      case 'check-update': {
+        const ok = await checkForAppUpdate();
+        await refreshOfflineDiagnostics();
+        toast(ok ? 'Update check finished.' : 'Offline — keeping current version.');
+        break;
+      }
+      case 'refresh-diag':
+        await refreshOfflineDiagnostics();
+        break;
       case 'tab':
         switchTab(el.getAttribute('data-tab'));
         break;
@@ -290,13 +317,10 @@ function bindEvents() {
         saveState();
         closeSheet();
         if (canRead) {
-          // Jump gently past the 3 script-only units to Greetings (index 3)
           const greetings = DB.lessons.find((l) => l.ui === 3);
           if (greetings) toggleUnitExpanded(3);
-          render({ preserveScroll: false });
-        } else {
-          render({ preserveScroll: false });
         }
+        render({ preserveScroll: false });
         break;
       }
       case 'onboard-skip':
@@ -305,7 +329,7 @@ function bindEvents() {
         closeSheet();
         break;
       case 'start-lesson': {
-        closeSheet();
+        closeSheet({ restoreFocus: false });
         const lesson = DB.lessons[Number(el.getAttribute('data-idx'))];
         if (lesson) startLessonSession(lesson, { onExit: () => render({ preserveScroll: true }) });
         break;
@@ -314,7 +338,11 @@ function bindEvents() {
         startPracticeSession(el.getAttribute('data-mode'), () => render({ preserveScroll: true }));
         break;
       case 'say-text':
-        speak(el.getAttribute('data-fa'), { slow: el.getAttribute('data-slow') === '1', button: el });
+        speak(el.getAttribute('data-fa'), {
+          slow: el.getAttribute('data-slow') === '1',
+          repeat: Number(el.getAttribute('data-repeat')) || 1,
+          button: el
+        });
         break;
       case 'pick-char': {
         const ch = el.getAttribute('data-ch');
@@ -324,9 +352,12 @@ function bindEvents() {
         if (window.innerWidth < 820) showLetterSheet(ch);
         break;
       }
+      case 'trace-clear':
+        clearTraceCanvas(el);
+        break;
       case 'script-mode':
         setScriptMode(el.getAttribute('data-mode'));
-        syncHash({ push: false });
+        syncCurrentHash({ push: false });
         render({ preserveScroll: false });
         break;
       case 'join-set':
@@ -382,8 +413,11 @@ function bindEvents() {
         break;
       case 'lex-tab':
         setLexTab(el.getAttribute('data-tab'));
-        syncHash({ push: false });
+        syncCurrentHash({ push: false });
         render({ preserveScroll: false });
+        break;
+      case 'dict-retry':
+        runDictSearch(getDictQuery());
         break;
       case 'lex-filters':
         showLexFilterSheet(() => render({ preserveScroll: true }));
@@ -413,9 +447,8 @@ function bindEvents() {
         state.set[key] = !state.set[key];
         saveState();
         if (key === 'cognates' && isSheetOpen()) {
-          const btn = el;
-          btn.classList.toggle('on', state.set.cognates);
-          btn.setAttribute('aria-checked', String(state.set.cognates));
+          el.classList.toggle('on', state.set.cognates);
+          el.setAttribute('aria-checked', String(state.set.cognates));
           drawLexiconResults();
         } else {
           render({ preserveScroll: true });
@@ -433,9 +466,9 @@ function bindEvents() {
           });
           setPackDownloadState(null);
           render({ preserveScroll: true });
-          toast(res.failed === 0
+          toast(res.failed === 0 && !res.canceled
             ? `Saved ${res.downloaded} audio clips offline.`
-            : `Saved ${res.downloaded}/${res.total} clips. Try again when online.`);
+            : `Saved ${res.downloaded}/${res.total} clips. Tap Save to resume when online.`);
         } catch (err) {
           setPackDownloadState(null);
           render({ preserveScroll: true });
@@ -470,8 +503,8 @@ function bindEvents() {
           <h3>Reset all progress?</h3>
           <p>Your completed lessons, streaks, saved words, and review schedule on this device will be cleared.</p>
           <div class="sheet-actions">
-            <button class="btn" data-act="close-sheet">Keep progress</button>
-            <button class="btn danger" data-act="do-reset">Reset</button>
+            <button type="button" class="btn" data-act="close-sheet">Keep progress</button>
+            <button type="button" class="btn danger" data-act="do-reset">Reset</button>
           </div>
         `, { ariaLabel: 'Reset confirmation' });
         break;
@@ -536,9 +569,15 @@ function bindEvents() {
         toast('Backup restored.');
         switchTab('learn');
       } catch (err) {
-        toast(err?.message === 'Unsupported backup format'
-          ? 'That file is not a FarsiFlow backup.'
-          : "Couldn't read that backup file.");
+        if (err?.message === 'Backup integrity check failed') {
+          toast('Backup file appears corrupted or modified. Progress was kept safe.');
+        } else if (err?.message === 'Backup file is too large') {
+          toast('Backup file is too large.');
+        } else if (err?.message === 'Unsupported backup format' || err?.message === 'Unsupported backup version') {
+          toast('That file is not a supported FarsiFlow backup.');
+        } else {
+          toast("Couldn't read that backup file. Progress was kept safe.");
+        }
       } finally {
         e.target.value = '';
       }
@@ -546,38 +585,51 @@ function bindEvents() {
   });
 
   document.addEventListener('keydown', (e) => {
+    if (handleTablistKeydown(e)) return;
+
     if (e.key === 'Escape' && isSheetOpen()) {
       closeSheet();
       return;
     }
+
     if (isLessonOpen()) {
       const ls = getActiveLesson();
       if (e.key === 'Escape') {
         requestQuitLesson();
-      } else if (e.key === 'Enter') {
+      } else if (e.key === 'Enter' && !e.isComposing) {
         const btn = $('#lesson-foot .btn:not([disabled])');
         if (btn) {
           e.preventDefault();
           btn.click();
         }
-      } else if (ls?.current?.type === 'mc' && !ls.answered && /^[1-4]$/.test(e.key)) {
+      } else if (ls?.current?.type === 'mc' && !ls.answered && /^[1-4]$/.test(e.key) && e.target.tagName !== 'INPUT') {
         const idx = Number(e.key) - 1;
         if (idx < ls.current.opts.length) selectOption(idx);
       }
-    } else if (activeTab === 'studio' && isDeckOpen() && e.code === 'Space' && e.target === document.body) {
-      e.preventDefault();
-      flipDeckCard();
-      render({ preserveScroll: true });
+      return;
+    }
+
+    if (activeTab === 'studio' && isDeckOpen()) {
+      const onCard = e.target?.closest?.('.flashcard-scene');
+      if (e.key === 'Enter' && onCard) {
+        e.preventDefault();
+        flipDeckCard();
+        render({ preserveScroll: true });
+      } else if (e.code === 'Space' && (onCard || e.target === document.body)) {
+        e.preventDefault();
+      }
     }
   });
-}
 
-function registerServiceWorker() {
-  if (!('serviceWorker' in navigator)) return;
-  if (location.protocol !== 'https:' && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') return;
-  if (window.Capacitor?.isNativePlatform?.()) return;
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+  document.addEventListener('keyup', (e) => {
+    if (activeTab === 'studio' && isDeckOpen() && !isSheetOpen() && !isLessonOpen()) {
+      const onCard = e.target?.closest?.('.flashcard-scene');
+      if (e.code === 'Space' && (onCard || e.target === document.body)) {
+        e.preventDefault();
+        flipDeckCard();
+        render({ preserveScroll: true });
+      }
+    }
   });
 }
 
@@ -597,14 +649,17 @@ function showSplashError() {
     const retry = sp.querySelector('.splash-retry');
     if (retry) retry.hidden = false;
   } else {
-    $('#main').innerHTML = `
-      <div class="stage-inner">
-        <div class="panel empty-state">
-          <h3>Unable to load lessons</h3>
-          <p class="tr" style="margin:8px 0 14px">Please check your connection and try again.</p>
-          <button class="btn" onclick="location.reload()">Try again</button>
-        </div>
-      </div>`;
+    const main = $('#main');
+    if (main) {
+      main.innerHTML = `
+        <div class="stage-inner">
+          <div class="panel empty-state">
+            <h3>Unable to load lessons</h3>
+            <p class="tr" style="margin:8px 0 14px">Please check your connection and try again.</p>
+            <button type="button" class="btn" data-act="reload-app">Try again</button>
+          </div>
+        </div>`;
+    }
   }
 }
 
@@ -613,9 +668,9 @@ async function init() {
   purgeLegacyAudioCache();
   parseRoute();
   bindEvents();
+  setUpdateNoticeHandler(showUpdateBanner);
   registerServiceWorker();
 
-  // Keep Android system bars & theme-color synced when OS switches dark/light in Auto mode
   try {
     const mq = window.matchMedia?.('(prefers-color-scheme: dark)');
     mq?.addEventListener?.('change', () => {
@@ -623,7 +678,6 @@ async function init() {
     });
   } catch { /* ignore */ }
 
-  // Re-measure unit glyph tiles once Vazirmatn finishes loading or viewport resizes
   if (document.fonts?.ready) {
     document.fonts.ready.then(() => fitUnitGlyphs($('#main')));
   }
@@ -635,7 +689,7 @@ async function init() {
 
   try {
     await Promise.all([loadData(), loadAudioManifest()]);
-    syncHash({ push: false });
+    syncCurrentHash({ push: false });
     render({ preserveScroll: false });
     hideSplash();
     if (!state.onboarded) {

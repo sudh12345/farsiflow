@@ -16,6 +16,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { spokenFormForTTS } from '../www/js/domain/persian-text.js';
 
 const execFileAsync = promisify(execFile);
 
@@ -37,16 +38,6 @@ const LIMIT = Number(flagVal('limit', '0')) || 0;
 const MP3_BITRATE = flagVal('bitrate', '48k');
 const SAMPLE_RATE = flagVal('sample-rate', '24000');
 
-const LETTER_NAMES = {
-  'ا': 'الف', 'ب': 'بِ', 'پ': 'پِ', 'ت': 'تِ', 'ث': 'ثِ',
-  'ج': 'جیم', 'چ': 'چِ', 'ح': 'حِ', 'خ': 'خِ', 'د': 'دال',
-  'ذ': 'ذال', 'ر': 'رِ', 'ز': 'زِ', 'ژ': 'ژِ', 'س': 'سین',
-  'ش': 'شین', 'ص': 'صاد', 'ض': 'ضاد', 'ط': 'طا', 'ظ': 'ظا',
-  'ع': 'عین', 'غ': 'غین', 'ف': 'فِ', 'ق': 'قاف', 'ک': 'کاف',
-  'گ': 'گاف', 'ل': 'لام', 'م': 'میم', 'ن': 'نون', 'و': 'واو',
-  'ه': 'هِ', 'ی': 'یِ', 'آ': 'آ'
-};
-
 fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.mkdirSync(CACHE_DIR, { recursive: true });
 fs.mkdirSync(TMP_DIR, { recursive: true });
@@ -63,7 +54,7 @@ function loadItems() {
     const clean = (text || '').trim();
     if (!clean) return;
     if (!map.has(clean)) {
-      const spoken = LETTER_NAMES[clean] || clean.replace(/\s*\/\s*/g, ' ، ');
+      const spoken = spokenFormForTTS(clean);
       const hash = crypto.createHash('sha1').update(`${PIPER_VOICE}\0${clean}`).digest('hex').slice(0, 12);
       map.set(clean, { text: clean, spoken, kind, hash, file: `${VOICE_TAG}-${hash}.mp3` });
     }

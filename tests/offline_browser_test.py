@@ -376,7 +376,10 @@ def main() -> None:
                 # --- 4. Prepare Build 2 and test partial install failure ---
                 index_html = (www_dir / "index.html").read_text("utf-8")
                 (www_dir / "index.html").write_text(
-                    index_html.replace("<title>FarsiFlow — Learn Persian (A1–C2)</title>", "<title>FarsiFlow — Build 2</title>"),
+                    index_html.replace(
+                        "<title>FarsiFlow — Learn Persian (A1–C2)</title>",
+                        "<title>FarsiFlow — Build 2</title>\n  <meta name=\"ff-build\" content=\"build-2\">",
+                    ),
                     "utf-8",
                 )
                 app_js = (www_dir / "js" / "app.js").read_text("utf-8")
@@ -422,8 +425,8 @@ def main() -> None:
                 context.set_offline(True)
                 page.reload(wait_until="load")
                 page.wait_for_selector(".hero-card", timeout=10000)
-                build_state = page.evaluate("() => ({ title: document.title, marker: window.__FF_BUILD__ || null })")
-                assert build_state["title"] != "FarsiFlow — Build 2", f"Partial install leaked Build 2 HTML: {build_state}"
+                build_state = page.evaluate("() => ({ htmlBuild: document.querySelector('meta[name=\"ff-build\"]')?.content || null, marker: window.__FF_BUILD__ || null })")
+                assert build_state["htmlBuild"] is None, f"Partial install leaked Build 2 HTML: {build_state}"
                 assert build_state["marker"] is None, f"Partial install leaked Build 2 JS: {build_state}"
                 print(f"[PASS] Failed Build 2 install rejected cleanly; Build 1 ({build1_cache}) intact offline")
 
@@ -469,9 +472,19 @@ def main() -> None:
                 page.reload(wait_until="load")
                 page.wait_for_selector(".hero-card", timeout=10000)
 
-                v2_state = page.evaluate("() => ({ title: document.title, marker: window.__FF_BUILD__ || null })")
-                assert v2_state["title"] == "FarsiFlow — Build 2", f"Expected Build 2 title offline, got {v2_state}"
+                v2_state = page.evaluate("() => ({ htmlBuild: document.querySelector('meta[name=\"ff-build\"]')?.content || null, marker: window.__FF_BUILD__ || null })")
+                assert v2_state["htmlBuild"] == "build-2", f"Expected Build 2 HTML marker offline, got {v2_state}"
                 assert v2_state["marker"] == "build-2", f"Expected Build 2 JS offline (no stale max-age mix), got {v2_state}"
+
+                # Verify Offline Diagnostics panel displays active cache version & audio count offline
+                page.locator('#bottom-nav [data-tab="settings"]').click()
+                page.locator('#diag-details summary').click()
+                page.locator('#offline-diagnostics-body .diag-grid').wait_for(state="visible", timeout=5000)
+                diag_text = page.locator('#offline-diagnostics-body').inner_text()
+                assert build2_cache in diag_text, f"Diagnostics missing Build 2 cache version {build2_cache}: {diag_text}"
+                assert "MP3 clips" in diag_text, f"Diagnostics missing saved audio count: {diag_text}"
+                page.locator('#bottom-nav [data-tab="learn"]').click()
+                page.wait_for_selector(".hero-card", timeout=5000)
 
                 manifest_v2_offline = page.evaluate("() => fetch('audio/manifest.json', { cache: 'no-cache' }).then(r => r.json())")
                 assert manifest_v2_offline["version"] == 2

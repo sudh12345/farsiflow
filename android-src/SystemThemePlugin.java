@@ -36,12 +36,15 @@ public class SystemThemePlugin extends Plugin {
         }
 
         activity.runOnUiThread(() -> {
+            String safeBg = (bgHex != null && !bgHex.trim().isEmpty())
+                ? bgHex.trim()
+                : (isDark ? "#0f181d" : "#f6f1e7");
             try {
-                int color = Color.parseColor(bgHex);
+                int color = Color.parseColor(safeBg);
                 SharedPreferences prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
                 prefs.edit()
                     .putBoolean(KEY_IS_DARK, isDark)
-                    .putString(KEY_BG_COLOR, bgHex)
+                    .putString(KEY_BG_COLOR, safeBg)
                     .apply();
                 applyToActivity(activity, color, isDark);
                 if (getBridge() != null && getBridge().getWebView() != null) {
@@ -49,7 +52,7 @@ public class SystemThemePlugin extends Plugin {
                 }
                 call.resolve();
             } catch (Exception e) {
-                call.reject("Invalid color: " + bgHex, e);
+                call.reject("Invalid color: " + safeBg, e);
             }
         });
     }
@@ -98,7 +101,9 @@ public class SystemThemePlugin extends Plugin {
             window.setNavigationBarColor(color);
         }
         WindowInsetsControllerCompat ctrl = WindowCompat.getInsetsController(window, decor);
-        ctrl.setAppearanceLightStatusBars(!isDark);
-        ctrl.setAppearanceLightNavigationBars(!isDark);
+        if (ctrl != null) {
+            ctrl.setAppearanceLightStatusBars(!isDark);
+            ctrl.setAppearanceLightNavigationBars(!isDark);
+        }
     }
 }

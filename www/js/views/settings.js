@@ -1,29 +1,108 @@
 /**
- * Settings — plain, calm preferences, per-level offline audio downloads,
- * progress summary, History of Persian, backup/restore, and legal links.
- * Zero engine or developer jargon.
+ * Settings — calm preferences, offline audio pack management with partial-download
+ * recovery, Progress Dashboard (weekly activity chart, review accuracy, weak items),
+ * Offline Diagnostics, History of Persian, backup/restore, and legal links.
  */
 
-import { DB } from '../data.js';
-import { state, currentStreak, masteryLevel, dueItemIds } from '../state.js';
-import { getAudioStats, isPackDownloaded, getPackFileCount } from '../audio.js';
-import { ICONS, esc, richText } from '../ui.js';
+import { DB } from '../services/curriculum.js';
+import {
+  state, currentStreak, masteryLevel, dueItemIds, weeklyActivity, reviewAccuracy
+} from '../state.js';
+import { getAudioStats, isPackDownloaded, getPackFileCount } from '../services/audio.js';
+import { formatBytes } from '../services/dictionary.js';
+import { getOfflineDiagnostics } from '../core/lifecycle.js';
+import { ICONS, esc, faSpan, richText } from '../ui/helpers.js';
 import { getLevelStats } from './learn.js';
 
-let packBusy = null; // packKey currently downloading
+export const APP_VERSION = '2.1.0';
+
+let packBusy = null;
 let packProgress = { done: 0, total: 0 };
+let cachedDiagnostics = null;
 
 export function setPackDownloadState(key, done = 0, total = 0) {
   packBusy = key;
   packProgress = { done, total };
 }
 
+export async function refreshOfflineDiagnostics() {
+  cachedDiagnostics = await getOfflineDiagnostics();
+  const el = document.getElementById('offline-diagnostics-body');
+  if (el) el.innerHTML = renderDiagnosticsBody(cachedDiagnostics);
+  return cachedDiagnostics;
+}
+
+function renderDiagnosticsBody(d) {
+  if (!d) {
+    return `<p class="tr" style="font-size:13px">Loading diagnostics…</p>`;
+  }
+  const usage = d.storageUsageBytes != null ? formatBytes(d.storageUsageBytes) : 'Unavailable';
+  const quota = d.storageQuotaBytes != null ? formatBytes(d.storageQuotaBytes) : '';
+  const updated = d.lastUpdate?.updatedAt ? new Date(d.lastUpdate.updatedAt).toLocaleString() : '—';
+  return `
+    <dl class="diag-grid">
+      <div><dt>App version</dt><dd>v${esc(APP_VERSION)}</dd></div>
+      <div><dt>Connection</dt><dd><span class="tag ${d.online ? 'ok' : 'spoken'}">${d.online ? 'Online' : 'Offline'}</span></dd></div>
+      <div><dt>Shell cache</dt><dd><code>${esc(d.cacheVersion || 'none')}</code></dd></div>
+      <div><dt>Offline files</dt><dd>${d.cachedShellEntries} shell · ${d.cachedDictEntries} dict</dd></div>
+      <div><dt>Saved audio</dt><dd>${d.cachedAudioEntries} MP3 clips</dd></div>
+      <div><dt>Storage used</dt><dd>${esc(usage)}${quota ? ` / ${esc(quota)}` : ''}</dd></div>
+      <div><dt>Update status</dt><dd>${esc(d.lastUpdate?.status || 'Unknown')}</dd></div>
+      <div><dt>Last checked</dt><dd>${esc(updated)}</dd></div>
+    </dl>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button type="button" class="btn outline sm" data-act="check-update">${ICONS.rotate} Check for update</button>
+      <button type="button" class="btn ghost sm" data-act="refresh-diag">Refresh info</button>
+    </div>
+  `;
+}
+
+function renderWeeklySvg(week) {
+  const maxVal = Math.max(state.daily.goal || 20, ...week.days.map((d) => d.count), 1);
+  const barW = 28;
+  const gap = 14;
+  const width = week.days.length * barW + (week.days.length - 1) * gap + 16;
+  const height = 96;
+  const baseLine = 74;
+
+  const bars = week.days.map((d, idx) => {
+    const x = 8 + idx * (barW + gap);
+    const barH = d.count > 0 ? Math.max(8, Math.round((d.count / maxVal) * 58)) : 4;
+    const y = baseLine - barH;
+    const fill = d.isToday ? 'var(--accent)' : d.count > 0 ? 'var(--accent-saffron)' : 'var(--bg-soft)';
+    return `
+      <rect x="${x}" y="${y}" width="${barW}" height="${barH}" rx="6" fill="${fill}">
+        <title>${esc(d.label)} (${esc(d.day)}): ${d.count} items</title>
+      </rect>
+      <text x="${x + barW / 2}" y="${height - 4}" text-anchor="middle" font-size="11" fill="var(--ink-muted)">${esc(d.label)}</text>
+      ${d.count > 0 ? `<text x="${x + barW / 2}" y="${y - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="var(--ink)">${d.count}</text>` : ''}
+    `;
+  }).join('');
+
+  return `
+    <figure class="weekly-chart">
+      <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Weekly study activity totaling ${week.total} items over the last 7 days">
+        <line x1="4" y1="${baseLine}" x2="${width - 4}" y2="${baseLine}" stroke="var(--border)" stroke-width="1"/>
+        ${bars}
+      </svg>
+      <figcaption class="tr" style="font-size:12px;text-align:center;margin-top:4px">${week.total} items reviewed in the past 7 days</figcaption>
+    </figure>
+  `;
+}
+
 export function renderSettings() {
   const learnedIds = Object.keys(state.learned);
   const mastered = learnedIds.filter((id) => masteryLevel(id) === 'mastered').length;
   const due = dueItemIds(learnedIds).length;
+  const acc = reviewAccuracy();
+  const week = weeklyActivity();
   const stats = getAudioStats();
   const hasPacks = Object.keys(stats.packs || {}).some((k) => getPackFileCount(k) > 0);
+  const weakItems = Object.entries(state.weak || {})
+    .filter(([id, count]) => count > 0 && DB.itemMap[id])
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 5)
+    .map(([id, count]) => ({ item: DB.itemMap[id], count }));
 
   const toggle = (key, title, desc) => `
     <div class="setting-row">
@@ -31,7 +110,7 @@ export function renderSettings() {
         <span class="setting-title">${esc(title)}</span>
         ${desc ? `<div class="setting-hint">${esc(desc)}</div>` : ''}
       </div>
-      <button class="toggle ${state.set[key] ? 'on' : ''}" data-act="toggle-set" data-key="${key}" role="switch" aria-checked="${!!state.set[key]}" aria-label="${esc(title)}"></button>
+      <button type="button" class="toggle ${state.set[key] ? 'on' : ''}" data-act="toggle-set" data-key="${key}" role="switch" aria-checked="${!!state.set[key]}" aria-label="${esc(title)}"></button>
     </div>
   `;
 
@@ -44,12 +123,13 @@ export function renderSettings() {
       <div class="setting-row">
         <div style="min-width:0">
           <span class="setting-title">${esc(label)}</span>
-          <div class="setting-hint">${busy ? `Downloading ${packProgress.done}/${packProgress.total}…` : saved ? `Saved offline (${count} clips)` : `${count} audio clips`}</div>
+          <div class="setting-hint">${busy ? `Saving ${packProgress.done}/${packProgress.total}…` : saved ? `Saved offline (${count} clips)` : `${count} audio clips`}</div>
+          ${busy ? `<div class="progress-track" style="margin-top:6px;max-width:180px"><div class="progress-fill" style="width:${Math.round((packProgress.done / Math.max(1, packProgress.total)) * 100)}%"></div></div>` : ''}
         </div>
         ${saved ? `
-          <button class="btn ghost sm" data-act="pack-remove" data-pack="${esc(key)}" aria-label="Remove ${esc(label)} offline audio">${ICONS.trash} Remove</button>
+          <button type="button" class="btn ghost sm" data-act="pack-remove" data-pack="${esc(key)}" aria-label="Remove ${esc(label)} offline audio">${ICONS.trash} Remove</button>
         ` : `
-          <button class="btn outline sm" data-act="pack-download" data-pack="${esc(key)}" ${packBusy ? 'disabled' : ''}>${ICONS.download} ${busy ? 'Saving…' : 'Save'}</button>
+          <button type="button" class="btn outline sm" data-act="pack-download" data-pack="${esc(key)}" ${packBusy ? 'disabled' : ''}>${ICONS.download} ${busy ? 'Saving…' : 'Save'}</button>
         `}
       </div>
     `;
@@ -71,18 +151,18 @@ export function renderSettings() {
 
         <div class="setting-row">
           <div>
-            <span class="setting-title">Speech speed</span>
+            <label for="set-speed" class="setting-title">Speech speed</label>
           </div>
-          <select class="select" id="set-speed" aria-label="Speech speed" style="width:auto;min-width:110px">
+          <select class="select" id="set-speed" style="width:auto;min-width:110px">
             ${[0.75, 0.85, 1.0, 1.15].map((v) => `<option value="${v}" ${Number(state.set.speed) === v ? 'selected' : ''}>${v}×</option>`).join('')}
           </select>
         </div>
 
         <div class="setting-row">
           <div>
-            <span class="setting-title">Appearance</span>
+            <label for="set-theme" class="setting-title">Appearance</label>
           </div>
-          <select class="select" id="set-theme" aria-label="Appearance" style="width:auto;min-width:130px">
+          <select class="select" id="set-theme" style="width:auto;min-width:130px">
             <option value="auto" ${state.set.theme === 'auto' ? 'selected' : ''}>Auto</option>
             <option value="light" ${state.set.theme === 'light' ? 'selected' : ''}>Light</option>
             <option value="dark" ${state.set.theme === 'dark' ? 'selected' : ''}>Dark</option>
@@ -91,9 +171,9 @@ export function renderSettings() {
 
         <div class="setting-row">
           <div>
-            <span class="setting-title">Daily goal</span>
+            <label for="set-goal" class="setting-title">Daily goal</label>
           </div>
-          <select class="select" id="set-goal" aria-label="Daily goal" style="width:auto;min-width:130px">
+          <select class="select" id="set-goal" style="width:auto;min-width:130px">
             ${[10, 20, 30, 50].map((n) => `<option value="${n}" ${Number(state.daily.goal || 20) === n ? 'selected' : ''}>${n} items</option>`).join('')}
           </select>
         </div>
@@ -118,20 +198,45 @@ export function renderSettings() {
           <div class="metric-card"><div class="metric-val">${currentStreak()}</div><div class="metric-lbl">Streak</div></div>
           <div class="metric-card"><div class="metric-val">${mastered}</div><div class="metric-lbl">Mastered</div></div>
           <div class="metric-card"><div class="metric-val">${due}</div><div class="metric-lbl">Due</div></div>
+          <div class="metric-card"><div class="metric-val">${acc != null ? `${acc}%` : '—'}</div><div class="metric-lbl">Review accuracy</div></div>
         </div>
-        ${DB.levels.map((lv, i) => {
-          const st = getLevelStats(i);
-          return `
-            <div class="cefr-row">
-              <div class="cefr-row-top">
-                <span>${esc(lv.code)} · ${esc(lv.name)}</span>
-                <span class="tr">${st.done}/${st.total}</span>
-              </div>
-              <div class="progress-track"><div class="progress-fill" style="width:${st.pct}%;--c:${lv.accent}"></div></div>
+        ${renderWeeklySvg(week)}
+        ${weakItems.length ? `
+          <div class="weak-section">
+            <div class="kicker-sm" style="margin-top:14px">Needs review</div>
+            <div class="weak-list">
+              ${weakItems.map(({ item, count }) => `
+                <button type="button" class="weak-row" data-act="lex-detail" data-id="${esc(item.id)}">
+                  ${faSpan(item.fa, '')}
+                  <span class="tr" style="flex:1;text-align:left;padding:0 10px">${esc(item.en)}</span>
+                  <span class="tag">${count}× missed</span>
+                </button>
+              `).join('')}
             </div>
-          `;
-        }).join('')}
+          </div>
+        ` : ''}
+        <div style="margin-top:16px">
+          ${DB.levels.map((lv, i) => {
+            const st = getLevelStats(i);
+            return `
+              <div class="cefr-row">
+                <div class="cefr-row-top">
+                  <span>${esc(lv.code)} · ${esc(lv.name)}</span>
+                  <span class="tr">${st.done}/${st.total}</span>
+                </div>
+                <div class="progress-track"><div class="progress-fill" style="width:${st.pct}%;--c:${lv.accent}"></div></div>
+              </div>
+            `;
+          }).join('')}
+        </div>
       </section>
+
+      <details class="panel panel-details" id="diag-details">
+        <summary class="details-summary">Offline diagnostics</summary>
+        <div id="offline-diagnostics-body" style="margin-top:12px">
+          ${renderDiagnosticsBody(cachedDiagnostics)}
+        </div>
+      </details>
 
       ${(DB.ref?.history || []).length ? `
         <details class="panel panel-details">
@@ -154,9 +259,9 @@ export function renderSettings() {
       <section class="panel">
         <h3>Backup</h3>
         <div style="display:flex;flex-wrap:wrap;gap:10px">
-          <button class="btn outline" data-act="export-backup">${ICONS.download} Export</button>
-          <button class="btn outline" data-act="import-backup">${ICONS.upload} Import</button>
-          <button class="btn danger sm" style="margin-left:auto" data-act="confirm-reset">Reset</button>
+          <button type="button" class="btn outline" data-act="export-backup">${ICONS.download} Export</button>
+          <button type="button" class="btn outline" data-act="import-backup">${ICONS.upload} Import</button>
+          <button type="button" class="btn danger sm" style="margin-left:auto" data-act="confirm-reset">Reset</button>
           <input id="backup-file" type="file" accept="application/json,.json,*/*" hidden>
         </div>
       </section>

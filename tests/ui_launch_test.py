@@ -266,6 +266,27 @@ def main() -> None:
             assert not errors, f"Page errors: {errors}"
             print("[PASS] Dictionary is built-in offline and searches Persian/English with ZERO audio buttons")
 
+            # Studio flashcard keyboard accessibility (Enter & Space on focused card)
+            page.locator('#bottom-nav [data-tab="studio"]').click()
+            page.locator('[data-act="deck-start"][data-mode="due"]').click()
+            card = page.locator('.flashcard-scene')
+            card.wait_for(state="visible", timeout=5000)
+            card.focus()
+            page.keyboard.press('Enter')
+            page.wait_for_selector('.flashcard.flipped', timeout=3000)
+            page.locator('.srs-row .srs-btn').first.wait_for(state="visible", timeout=3000)
+            page.keyboard.press('Space')
+            page.wait_for_function("() => !document.querySelector('.flashcard')?.classList.contains('flipped')", timeout=3000)
+            page.locator('[data-act="deck-close"]').click()
+
+            # Ensure no horizontal overflow on mobile 390px across key tabs
+            for tab in ("learn", "script", "studio", "lexicon", "settings"):
+                page.locator(f'#bottom-nav [data-tab="{tab}"]').click()
+                page.wait_for_timeout(80)
+                overflow = page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth + 1")
+                assert not overflow, f"Horizontal overflow detected on tab '{tab}' at 390px"
+            print("[PASS] Keyboard flashcard flip and zero mobile horizontal overflow verified")
+
             ctx.close()
 
             # 5. Sheet bounds & internal scroll verification at 360x640 with safe areas + 1.35x font scaling
