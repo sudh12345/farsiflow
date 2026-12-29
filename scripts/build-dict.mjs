@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
+import { normalizePersianForSearch } from '../www/js/domain/persian-text.js';
 
 const args = process.argv.slice(2);
 const flagVal = (name, def) => {
@@ -33,19 +34,9 @@ if (!INPUT || !fs.existsSync(INPUT)) {
   process.exit(1);
 }
 
-// Keep in sync with normalizeDictText() in www/js/dict.js
+// Re-export centralized Persian normalizer
 export function normalizeFa(s) {
-  return String(s || '')
-    .replace(/[\u064b-\u065f\u0670\u06d6-\u06ed\u0640]/g, '') // diacritics & tatweel
-    .replace(/[\u200c\u200d\u200e\u200f]/g, '') // ZWNJ / bidi controls
-    .replace(/[يیى]/g, 'ی')
-    .replace(/[كک]/g, 'ک')
-    .replace(/[أإٱآ]/g, 'ا')
-    .replace(/ة/g, 'ه')
-    .replace(/ؤ/g, 'و')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .toLowerCase();
+  return normalizePersianForSearch(s);
 }
 
 const BAD_TAG_RE = /^(vulgar|offensive|derogatory|slur|profan|obscene|taboo|nsfw|ethnic-slur|pejorative|sex|sexual|erotic|pornographic|crude|rude|scatological|dysphemistic)/i;
