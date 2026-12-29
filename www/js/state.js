@@ -198,10 +198,19 @@ export async function exportBackup() {
   return exportBackupFile(state);
 }
 
-export function applyBackupData(raw) {
+export function applyBackupData(raw, { silent = false } = {}) {
   const { next } = validateBackupPayload(raw);
   state = next;
-  saveState();
+  const res = writeStateToStorage(state, { silent });
+  lastSaveError = res.ok ? '' : res.error;
+  applyTheme();
+  return state;
+}
+
+export function applyRestoredState(nextState) {
+  const { next } = normalizeState(nextState);
+  state = next;
+  lastSaveError = '';
   applyTheme();
   return state;
 }

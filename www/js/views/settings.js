@@ -11,7 +11,8 @@ import {
 import { getAudioStats, isPackDownloaded, getPackFileCount } from '../services/audio.js';
 import { formatBytes } from '../services/dictionary.js';
 import { getOfflineDiagnostics } from '../core/lifecycle.js';
-import { ICONS, esc, faSpan, richText } from '../ui/helpers.js';
+import { getGDriveState } from '../services/gdrive-backup.js';
+import { ICONS, esc, faSpan, richText, safeExternalUrl } from '../ui/helpers.js';
 import { getLevelStats } from './learn.js';
 
 export const APP_VERSION = '2.1.0';
@@ -19,6 +20,62 @@ export const APP_VERSION = '2.1.0';
 let packBusy = null;
 let packProgress = { done: 0, total: 0 };
 let cachedDiagnostics = null;
+
+function renderGDriveBody(gd = getGDriveState()) {
+  if (!gd.signedIn) {
+    const showStatus = gd.statusText && gd.statusText !== 'Not connected';
+    return `
+      <p class="panel-desc" style="margin-bottom:12px">Sync your progress, streaks, Script Lab lessons, and spaced-repetition schedule to your private Google Drive app folder. No FarsiFlow server is used.</p>
+      <div class="gdrive-actions">
+        <button type="button" class="btn" data-act="gdrive-connect">${ICONS.upload} Connect Google Drive</button>
+      </div>
+      ${showStatus ? `<div class="gdrive-status is-${esc(gd.statusKind)}" role="status" aria-live="polite">${esc(gd.statusText)}</div>` : `<div class="gdrive-status is-idle visually-hidden" role="status" aria-live="polite">Signed out</div>`}
+    `;
+  }
+
+  const name = gd.profile?.name || 'Google Account';
+  const picRaw = gd.profile?.picture ? safeExternalUrl(gd.profile.picture) : '#';
+  const picUrl = picRaw !== '#' ? picRaw : '';
+  const initial = (name.trim().charAt(0) || 'G').toUpperCase();
+
+  return `
+    <div class="gdrive-profile">
+      ${picUrl
+        ? `<img class="gdrive-avatar" src="${esc(picUrl)}" alt="" referrerpolicy="no-referrer" width="44" height="44">`
+        : `<div class="gdrive-avatar gdrive-avatar-fallback" aria-hidden="true">${esc(initial)}</div>`}
+      <div class="gdrive-user">
+        <div class="gdrive-name">${esc(name)}</div>
+      </div>
+    </div>
+
+    <label class="setting-row gdrive-auto-row" for="gdrive-auto-backup">
+      <div style="min-width:0">
+        <span class="setting-title">Auto-backup when progress changes</span>
+        <div class="setting-hint">Batches changes and syncs quietly after 5 seconds.</div>
+      </div>
+      <span class="gdrive-switch">
+        <input type="checkbox" id="gdrive-auto-backup" ${gd.autoBackup ? 'checked' : ''}>
+        <span class="gdrive-switch-track" aria-hidden="true"></span>
+      </span>
+    </label>
+
+    <div class="gdrive-status is-${esc(gd.statusKind)}" role="status" aria-live="polite">
+      <span class="gdrive-status-dot" aria-hidden="true"></span>
+      <span>${esc(gd.statusText)}</span>
+    </div>
+
+    <div class="gdrive-actions">
+      <button type="button" class="btn outline" data-act="gdrive-backup" ${gd.isSyncing ? 'disabled' : ''}>${ICONS.upload} Back up now</button>
+      <button type="button" class="btn outline" data-act="gdrive-restore" ${gd.isSyncing ? 'disabled' : ''}>${ICONS.download} Restore from Drive</button>
+      <button type="button" class="btn ghost sm" data-act="gdrive-disconnect">Disconnect</button>
+    </div>
+  `;
+}
+
+export function updateGDriveCard(gd = getGDriveState()) {
+  const el = document.getElementById('gdrive-backup-body');
+  if (el) el.innerHTML = renderGDriveBody(gd);
+}
 
 export function setPackDownloadState(key, done = 0, total = 0) {
   packBusy = key;
@@ -255,6 +312,13 @@ export function renderSettings() {
           </div>
         </details>
       ` : ''}
+
+      <section class="panel" id="gdrive-panel">
+        <h3>Cloud Backup (Google Drive)</h3>
+        <div id="gdrive-backup-body">
+          ${renderGDriveBody()}
+        </div>
+      </section>
 
       <section class="panel">
         <h3>Backup</h3>

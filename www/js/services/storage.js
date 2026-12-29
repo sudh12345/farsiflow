@@ -372,11 +372,14 @@ export function readStateFromStorage() {
   return migrateLegacyStorage() || defaultState();
 }
 
-export function writeStateToStorage(stateObj) {
+export function writeStateToStorage(stateObj, { silent = false } = {}) {
   const ls = getStorage();
   if (!ls) return { ok: false, error: 'Storage unavailable' };
   try {
     ls.setItem(STORAGE_KEY, JSON.stringify(stateObj));
+    if (!silent && typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('farsiflow:data-changed', { detail: { key: STORAGE_KEY } }));
+    }
     return { ok: true, error: '' };
   } catch (err) {
     return { ok: false, error: err?.message || 'Storage quota exceeded' };
